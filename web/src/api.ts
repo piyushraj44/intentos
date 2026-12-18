@@ -1,5 +1,6 @@
 import type {
   ApiError,
+  EnginesResponse,
   IntentReport,
   LeaderboardRow,
   RefineRequest,
@@ -57,5 +58,10 @@ export async function speak(req: SpeakRequest): Promise<Blob> {
 
 export async function leaderboard(): Promise<LeaderboardRow[]> {
   const res = await call("/api/leaderboard");
+  return res.json();
+}
+
+export async function engines(): Promise<EnginesResponse> {
+  const res = await call("/api/engines");
   return res.json();
 }

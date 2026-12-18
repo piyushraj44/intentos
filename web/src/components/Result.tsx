@@ -33,6 +33,10 @@ export function Result({ ref, report, answering, onAnswer }: Props) {
         <Question key={report.question.id + report.runId} question={report.question} busy={answering} onAnswer={onAnswer} />
       )}
 
+      <p className="engine-used muted small">
+        {report.engine.fellBack ? `Local was unreachable, so Cloud answered. ${report.engine.label}.` : `Answered by ${report.engine.label}.`}
+      </p>
+
       <PromptCard prompt={report.prompt} />
       <XqcCounter key={report.runId} xqc={report.xqc} />
       <TokenMeter tokens={report.tokens} />

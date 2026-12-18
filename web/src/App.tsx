@@ -1,12 +1,14 @@
 import { useEffect, useRef, useState } from "react";
-import type { ClarifyAnswer, IntentReport } from "../../shared/contract";
-import { refine } from "./api";
+import type { ClarifyAnswer, EngineId, IntentReport } from "../../shared/contract";
+import { engines as fetchEngines, refine } from "./api";
 import { Entry } from "./components/Entry";
 import { Composer } from "./components/Composer";
+import type { LocalStatus } from "./components/EngineSwitch";
 import { Result } from "./components/Result";
 import { Leaderboard } from "./components/Leaderboard";
 
 const NAME_KEY = "intentos.name";
+const ENGINE_KEY = "intentos.engine";
 type View = "compose" | "leaderboard";
 
 export function App() {
@@ -15,6 +17,9 @@ export function App() {
   const [transcript, setTranscript] = useState("");
   const [report, setReport] = useState<IntentReport | null>(null);
   const [answers, setAnswers] = useState<ClarifyAnswer[]>([]);
+  const [engine, setEngine] = useState<EngineId>(() => (localStorage.getItem(ENGINE_KEY) === "local" ? "local" : "cloud"));
+  const [localStatus, setLocalStatus] = useState<LocalStatus>("checking");
+  const [reportEngine, setReportEngine] = useState<EngineId>("cloud");
   const [busy, setBusy] = useState<"refine" | "answer" | null>(null);
   const [error, setError] = useState<string | null>(null);
   const resultRef = useRef<HTMLElement>(null);
@@ -23,6 +28,15 @@ export function App() {
     if (report) resultRef.current?.focus({ preventScroll: true });
     if (report) resultRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   }, [report]);
+
+  useEffect(() => {
+    fetchEngines().then(
+      (r) => setLocalStatus(r.local.available ? "up" : "down"),
+      () => setLocalStatus("down"),
+    );
+  }, []);
+
+  const chosenEngine: EngineId = engine === "local" && localStatus === "up" ? "local" : "cloud";
 
   if (!name) {
     return (
@@ -35,12 +49,13 @@ export function App() {
     );
   }
 
-  async function run(text: string, nextAnswers: ClarifyAnswer[], kind: "refine" | "answer") {
+  async function run(text: string, nextAnswers: ClarifyAnswer[], kind: "refine" | "answer", useEngine: EngineId) {
     setBusy(kind);
     setError(null);
     try {
-      const r = await refine({ name, transcript: text, answers: nextAnswers.length ? nextAnswers : undefined });
+      const r = await refine({ name, transcript: text, answers: nextAnswers.length ? nextAnswers : undefined, engine: useEngine });
       setAnswers(nextAnswers);
+      setReportEngine(useEngine);
       setReport(r);
     } catch (e) {
       setError((e as Error).message);
@@ -88,7 +103,13 @@ export function App() {
               value={transcript}
               onChange={setTranscript}
               busy={busy === "refine"}
-              onRefine={() => run(transcript, [], "refine")}
+              engine={chosenEngine}
+              localStatus={localStatus}
+              onEngineChange={(e) => {
+                localStorage.setItem(ENGINE_KEY, e);
+                setEngine(e);
+              }}
+              onRefine={() => run(transcript, [], "refine", chosenEngine)}
             />
             {error && (
               <div className="alert" role="alert">
@@ -101,7 +122,7 @@ export function App() {
                 ref={resultRef}
                 report={report}
                 answering={busy === "answer"}
-                onAnswer={(a) => run(report.transcript, [...answers, a], "answer")}
+                onAnswer={(a) => run(report.transcript, [...answers, a], "answer", reportEngine)}
               />
             )}
           </>

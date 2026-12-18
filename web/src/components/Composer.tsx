@@ -1,8 +1,9 @@
 import { useState } from "react";
-import type { Language } from "../../../shared/contract";
+import type { EngineId, Language } from "../../../shared/contract";
 import { transcribe } from "../api";
 import { useRecorder } from "../useRecorder";
 import { SAMPLES } from "../samples";
+import { EngineSwitch, type LocalStatus } from "./EngineSwitch";
 import { MicButton } from "./MicButton";
 import { LANGUAGE_NAMES } from "./labels";
 
@@ -10,10 +11,13 @@ interface Props {
   value: string;
   onChange: (v: string) => void;
   busy: boolean;
+  engine: EngineId;
+  localStatus: LocalStatus;
+  onEngineChange: (e: EngineId) => void;
   onRefine: () => void;
 }
 
-export function Composer({ value, onChange, busy, onRefine }: Props) {
+export function Composer({ value, onChange, busy, engine, localStatus, onEngineChange, onRefine }: Props) {
   const [transcribing, setTranscribing] = useState(false);
   const [micError, setMicError] = useState<string | null>(null);
   const [heard, setHeard] = useState<Language | null>(null);
@@ -109,6 +113,7 @@ export function Composer({ value, onChange, busy, onRefine }: Props) {
             Clear
           </button>
         )}
+        <EngineSwitch value={engine} localStatus={localStatus} disabled={busy} onChange={onEngineChange} />
       </div>
     </section>
   );
