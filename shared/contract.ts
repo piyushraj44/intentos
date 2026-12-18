@@ -1,5 +1,13 @@
 export type Language = "en" | "hi" | "hinglish";
 
+export type EngineId = "cloud" | "local";
+
+export interface EngineReport {
+  id: EngineId;
+  label: string;
+  fellBack: boolean;
+}
+
 export interface Evidence {
   text: string;
   quote: string;
@@ -54,12 +62,14 @@ export interface IntentReport {
   xqc: { total: number; hits: XqcHit[] };
   tokens: TokenReport;
   kit: KitFile[];
+  engine: EngineReport;
 }
 
 export interface RefineRequest {
   name: string;
   transcript: string;
   answers?: ClarifyAnswer[];
+  engine?: EngineId;
 }
 
 export interface TranscribeResponse {
@@ -69,6 +79,11 @@ export interface TranscribeResponse {
 
 export interface SpeakRequest {
   text: string;
+}
+
+export interface EnginesResponse {
+  cloud: { available: true; label: string };
+  local: { available: boolean; label: string };
 }
 
 export interface LeaderboardRow {
