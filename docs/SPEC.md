@@ -28,20 +28,37 @@ All routes are served by one Cloudflare Worker, which also serves the built web 
 |---|---|---|
 | `POST /api/transcribe` | raw audio bytes (`audio/webm` or `audio/wav`) | `TranscribeResponse` |
 | `POST /api/refine` | `RefineRequest` | `IntentReport` |
+| `GET /api/engines` | none | `EnginesResponse` |
 | `POST /api/speak` | `SpeakRequest` | `audio/mpeg` bytes |
 | `GET /api/leaderboard` | none | `LeaderboardRow[]` |
 
 Errors return a non-2xx status with `ApiError`.
 
-## Models (Cloudflare Workers AI)
+`RefineRequest.engine` is `"cloud"` (the default) or `"local"`. Any other value is a 400. `IntentReport.engine` names the engine that answered; `fellBack` is true when Local was asked for but Cloud answered.
+
+`GET /api/engines` says whether Local is reachable. The Worker fetches the endpoint's `/v1/models` with a 2 second timeout and caches the answer for 15 seconds.
+
+## Models
+
+The user picks the intent engine with a switch next to Refine. The choice is kept in the browser.
+
+| Engine | Label | Model |
+|---|---|---|
+| `cloud` (default) | Cloud: Qwen 3.8 27B on Workers AI | `@cf/qwen/qwen3.8-27b` (set by the `INTENT_MODEL` variable) |
+| `local` | Local: fine-tuned Qwen3-4B (via Cloudflare Tunnel) | LoRA fine-tuned Qwen3-4B served by `mlx_lm.server`, reached at `INTENT_ENDPOINT_URL` |
+
+Cloud always uses Workers AI, even when the endpoint is configured. Local calls the OpenAI-compatible endpoint (`INTENT_ENDPOINT_URL`, optional `INTENT_ENDPOINT_KEY`, `INTENT_ENDPOINT_MODEL`, `INTENT_ENDPOINT_TIMEOUT_MS`). If the endpoint is not set, fails or times out, Cloud answers and the report sets `fellBack`.
+
+On a 36-case test set, Cloud was more faithful (quote recall 0.92 vs 0.62) but slower (15.9 s vs 5.8 s). Local is free and saved more tokens (38.8% vs 12.5%).
+
+Speech runs on Cloudflare Workers AI:
 
 | Job | Model |
 |---|---|
-| Intent extraction | `@cf/qwen/qwen3.8-27b` (set by the `INTENT_MODEL` variable) |
 | Speech to text | `@cf/openai/whisper-large-v3-turbo` |
 | Text to speech | `@cf/deepgram/aura-2-en` |
 
-No fine-tuning. The free plan allows 10,000 neurons a day, so text to speech is used only for the short clarifying question.
+The free plan allows 10,000 neurons a day, so text to speech is used only for the short clarifying question.
 
 ## xQc lexicon
 
