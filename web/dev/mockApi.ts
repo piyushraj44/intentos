@@ -1,6 +1,8 @@
 import type { Plugin } from "vite";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import type {
+  EngineId,
+  EnginesResponse,
   IntentReport,
   LeaderboardRow,
   RefineRequest,
@@ -19,6 +21,11 @@ const LEXICON: { id: string; phrase: string; pattern: RegExp; meaning: string; m
   { id: "maximum_tokens", phrase: "maximum tokens", pattern: /\bmaximum tokens\b/gi, meaning: "No effort cap. Keep going until the acceptance check passes", meme: "Is it your work or the reference? Nobody knows." },
   { id: "zerg", phrase: "zerg everything", pattern: /\bzerg\b/gi, meaning: "Parallelise every independent task", meme: "Hyper super realism, but make it parallel." },
 ];
+
+const ENGINE_LABELS: Record<EngineId, string> = {
+  cloud: "Cloud: Qwen 3.8 27B on Workers AI",
+  local: "Local: fine-tuned Qwen3-4B (via Cloudflare Tunnel)",
+};
 
 const tokens = (s: string) => Math.max(1, Math.round(s.trim().split(/\s+/).length * 1.3));
 
@@ -39,7 +46,8 @@ function quoteAt(transcript: string, n: number): string {
   return p.replace(/[.,!?]$/, "").slice(0, 70);
 }
 
-function buildReport(req: RefineRequest): IntentReport {
+function buildReport(req: RefineRequest, localUp: boolean): IntentReport {
+  const answeredBy: EngineId = req.engine === "local" && localUp ? "local" : "cloud";
   const t = req.transcript;
   const hits: XqcHit[] = [];
   for (const l of LEXICON) {
@@ -104,6 +112,7 @@ function buildReport(req: RefineRequest): IntentReport {
       { path: "skills.md", content: "# Suggested skills\n\n- verification-loop\n- parallel-subagents\n" },
       { path: "mcp.example.json", content: JSON.stringify({ mcpServers: { github: { command: "npx", args: ["-y", "@modelcontextprotocol/server-github"], env: { GITHUB_TOKEN: "${GITHUB_TOKEN}" } } } }, null, 2) },
     ],
+    engine: { id: answeredBy, label: ENGINE_LABELS[answeredBy], fellBack: req.engine === "local" && answeredBy !== "local" },
   };
 }
 
@@ -157,6 +166,7 @@ export function mockApi(): Plugin {
         const url = new URL(req.url ?? "/", "http://x");
         if (!url.pathname.startsWith("/api/")) return next();
         const fail = url.searchParams.get("fail") ?? req.headers["x-mock-fail"];
+        const localUp = process.env.MOCK_LOCAL !== "down";
         if (fail) return json(res, 500, { error: "Mock failure for testing" });
         const body = await readBody(req);
         await sleep(500);
@@ -164,7 +174,8 @@ export function mockApi(): Plugin {
           case "POST /api/refine": {
             const r = JSON.parse(body.toString() || "{}") as RefineRequest;
             if (!r.transcript?.trim()) return json(res, 400, { error: "Transcript is empty" });
-            const report = buildReport(r);
+            if (r.engine !== undefined && r.engine !== "cloud" && r.engine !== "local") return json(res, 400, { error: 'engine must be "cloud" or "local"' });
+            const report = buildReport(r, localUp);
             const row = board.find((b) => b.name === r.name);
             if (row) {
               row.runs++;
@@ -181,6 +192,13 @@ export function mockApi(): Plugin {
           case "POST /api/speak": {
             res.setHeader("content-type", "audio/wav");
             return res.end(silentWav(1));
+          }
+          case "GET /api/engines": {
+            const out: EnginesResponse = {
+              cloud: { available: true, label: ENGINE_LABELS.cloud },
+              local: { available: localUp, label: ENGINE_LABELS.local },
+            };
+            return json(res, 200, out);
           }
           case "GET /api/leaderboard":
             return json(res, 200, url.searchParams.has("empty") ? [] : [...board].sort((a, b) => b.xqcTotal - a.xqcTotal));
