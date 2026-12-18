@@ -16,7 +16,7 @@ const base = {
 describe("quoteInTranscript", () => {
   it("accepts verbatim quotes ignoring case, whitespace and edge punctuation", () => {
     expect(quoteInTranscript("do the git thing", XQC1)).toBe(true);
-    expect(quoteInTranscript("  Swarm   everything to the maximum capacity. ", XQC1)).toBe(true);
+    expect(quoteInTranscript("  Swarm   every file at once. ", XQC1)).toBe(true);
     expect(quoteInTranscript("\"login google wala chahiye\"", HINGLISH1)).toBe(true);
   });
 

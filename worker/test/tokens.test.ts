@@ -24,8 +24,8 @@ describe("tokens", () => {
   });
 
   it("counts the fixtures", () => {
-    expect(countTokens(XQC1)).toBe(134);
-    expect(countTokens(XQC2)).toBe(91);
+    expect(countTokens(XQC1)).toBe(92);
+    expect(countTokens(XQC2)).toBe(83);
     expect(countTokens(HINGLISH1)).toBe(88);
   });
 });
