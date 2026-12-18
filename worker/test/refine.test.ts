@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { FALLBACK_NOTE } from "../src/guards";
+import type { EngineId } from "../../shared/contract";
 import type { ChatRun } from "../src/intent";
 import { refine } from "../src/refine";
 import { HINGLISH1, XQC1 } from "./fixtures";
@@ -10,11 +11,16 @@ const reply = (obj: unknown, usage = { prompt_tokens: 500, completion_tokens: 20
 });
 
 function scripted(...outputs: unknown[]): ChatRun {
+  return answeredBy(["cloud"], ...outputs);
+}
+
+function answeredBy(engines: EngineId[], ...outputs: unknown[]): ChatRun {
   let i = 0;
   return async () => {
+    const engine = engines[Math.min(i, engines.length - 1)]!;
     const out = outputs[i++];
     if (out instanceof Error) throw out;
-    return { out, source: "test" };
+    return { out, source: "test", engine };
   };
 }
 
@@ -103,5 +109,39 @@ describe("refine", () => {
         "- Aim for the highest quality bar, not a minimal version.",
       ].join("\n"),
     );
+  });
+});
+
+describe("refine engine report", () => {
+  const CLOUD = "Cloud: Qwen 3.8 27B on Workers AI";
+  const LOCAL = "Local: fine-tuned Qwen3-4B (via Cloudflare Tunnel)";
+
+  it("reports Cloud when Cloud was asked for", async () => {
+    const { report } = await refine(scripted(reply(goodDraft)), { name: "a", transcript: HINGLISH1, engine: "cloud" });
+    expect(report.engine).toEqual({ id: "cloud", label: CLOUD, fellBack: false });
+  });
+
+  it("reports Cloud without fallback when no engine was given", async () => {
+    const { report } = await refine(scripted(reply(goodDraft)), { name: "a", transcript: HINGLISH1 });
+    expect(report.engine).toEqual({ id: "cloud", label: CLOUD, fellBack: false });
+  });
+
+  it("reports Local when Local answered", async () => {
+    const { report } = await refine(answeredBy(["local"], reply(goodDraft)), { name: "a", transcript: HINGLISH1, engine: "local" });
+    expect(report.engine).toEqual({ id: "local", label: LOCAL, fellBack: false });
+  });
+
+  it("reports a fallback when Local was asked for and Cloud answered", async () => {
+    const { report } = await refine(answeredBy(["cloud"], reply(goodDraft)), { name: "a", transcript: HINGLISH1, engine: "local" });
+    expect(report.engine).toEqual({ id: "cloud", label: CLOUD, fellBack: true });
+  });
+
+  it("reports the engine of the last answer after a retry", async () => {
+    const { report } = await refine(answeredBy(["local", "cloud"], reply("not json"), reply(goodDraft)), {
+      name: "a",
+      transcript: HINGLISH1,
+      engine: "local",
+    });
+    expect(report.engine).toEqual({ id: "cloud", label: CLOUD, fellBack: true });
   });
 });

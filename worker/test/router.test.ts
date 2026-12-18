@@ -40,6 +40,35 @@ describe("router", () => {
     expect(await res.json()).toEqual([]);
   });
 
+  it("lists engines with Local unavailable when no endpoint is set", async () => {
+    const res = await call("/api/engines");
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({
+      cloud: { available: true, label: "Cloud: Qwen 3.8 27B on Workers AI" },
+      local: { available: false, label: "Local: fine-tuned Qwen3-4B (via Cloudflare Tunnel)" },
+    });
+  });
+
+  it("answers a local refine with Cloud when no endpoint is set", async () => {
+    const res = await call("/api/refine", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ name: "a", transcript: "swarm it", engine: "local" }),
+    });
+    expect(res.status).toBe(200);
+    expect(((await res.json()) as { engine: unknown }).engine).toEqual({ id: "cloud", label: "Cloud: Qwen 3.8 27B on Workers AI", fellBack: true });
+  });
+
+  it("rejects an unknown engine with 400", async () => {
+    const res = await call("/api/refine", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ name: "a", transcript: "swarm it", engine: "gpu" }),
+    });
+    expect(res.status).toBe(400);
+    expect(await res.json()).toEqual({ error: 'engine must be "cloud" or "local"' });
+  });
+
   it("returns a fallback report when the model gives empty output", async () => {
     const res = await call("/api/refine", {
       method: "POST",

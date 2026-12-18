@@ -43,6 +43,15 @@ describe("parseRefineRequest", () => {
     ]);
   });
 
+  it("validates engine", () => {
+    expect(parseRefineRequest({ name: "a", transcript: "x", engine: "local" })).toEqual({ name: "a", transcript: "x", engine: "local" });
+    expect(parseRefineRequest({ name: "a", transcript: "x", engine: "cloud" })).toEqual({ name: "a", transcript: "x", engine: "cloud" });
+    expect(parseRefineRequest({ name: "a", transcript: "x" })).toEqual({ name: "a", transcript: "x" });
+    expect(fail(() => parseRefineRequest({ name: "a", transcript: "x", engine: "gpu" }))).toEqual([400, 'engine must be "cloud" or "local"']);
+    expect(fail(() => parseRefineRequest({ name: "a", transcript: "x", engine: null }))).toEqual([400, 'engine must be "cloud" or "local"']);
+    expect(fail(() => parseRefineRequest({ name: "a", transcript: "x", engine: 1 }))).toEqual([400, 'engine must be "cloud" or "local"']);
+  });
+
   it("counts characters, not UTF-16 units, for Devanagari and emoji", () => {
     expect(parseRefineRequest({ name: "😀".repeat(40), transcript: "x" }).name).toBe("😀".repeat(40));
   });
