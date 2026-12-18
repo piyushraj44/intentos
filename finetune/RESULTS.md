@@ -65,6 +65,16 @@ The loss rises after step 100. The model starts memorising the training set.
 - **Question timing is unsolved.** Every model agreed with the reference on whether to ask only 56 to 58% of the time.
 - **Small test set.** 36 cases are enough to see large gaps, not small ones. The stock 4B's first-try rate moved from 77.8% to 88.9% between two runs, after we changed two test cases.
 
+## Observed live
+
+On 2026-12-18 at 23:07 UTC we ran the first xQc sample through the live app on the Local engine, served through a Cloudflare Tunnel.
+
+- It answered in 8.6 s with `fellBack: false`.
+- It invented a task, "Build a robot model with a minimal version as a fallback". It read "we want Optimus Prime, not some little toaster robot" literally, when it means "aim for the highest quality".
+- The guard still added the missing "do not ask the user to edit code" instruction.
+
+This is one run, not a statistic. It matches the test-set finding that the 4B is less faithful than the 27B.
+
 ## Decision
 
 - The live app defaults to **Qwen 3.8 27B on Workers AI**, because it is the most faithful.
