@@ -1,11 +1,11 @@
-import type { ClarifyAnswer } from "../../shared/contract";
+import type { ClarifyAnswer, EngineId } from "../../shared/contract";
 import type { LexiconResult } from "./lexicon";
 
 export const DEFAULT_INTENT_MODEL = "@cf/qwen/qwen3.8-27b";
 export const MAX_OUTPUT_TOKENS = 1200;
 
 export type AiRun = (model: string, input: Record<string, unknown>) => Promise<unknown>;
-export type ChatRun = (body: Record<string, unknown>) => Promise<{ out: unknown; source: string }>;
+export type ChatRun = (body: Record<string, unknown>) => Promise<{ out: unknown; source: string; engine: EngineId }>;
 
 export interface ModelCall {
   parsed: unknown;
@@ -14,6 +14,7 @@ export interface ModelCall {
   completionTokens: number;
   neurons: number | null;
   source: string;
+  engine: EngineId;
 }
 
 const EVIDENCE = {
@@ -98,7 +99,7 @@ interface AiOutput {
   usage?: { prompt_tokens?: number; completion_tokens?: number; neurons?: number };
 }
 
-export function readModelOutput(out: unknown, source = "unknown"): ModelCall {
+export function readModelOutput(out: unknown, source = "unknown", engine: EngineId = "cloud"): ModelCall {
   const o = (out ?? {}) as AiOutput;
   const content = o.choices?.[0]?.message?.content ?? o.response;
   let parsed: unknown;
@@ -117,6 +118,7 @@ export function readModelOutput(out: unknown, source = "unknown"): ModelCall {
     completionTokens: o.usage?.completion_tokens ?? 0,
     neurons: typeof o.usage?.neurons === "number" ? o.usage.neurons : null,
     source,
+    engine,
   };
 }
 
@@ -134,6 +136,6 @@ export function chatBody(transcript: string, lexicon: LexiconResult, answers: Cl
 }
 
 export async function callIntentModel(run: ChatRun, transcript: string, lexicon: LexiconResult, answers: ClarifyAnswer[]): Promise<ModelCall> {
-  const { out, source } = await run(chatBody(transcript, lexicon, answers));
-  return readModelOutput(out, source);
+  const { out, source, engine } = await run(chatBody(transcript, lexicon, answers));
+  return readModelOutput(out, source, engine);
 }

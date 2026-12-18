@@ -1,4 +1,4 @@
-import type { ClarifyAnswer, RefineRequest, SpeakRequest } from "../../shared/contract";
+import type { ClarifyAnswer, EngineId, RefineRequest, SpeakRequest } from "../../shared/contract";
 import { HttpError } from "./http";
 
 export const LIMITS = {
@@ -11,6 +11,8 @@ export const LIMITS = {
   answerChars: 300,
   speakChars: 300,
 } as const;
+
+const ENGINES: readonly EngineId[] = ["cloud", "local"];
 
 const CONTROL = /[\u0000-\u001F\u007F]/g;
 
@@ -43,6 +45,10 @@ export function parseRefineRequest(body: unknown): RefineRequest {
         answer: boundedString(o.answer, `answers[${i}].answer`, LIMITS.answerChars).trim(),
       };
     });
+  }
+  if (b.engine !== undefined) {
+    if (!ENGINES.includes(b.engine as EngineId)) throw new HttpError(400, 'engine must be "cloud" or "local"');
+    req.engine = b.engine as EngineId;
   }
   return req;
 }

@@ -2,7 +2,7 @@ import type { Env } from "./env";
 import { errorResponse, HttpError, json, readBody, readJson } from "./http";
 import { speak, transcribe } from "./audio";
 import type { AiRun } from "./intent";
-import { intentRunner } from "./intent-backend";
+import { createEngineProbe, intentRunner } from "./intent-backend";
 import { refine } from "./refine";
 import { leaderboard, logRun, runRow, storeConfig } from "./store";
 import { audioContentType, LIMITS, parseRefineRequest, parseSpeakRequest } from "./validate";
@@ -11,12 +11,14 @@ type Handler = (req: Request, env: Env, ctx: ExecutionContext) => Promise<Respon
 
 const aiRun = (env: Env): AiRun => (model, input) => (env.AI.run as (m: string, i: unknown) => Promise<unknown>)(model, input);
 
+const probeEngines = createEngineProbe();
+
 const routes: Record<string, { method: string; handler: Handler }> = {
   "/api/refine": {
     method: "POST",
     handler: async (req, env, ctx) => {
       const body = parseRefineRequest(await readJson(req, LIMITS.refineBodyBytes));
-      const { report, diagnostics } = await refine(intentRunner(env, aiRun(env)), body);
+      const { report, diagnostics } = await refine(intentRunner(env, aiRun(env), body.engine ?? "cloud"), body);
       ctx.waitUntil(logRun(storeConfig(env), runRow(body.name, report)).catch((e) => console.error("log failed", e)));
       return json(report, 200, { "x-intentos-diagnostics": JSON.stringify(diagnostics).replace(/[^\x20-\x7e]/g, "?") });
     },
@@ -36,6 +38,10 @@ const routes: Record<string, { method: string; handler: Handler }> = {
       const audio = await speak(aiRun(env), text);
       return new Response(audio, { headers: { "content-type": "audio/mpeg", "cache-control": "no-store" } });
     },
+  },
+  "/api/engines": {
+    method: "GET",
+    handler: async (_req, env) => json(await probeEngines(env)),
   },
   "/api/leaderboard": {
     method: "GET",

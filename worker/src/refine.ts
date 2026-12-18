@@ -1,6 +1,7 @@
-import type { IntentReport, RefineRequest } from "../../shared/contract";
+import type { EngineId, IntentReport, RefineRequest } from "../../shared/contract";
 import { ensureLexiconInPrompt, fallbackDraft, guardDraft, type Draft } from "./guards";
 import { callIntentModel, type ChatRun } from "./intent";
+import { ENGINE_LABELS } from "./intent-backend";
 import { buildKit } from "./kit";
 import { detectLanguage } from "./language";
 import { detectLexicon } from "./lexicon";
@@ -36,6 +37,7 @@ export async function refine(run: ChatRun, req: RefineRequest, runId: string = c
   const failures: string[] = [];
   const sources: string[] = [];
   let neurons: number | null = null;
+  let answeredBy: EngineId = "cloud";
 
   while (!draft && attempts < MAX_ATTEMPTS) {
     attempts++;
@@ -44,6 +46,7 @@ export async function refine(run: ChatRun, req: RefineRequest, runId: string = c
       engineIn += call.promptTokens;
       engineOut += call.completionTokens;
       sources.push(call.source);
+      answeredBy = call.engine;
       if (call.neurons !== null) neurons = (neurons ?? 0) + call.neurons;
       const guarded = guardDraft(call.parsed, transcript, answers.length > 0);
       if (guarded.ok) {
@@ -75,6 +78,7 @@ export async function refine(run: ChatRun, req: RefineRequest, runId: string = c
     xqc: lexicon,
     tokens: tokenReport(transcript, final.prompt, engineIn, engineOut),
     kit: buildKit({ draft: final, hits: lexicon.hits, answers }),
+    engine: { id: answeredBy, label: ENGINE_LABELS[answeredBy], fellBack: req.engine === "local" && answeredBy !== "local" },
   };
   return { report, diagnostics: { attempts, sources, neurons, droppedQuotes, fallback, failures } };
 }
