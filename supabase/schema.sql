@@ -19,6 +19,7 @@ create index if not exists runs_name_idx on public.runs (name);
 
 alter table public.runs enable row level security;
 revoke all on table public.runs from anon, authenticated;
+grant select, insert on table public.runs to service_role;
 
 -- Optional. The Worker aggregates in code from `runs`; this view gives the same numbers in the SQL editor.
 -- Names are grouped case-insensitively and tokens_saved can be negative when prompts grew, as in the Worker.
