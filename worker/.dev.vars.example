@@ -1,0 +1,8 @@
+# Copy to .dev.vars for local runs. All optional.
+SUPABASE_URL=
+SUPABASE_SERVICE_KEY=
+# OpenAI-compatible chat completions URL, e.g. a Cloudflare Tunnel to a local server.
+INTENT_ENDPOINT_URL=
+INTENT_ENDPOINT_MODEL=
+INTENT_ENDPOINT_KEY=
+INTENT_ENDPOINT_TIMEOUT_MS=15000
