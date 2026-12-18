@@ -37,7 +37,7 @@ Errors return a non-2xx status with `ApiError`.
 
 | Job | Model |
 |---|---|
-| Intent extraction | `@cf/qwen/qwen3-30b-a3b-fp8` |
+| Intent extraction | `@cf/qwen/qwen3.8-27b` (set by the `INTENT_MODEL` variable) |
 | Speech to text | `@cf/openai/whisper-large-v3-turbo` |
 | Text to speech | `@cf/deepgram/aura-2-en` |
 
