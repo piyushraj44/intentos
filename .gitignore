@@ -9,3 +9,4 @@ dist/
 *.log
 finetune/adapters/
 finetune/models/
+finetune/adapters-best/
