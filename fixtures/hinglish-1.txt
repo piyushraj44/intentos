@@ -1,0 +1,1 @@
+bhai ek website banani hai college fest ke liye, matlab log sign up karenge na, aur pichli baar jab sab ek saath aaye the toh site crash ho gayi thi, toh woh nahi hona chahiye. aur login google wala chahiye, woh google se login. react mein hai shayad, haan react. bas code de do.
