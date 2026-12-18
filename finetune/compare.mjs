@@ -1,8 +1,9 @@
 import { readFileSync, writeFileSync } from "node:fs";
 
 const [, , label, baseUrl = "http://localhost:8787"] = process.argv;
-if (!label) {
-  console.error("usage: node finetune/compare.mjs <label> [worker-url]");
+const engine = process.env.ENGINE ?? "local";
+if (!label || (engine !== "local" && engine !== "cloud")) {
+  console.error("usage: [ENGINE=local|cloud] node finetune/compare.mjs <label> [worker-url]");
   process.exit(2);
 }
 
@@ -30,7 +31,7 @@ for (const s of seeds) {
   const res = await fetch(`${baseUrl}/api/refine`, {
     method: "POST",
     headers: { "content-type": "application/json" },
-    body: JSON.stringify({ name: `eval-${label}`, transcript: s.transcript, answers: s.answers ?? [] }),
+    body: JSON.stringify({ name: `eval-${label}`, transcript: s.transcript, answers: s.answers ?? [], engine }),
   });
   const ms = Date.now() - t0;
   const diag = JSON.parse(res.headers.get("x-intentos-diagnostics") ?? "{}");
@@ -46,6 +47,7 @@ for (const s of seeds) {
     ok: true,
     ms,
     source: (diag.sources ?? []).join(","),
+    fellBack: r.engine.fellBack,
     cleanFirstTry: diag.attempts === 1 && !diag.fallback,
     fallback: Boolean(diag.fallback),
     droppedQuotes: diag.droppedQuotes ?? 0,
@@ -69,10 +71,12 @@ const recalls = ok.map((r) => r.saidRecall).filter((x) => x !== null);
 const withLex = ok.filter((r) => r.lexiconHits > 0);
 const summary = {
   label,
+  engine,
   cases: rows.length,
   httpOk: ok.length,
   cleanFirstTryPct: pct(ok.filter((r) => r.cleanFirstTry).length, ok.length),
   fallbackPct: pct(ok.filter((r) => r.fallback).length, ok.length),
+  engineFellBackPct: pct(ok.filter((r) => r.fellBack).length, ok.length),
   droppedQuotesTotal: ok.reduce((a, r) => a + r.droppedQuotes, 0),
   lexiconMissedPct: pct(withLex.filter((r) => r.lexiconPatched).length, withLex.length),
   questionAgreesPct: pct(ok.filter((r) => r.questionAgrees).length, ok.length),

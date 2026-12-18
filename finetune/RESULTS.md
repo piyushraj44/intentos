@@ -81,4 +81,4 @@ npx -y tsx finetune/build_dataset.ts
 cd finetune && ~/intentos-ft/.venv/bin/mlx_lm.lora --config lora.yaml
 ```
 
-To score a model, serve it with `mlx_lm.server` on port 8088. Then run `wrangler dev` in `worker/` with `INTENT_ENDPOINT_URL` pointing at the server, and run `node finetune/compare.mjs <label>`. Raw results are in `results/`.
+To score a model, serve it with `mlx_lm.server` on port 8088. Then run `wrangler dev` in `worker/` with `INTENT_ENDPOINT_URL` pointing at the server, and run `node finetune/compare.mjs <label>`. It asks for the Local engine; set `ENGINE=cloud` to score Workers AI instead. Raw results are in `results/`.
