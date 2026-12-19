@@ -45,7 +45,7 @@ Every number here comes from a saved run. The file is named next to each one.
 | The same 3 edits by controls vs by model | Controls: 0 model requests, 11 ms. Model: 3 requests, 1930 ms. Both ₹0, so the percentage saving is N/A. | `apps/studio/results/9b-live-edit-2026-12-19T11-35-41-357Z.json` |
 | Playtest note classifier, 52 held-out notes (English, Bengali, Hinglish) | bge-m3: 12 correct, 2 wrong, 38 abstained. Keyword baseline: 13 correct, 7 wrong, 32 abstained. | `apps/edge/docs/EVAL.md` |
 | Live Playtest journey on workers.dev | Passed in 26 s. 1 Workers AI call for 2 notes, 0.0258 neurons reported. | `apps/edge/docs/LIVE_RECEIPT.md` |
-| Paired benchmark (spec section 9A) | Not run yet. `npm run bench` runs it and saves raw results. | `apps/bench/docs/RESULTS.md` |
+| Paired benchmark (spec section 9A): direct prompt vs IntentOS planning, 5 fixtures, qwen3.5:4b | **Negative for IntentOS.** Warm passes: baseline 12 of 15, IntentOS 10 of 15. Wall time per pass: 47.6 s vs 56.5 s. Median paired difference +8.3 s for IntentOS (range -46.9 to +11.2 s, 10 comparable pairs). IntentOS won every correction-with-locks pair and lost every tea-shop and research-poster pair. Both ₹0. This is a small sample on one machine. | `apps/bench/docs/RESULTS.md` |
 
 The classifier is cautious. It is rarely wrong, but it abstains often and is weak on negations. When it abstains, it shows the host its two best guesses as a plain question.
 
