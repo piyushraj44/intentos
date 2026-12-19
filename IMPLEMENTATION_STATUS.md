@@ -13,7 +13,8 @@ Legend: DONE (verified by a check that ran), PARTIAL, BLOCKED (named external de
 | Local studio (Fastify, Ollama Qwen, directions, tweaks, export ZIP, UI) | `apps/studio` | studio agent | IN PROGRESS |
 | Capability broker (planner, DAG, MCP stdio, WAV, slides, FFmpeg, design.md, impeccable, skills) | `packages/broker` | broker agent | DONE: 75 tests pass, 1 skipped (live Stitch BLOCKED, no `STITCH_API_KEY`) |
 | Three.js badminton practice scene, GLB export, 2D fallback | `packages/practice` | practice agent | DONE: 17 unit and 10 browser tests pass |
-| Paired benchmark, docs merge, deploy | various | orchestrator | TODO |
+| Playtest mounted in the live `intentos` Worker | `worker/` | orchestrator | DONE: deployed to https://intentos.piyushnitagartala.workers.dev/playtest/ ; live judge journey passed |
+| Studio merge, paired benchmark, docs | various | orchestrator | TODO |
 
 ## Environment facts (checked 2026-12-19)
 - macOS on Apple M5, 16 GB. Node 26.13.0, npm 11.20.0.
@@ -36,3 +37,4 @@ Legend: DONE (verified by a check that ran), PARTIAL, BLOCKED (named external de
 - 2026-12-19: playtest runtime now emits `task_start` at ready and after reset, so search time before the first tap is measured.
 - 2026-12-19: Playtest landed. Orchestrator re-ran typecheck and 40 Worker tests and reviewed host diagnosis, patch and guest note screenshots. bge-m3 eval on 52 held-out notes: 12 correct, 2 wrong, 38 abstained; keyword baseline 13 / 7 / 32. Full table in `apps/edge/docs/EVAL.md`. Remote AI used about 2.01 neurons in total, read from the binding's `meta.neurons`.
 - 2026-12-19: practice scene landed. The court width was corrected from 606 to the regulation 610 cm (singles 518 cm with the 46 cm inset), and the renderer, edge and practice suites were re-run green.
+- 2026-12-19: merged into the existing `intentos` repo with full history. Playtest is mounted via `handlePlaytest()` in `worker/src/index.ts`, and `PlaytestRoom` is a SQLite Durable Object (migration v1). The old refiner routes are unchanged (89 + 4 worker tests). Deployed version b07bd2d9. The live journey against workers.dev passed in 26 s; bge-m3 reported 0.0258 neurons for 2 notes. The operator code is a Cloudflare secret, kept locally in the gitignored `.env`.
