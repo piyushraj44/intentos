@@ -1,0 +1,7 @@
+arm,edit,ok,wallMs,modelRequests,feeInr,prompt_eval_count,eval_count,total_duration_ns,changed
+"controls","headings-smaller",true,4,0,0,"","","","[{\"path\":\"tokens.typeScale\",\"value\":1.45}]"
+"controls","fixture-spacing-up",true,4,0,0,"","","","[{\"path\":\"tokens.density\",\"value\":0.05}]"
+"controls","motion-off",true,3,0,0,"","","","[{\"path\":\"tokens.motion\",\"value\":\"none\"}]"
+"model","headings-smaller",true,645,1,0,150,16,621219417,"[{\"path\":\"tokens.typeScale\",\"value\":1.4}]"
+"model","fixture-spacing-up",true,718,1,0,149,16,700485917,"[{\"path\":\"tokens.density\",\"value\":0.1}]"
+"model","motion-off",true,567,1,0,148,13,548465708,"[{\"path\":\"tokens.motion\",\"value\":\"none\"}]"

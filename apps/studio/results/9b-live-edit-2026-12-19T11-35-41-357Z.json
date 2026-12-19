@@ -1,0 +1,147 @@
+{
+  "label": "Live edit challenge (spec 9B). One run on one machine; a demo, not a benchmark.",
+  "startedAt": "2026-12-19T11:35:41.357Z",
+  "model": "qwen3.5:4b",
+  "modelDigest": "7f3251fa6878a78a606bcb3c074283306e5ad2ea411a7774a9dd98a4bc7f2d13",
+  "ollamaVersion": "0.40.24",
+  "config": {
+    "temperature": 0,
+    "num_ctx": 4096,
+    "num_predict": 256,
+    "think": false,
+    "stream": false
+  },
+  "arms": {
+    "controls": {
+      "wallMs": 11,
+      "modelRequests": 0,
+      "feeInr": 0,
+      "changed": [
+        {
+          "path": "tokens.typeScale",
+          "before": 1.55,
+          "after": 1.45
+        },
+        {
+          "path": "tokens.density",
+          "before": 0.25,
+          "after": 0.05
+        },
+        {
+          "path": "tokens.motion",
+          "before": "lively",
+          "after": "none"
+        }
+      ]
+    },
+    "model": {
+      "wallMs": 1930,
+      "modelRequests": 3,
+      "feeInr": 0,
+      "changed": [
+        {
+          "path": "tokens.typeScale",
+          "before": 1.55,
+          "after": 1.4
+        },
+        {
+          "path": "tokens.density",
+          "before": 0.25,
+          "after": 0.1
+        },
+        {
+          "path": "tokens.motion",
+          "before": "lively",
+          "after": "none"
+        }
+      ],
+      "failures": 0
+    }
+  },
+  "sameChangedFields": true,
+  "sameValues": false,
+  "contentPreserved": {
+    "controls": true,
+    "model": true
+  },
+  "interactionsUnaffected": {
+    "controls": "pass",
+    "model": "pass"
+  },
+  "feeNote": "Both arms ran on this device: ₹0 API fees each, so a percentage saving is not applicable.",
+  "userDecisionTime": "Not measured by this script (no human in the loop).",
+  "rows": [
+    {
+      "arm": "controls",
+      "edit": "headings-smaller",
+      "ok": true,
+      "wallMs": 4,
+      "modelRequests": 0,
+      "feeInr": 0,
+      "prompt_eval_count": null,
+      "eval_count": null,
+      "total_duration_ns": null,
+      "changed": "[{\"path\":\"tokens.typeScale\",\"value\":1.45}]"
+    },
+    {
+      "arm": "controls",
+      "edit": "fixture-spacing-up",
+      "ok": true,
+      "wallMs": 4,
+      "modelRequests": 0,
+      "feeInr": 0,
+      "prompt_eval_count": null,
+      "eval_count": null,
+      "total_duration_ns": null,
+      "changed": "[{\"path\":\"tokens.density\",\"value\":0.05}]"
+    },
+    {
+      "arm": "controls",
+      "edit": "motion-off",
+      "ok": true,
+      "wallMs": 3,
+      "modelRequests": 0,
+      "feeInr": 0,
+      "prompt_eval_count": null,
+      "eval_count": null,
+      "total_duration_ns": null,
+      "changed": "[{\"path\":\"tokens.motion\",\"value\":\"none\"}]"
+    },
+    {
+      "arm": "model",
+      "edit": "headings-smaller",
+      "ok": true,
+      "wallMs": 645,
+      "modelRequests": 1,
+      "feeInr": 0,
+      "prompt_eval_count": 150,
+      "eval_count": 16,
+      "total_duration_ns": 621219417,
+      "changed": "[{\"path\":\"tokens.typeScale\",\"value\":1.4}]"
+    },
+    {
+      "arm": "model",
+      "edit": "fixture-spacing-up",
+      "ok": true,
+      "wallMs": 718,
+      "modelRequests": 1,
+      "feeInr": 0,
+      "prompt_eval_count": 149,
+      "eval_count": 16,
+      "total_duration_ns": 700485917,
+      "changed": "[{\"path\":\"tokens.density\",\"value\":0.1}]"
+    },
+    {
+      "arm": "model",
+      "edit": "motion-off",
+      "ok": true,
+      "wallMs": 567,
+      "modelRequests": 1,
+      "feeInr": 0,
+      "prompt_eval_count": 148,
+      "eval_count": 13,
+      "total_duration_ns": 548465708,
+      "changed": "[{\"path\":\"tokens.motion\",\"value\":\"none\"}]"
+    }
+  ]
+}
