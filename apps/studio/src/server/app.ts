@@ -5,6 +5,7 @@ import Fastify, { type FastifyInstance, type FastifyReply, type FastifyRequest }
 import fastifyStatic from "@fastify/static";
 import { z } from "zod";
 import {
+  PLAYTEST_FILE_FORMAT,
   goalMet,
   INITIAL_STATE,
   reduce,
@@ -905,7 +906,7 @@ export async function createStudioApp(opts: AppOptions): Promise<StudioApp> {
       if (!p.spec || !p.goal) throw new StoreError("choose a direction first", 409);
       const spec = { ...structuredClone(p.spec), locked: [] };
       return {
-        file: { format: "intentos.playtest.v1", spec, goal: p.goal },
+        file: { format: PLAYTEST_FILE_FORMAT, spec, goal: p.goal },
         shared: ["Site title and tagline", "Layout and design tokens", "Every visible item and its text", "The task testers will try"],
         notShared: ["Your original words", "The brief and its notes", "Edit history and snapshots", "Model logs and receipts", "Any keys or files on this device"],
         destination: "You upload this file to the Playtest host yourself. Once uploaded, Cloudflare processes testers' anonymous taps and optional notes for 30 minutes.",

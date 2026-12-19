@@ -3,8 +3,8 @@ import { createRequire } from "node:module";
 import { chromium } from "playwright";
 import { LAYOUTS, SAMPLE_TOURNAMENT, SAMPLE_SHOP } from "@intentos/contracts";
 import { renderSiteHTML } from "@intentos/renderer";
-import { PALETTES } from "../src/shared/palettes.ts";
-import { SAMPLE_CONTENT } from "../../../packages/renderer/test/fixtures.ts";
+import { PALETTES } from "../src/shared/palettes";
+import { SAMPLE_CONTENT } from "../../../packages/renderer/test/fixtures";
 
 const axe = readFileSync(createRequire(import.meta.url).resolve("axe-core/axe.min.js"), "utf8");
 const base = { tournament: SAMPLE_TOURNAMENT, shop: SAMPLE_SHOP, content: SAMPLE_CONTENT } as const;

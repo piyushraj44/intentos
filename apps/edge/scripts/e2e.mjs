@@ -173,19 +173,20 @@ try {
 
   const shopPath = `${SHOTS}/sample-shop.json`;
   const { SAMPLE_SHOP } = await import("../../../packages/contracts/src/fixtures.ts");
-  writeFileSync(shopPath, JSON.stringify(SAMPLE_SHOP));
+  writeFileSync(shopPath, JSON.stringify({ format: "intentos.playtest.v1", spec: { ...SAMPLE_SHOP, locked: [] }, goal: { id: "filter-cold", text: "Find the cold drinks", kind: "filtered", filterId: "cold" } }));
   const h2Ctx = await browser.newContext({ viewport: null });
   const h2 = await h2Ctx.newPage();
   watch(h2, "host2");
   await h2.goto(`${BASE}/playtest/`);
   await h2.locator("#spec-file").setInputFiles(shopPath);
   await h2.getByText("Loaded sample-shop.json.").waitFor();
-  await h2.locator("#goal-select").selectOption({ label: "Show only cold drinks." });
+  const preselected = await h2.locator("#goal-select option:checked").textContent();
+  if (preselected !== "Show only cold drinks.") throw new Error(`studio share file goal not kept: ${preselected}`);
   await h2.screenshot({ path: `${SHOTS}/15-host-upload-shop.png` });
   await h2.locator("#operator-code").fill(CODE);
   await h2.getByRole("button", { name: "Create test room" }).click();
   await h2.getByRole("heading", { name: "Invite a tester" }).waitFor();
-  step("uploaded shop SiteSpec with a filter goal and created a second room");
+  step("uploaded a studio share file; its filter goal was kept; created a second room");
   h2.once("dialog", (d) => d.accept());
   await h2.getByRole("button", { name: "Close room and delete data" }).click();
   await h2.getByRole("heading", { name: "Room closed" }).waitFor();

@@ -3,7 +3,7 @@ import {
   SAMPLE_GOAL,
   SAMPLE_TOURNAMENT,
   applyPatch,
-  parseSiteSpec,
+  parsePlaytestFile,
   readPath,
   type Goal,
   type LayoutAnchor,
@@ -124,13 +124,13 @@ function showSetup() {
       return;
     }
     try {
-      const parsed = parseSiteSpec(JSON.parse(await f.text()));
+      const parsed = parsePlaytestFile(JSON.parse(await f.text()));
       if (!parsed.ok) {
         status.textContent = `This file is not a valid site file: ${parsed.issues.slice(0, 3).join("; ")}`;
         return;
       }
       spec = parsed.spec;
-      goal = goalsFor(spec)[0]!;
+      goal = parsed.goal ?? goalsFor(spec)[0]!;
       source = f.name;
       uploadBtn.classList.add("is-on");
       sampleBtn.classList.remove("is-on");
