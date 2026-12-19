@@ -307,6 +307,7 @@ function boot(cfg: RuntimeConfig): void {
       for (const n of document.querySelectorAll<HTMLElement>("[data-note]")) n.textContent = "";
       paint();
       scheduleLayout();
+      if (cfg.mode === "playtest") ensureStarted();
     } else if (c.kind === "highlight" && (c.componentId === null || (typeof c.componentId === "string" && c.componentId.length <= 96))) highlight(c.componentId as string | null);
   });
 
@@ -315,6 +316,7 @@ function boot(cfg: RuntimeConfig): void {
   paintStorageNote();
   root.classList.add("io-ready");
   post({ kind: "ready", revision: spec.revision });
+  if (cfg.mode === "playtest") ensureStarted();
   sendLayout();
   window.addEventListener("resize", scheduleLayout);
   void document.fonts?.ready.then(scheduleLayout);

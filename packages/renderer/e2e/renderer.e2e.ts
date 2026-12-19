@@ -128,6 +128,7 @@ describe("playtest messages", () => {
       await mountInHost(page, playtest(SAMPLE_TOURNAMENT), 390);
       const f = page.frameLocator("#f");
       const save = f.locator("[data-act=primary][data-target=m4]");
+      await page.waitForTimeout(300);
       await save.click();
       await save.click();
       await save.click();
@@ -143,6 +144,7 @@ describe("playtest messages", () => {
       expect(ev.map((e) => e.type)).toEqual(["task_start", "target_selected", "action", "goal_reached", "target_selected", "action", "target_selected", "action"]);
       expect(ev.map((e) => e.seq)).toEqual([0, 1, 2, 3, 4, 5, 6, 7]);
       expect(ev[0]!.t).toBe(0);
+      expect(ev[1]!.t).toBeGreaterThanOrEqual(250);
       expect(ev.every((e) => e.revision === 0 && e.viewport === "narrow" && Number.isInteger(e.t))).toBe(true);
       expect(ev[1]).toMatchObject({ componentId: "action:save-match:m4", outcome: "hit" });
       expect(ev.filter((e) => e.type === "action").map((e) => e.action)).toEqual(["save", "unsave", "save"]);
@@ -179,7 +181,7 @@ describe("playtest messages", () => {
       await f.locator("[data-act=primary][data-target=m1]").click();
       const ms = await messages(page);
       expect(ms.filter((m) => m.kind === "pointed")).toEqual([{ source: "intentos:runtime", nonce: NONCE, kind: "pointed", componentId: "action:save-match:m1", label: "Save: Player A vs Player B" }]);
-      expect(events(ms)).toEqual([]);
+      expect(events(ms).map((e) => e.type)).toEqual(["task_start"]);
       expect(await f.locator("[data-act=primary][data-target=m1]").getAttribute("aria-pressed")).toBe("false");
       expect(await f.locator("#io-point").isVisible()).toBe(false);
       await f.locator("[data-act=primary][data-target=m1]").click();
@@ -200,6 +202,7 @@ describe("playtest messages", () => {
       await f.locator("[data-act=primary][data-target=masala-chai]").click();
       await sendHost(page, { kind: "reset" });
       expect(await f.locator("[data-count]").first().textContent()).toBe("0");
+      expect(events(await messages(page)).filter((e) => e.type === "task_start")).toHaveLength(2);
       expect(await f.locator("[data-row]:visible").count()).toBe(5);
     });
   });
