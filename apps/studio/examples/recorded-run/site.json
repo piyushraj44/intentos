@@ -1,0 +1,103 @@
+{
+  "schemaVersion": 1,
+  "id": "site-2ea9cd67",
+  "revision": 3,
+  "domain": "tournament",
+  "title": "Campus Badminton Tournament",
+  "tagline": "Sample fixtures. Replace them with your own draw.",
+  "layout": "scoreboard",
+  "tokens": {
+    "palette": {
+      "bg": "#0b1020",
+      "surface": "#141b30",
+      "ink": "#eef2f7",
+      "muted": "#9aa6b8",
+      "accent": "#ffb000",
+      "accentInk": "#0b1020"
+    },
+    "typePair": "mono-scoreboard",
+    "typeScale": 1.35,
+    "baseSizePx": 16,
+    "density": 0.4,
+    "radiusPx": 6,
+    "motion": "none",
+    "imagery": "court",
+    "contrast": "high"
+  },
+  "primaryAction": {
+    "id": "save-match",
+    "label": "Save match",
+    "showLabel": true,
+    "icon": "star",
+    "placement": "row-end",
+    "minTargetPx": 44,
+    "feedback": "inline"
+  },
+  "content": {
+    "kind": "tournament",
+    "event": {
+      "name": "Campus Badminton Tournament",
+      "venue": null,
+      "dateText": null,
+      "organiser": null
+    },
+    "fixtures": [
+      {
+        "id": "m1",
+        "round": "Quarter-final",
+        "category": "Men's singles",
+        "a": "Player A",
+        "b": "Player B",
+        "time": "2:00 PM",
+        "court": "Court 1"
+      },
+      {
+        "id": "m2",
+        "round": "Quarter-final",
+        "category": "Women's singles",
+        "a": "Player C",
+        "b": "Player D",
+        "time": "2:30 PM",
+        "court": "Court 2"
+      },
+      {
+        "id": "m3",
+        "round": "Quarter-final",
+        "category": "Mixed doubles",
+        "a": "Pair E",
+        "b": "Pair F",
+        "time": "3:15 PM",
+        "court": "Court 1"
+      },
+      {
+        "id": "m4",
+        "round": "Semi-final",
+        "category": "Men's doubles",
+        "a": "Pair G",
+        "b": "Pair H",
+        "time": "4:00 PM",
+        "court": "Court 2"
+      },
+      {
+        "id": "m5",
+        "round": "Semi-final",
+        "category": "Women's doubles",
+        "a": "Pair I",
+        "b": "Pair J",
+        "time": "4:45 PM",
+        "court": "Court 1"
+      },
+      {
+        "id": "m6",
+        "round": "Final",
+        "category": "To be decided",
+        "a": "Winner SF1",
+        "b": "Winner SF2",
+        "time": "6:00 PM",
+        "court": "Court 1"
+      }
+    ],
+    "sample": true
+  },
+  "locked": []
+}

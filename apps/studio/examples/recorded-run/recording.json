@@ -1,0 +1,44 @@
+{
+  "format": "intentos.recorded-run.v1",
+  "recordedAt": "2026-12-19T12:05:45.292Z",
+  "mode": "manual",
+  "command": "npm run record-example -w apps/studio",
+  "request": "bro make a night site for our campus badminton tournament, loud but clean, show fixtures and let me save a match, no purple",
+  "steps": [
+    "Read the request with keyword rules (manual mode): \"Campus Badminton Tournament\", rules: Show the fixtures, Let visitors save a match, No purple.",
+    "Made 3 directions: Fixture poster, Sports section, Stadium scoreboard.",
+    "Question \"Where will people open it?\": Choose for me.",
+    "Chose \"Stadium scoreboard\". State after checks: ready.",
+    "Two control edits (spacing, motion off), then \"you ruined the spacing, undo just that\": Undo spacing only. Spacing back to 0.4, motion still none.",
+    "Exported the ZIP: 16 files, 100938 bytes. Model requests: 0."
+  ],
+  "goal": {
+    "id": "save-a-match",
+    "text": "Save the 4 PM match.",
+    "kind": "saved",
+    "targetId": "m4"
+  },
+  "checks": {
+    "pass": 11,
+    "fail": 0,
+    "unchecked": 2
+  },
+  "files": {
+    "index.html": "beb5ace1ae3f6acf09f3fc0b0feae05e90d8409dd4cba1135cac220083bc1d92",
+    "site.json": "54649359a0ea53b982723ca1b5c0e4c8b132ecdc898ca5ec9a60caffb4f6b9e3",
+    "tokens.json": "77ef9fa9f6b2ef2886a68ae27070a1c650a61faf3f2b4d0597b25235838bdde7",
+    "DESIGN.md": "e00cc42adaa88b7aae7851509cf935e04cfb0a4b672cad0aded73eceaf7a3dfc",
+    "BRIEF.json": "d32991eeaec3f904537c63701dab9bf601ab321d2c862ad07550136d037f078f",
+    "AGENTS.md": "7a1edf5837be743d224a73878eb91f00f745b71f76a7213ad36c45d1e6610d64",
+    "TASKS.md": "e6c32fd8ca7b679b6a9ec2105b56a18134fb303d938059d2de77ce7cab1f9f71",
+    "BAN.md": "641f4a23031fd1206800541d0888c5704bcab95c4485445b985eb6f56e2d527c",
+    "checks.json": "90322f51fb3faae82bb05cd86e7d134274915a4739af84cf39f237f70d5cc485",
+    "NEXT_TASK.md": "a631918e9b493e8edb0a37cdf57def9c0a43add06fcaff0524082561a23a34d6",
+    "assets/manifest.json": "422041747f95b01838cdce0a26031dd85b7232ee5bd630b47e13c3c4ae77e15d",
+    "assets/fadfb0f4edbccdb01e2d264df188c957.wav": "fadfb0f4edbccdb01e2d264df188c95792df7bea6f3bf62d00752a62f9f3bf36",
+    "assets/2c011c9bec6a536090129bb2de740c2c.svg": "2c011c9bec6a536090129bb2de740c2c8b7ac185dc40a18dd43795b4551bf485",
+    "NOTICES.md": "6bdef504840e22300d78701b4fb9cf2d34c9c0836014b190d79046149a2e2f0d",
+    "receipt.json": "5b673848db9b0c8bcc7c70f8986b9db9a8d9abbe8ace7dbaadaca61e01e59e90",
+    "README.md": "3b0dde75ff05f4621850e4c179f97aaf06e4b6c74132d72b4fcf8076d443fb9e"
+  }
+}

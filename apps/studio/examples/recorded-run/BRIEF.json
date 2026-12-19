@@ -1,0 +1,75 @@
+{
+  "id": "brief-2ea9cd67",
+  "raw": "bro make a night site for our campus badminton tournament, loud but clean, show fixtures and let me save a match, no purple",
+  "language": "en",
+  "domain": "tournament",
+  "outsideRenderer": false,
+  "audience": "Students on campus",
+  "goal": "Find a match fast and keep track of it",
+  "title": "Campus Badminton Tournament",
+  "mustHave": [
+    {
+      "text": "Show the fixtures",
+      "evidence": " show fixtures and let me save a match",
+      "confidence": "stated",
+      "scope": "content"
+    },
+    {
+      "text": "Let visitors save a match",
+      "evidence": " show fixtures and let me save a match",
+      "confidence": "stated",
+      "scope": "interaction"
+    }
+  ],
+  "avoid": [
+    {
+      "text": "No purple",
+      "evidence": "no purple",
+      "confidence": "stated",
+      "scope": "design"
+    }
+  ],
+  "constraints": [
+    {
+      "text": "Dark, night look",
+      "evidence": "night",
+      "confidence": "stated",
+      "scope": "design"
+    },
+    {
+      "text": "Loud, bold type",
+      "evidence": "loud",
+      "confidence": "stated",
+      "scope": "design"
+    },
+    {
+      "text": "Clean, uncluttered",
+      "evidence": "clean",
+      "confidence": "stated",
+      "scope": "design"
+    },
+    {
+      "text": "Easy to use on a phone",
+      "evidence": "Chosen for you",
+      "confidence": "inferred",
+      "scope": "platform"
+    }
+  ],
+  "uncertain": [
+    "Name not given; a placeholder title is used.",
+    "No fixture list supplied; sample fixtures are shown until you add yours.",
+    "No date given; the date is left empty."
+  ],
+  "assumptions": [],
+  "references": [],
+  "acceptance": [
+    "No purple anywhere in the authored design",
+    "Let visitors save a match works with mouse, keyboard and touch"
+  ],
+  "budget": {
+    "currency": "INR",
+    "maxApiFee": 0
+  },
+  "origin": "manual",
+  "revision": 1
+}

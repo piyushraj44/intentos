@@ -1,0 +1,87 @@
+{
+  "project": "Campus Badminton Tournament",
+  "generatedAt": "2026-12-19T12:05:45.275Z",
+  "nothingRan": false,
+  "note": null,
+  "summary": {
+    "toolSteps": 2,
+    "ok": 2,
+    "cached": 2,
+    "failed": 0,
+    "missing": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "slower": 0,
+    "moreExpensive": 0,
+    "modelAttempts": 0,
+    "modelFailures": 0
+  },
+  "ran": [
+    {
+      "what": "Brief",
+      "how": "Keyword rules on this device (manual mode, no model)",
+      "status": "ok",
+      "modelRequests": 0
+    },
+    {
+      "what": "Edits",
+      "how": "Controls redraw on this device",
+      "status": "ok",
+      "modelRequests": 0
+    },
+    {
+      "what": "court",
+      "how": "Chose court-svg.mcp for image.court_svg over court-svg.library because it matches the stated preference.",
+      "status": "ok",
+      "outcome": "ok",
+      "wallMs": 11,
+      "remoteRequests": 0,
+      "feeInr": 0,
+      "slower": null,
+      "moreExpensive": null,
+      "notes": [
+        "MCP generate_court_svg took 8 ms, result sha256 1a904d56b5a9."
+      ]
+    },
+    {
+      "what": "sound",
+      "how": "Chose sfx-wav.procedural for audio.sfx_wav because it is the only eligible route and runs on this device.",
+      "status": "ok",
+      "outcome": "ok",
+      "wallMs": 9,
+      "remoteRequests": 0,
+      "feeInr": 0,
+      "slower": null,
+      "moreExpensive": null,
+      "notes": []
+    },
+    {
+      "what": "image.court_svg",
+      "how": "Kept assets/2c011c9bec6a536090129bb2de740c2c.svg, made earlier for this project. Nothing new ran.",
+      "status": "cached",
+      "at": "2026-12-19T12:05:44.865Z"
+    },
+    {
+      "what": "audio.sfx_wav",
+      "how": "Kept assets/fadfb0f4edbccdb01e2d264df188c957.wav, made earlier for this project. Nothing new ran.",
+      "status": "cached",
+      "at": "2026-12-19T12:05:44.865Z"
+    }
+  ],
+  "modelRequests": 0,
+  "modelAttempts": [],
+  "cost": {
+    "apiFeesInr": 0,
+    "currency": "INR",
+    "note": "Everything ran on this device. No API fees."
+  },
+  "leftDevice": [
+    "Nothing"
+  ],
+  "unknown": [
+    "Nobody has tried the main action yet.",
+    "No real visitor has used this site yet.",
+    "Browser and screen reader checks run only through npm run test:e2e.",
+    "The content is sample data."
+  ]
+}

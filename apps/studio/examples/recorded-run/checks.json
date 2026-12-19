@@ -1,0 +1,96 @@
+{
+  "generatedAt": "2026-12-19T12:05:45.275Z",
+  "checks": [
+    {
+      "id": "schema",
+      "label": "Site data matches the schema",
+      "status": "pass",
+      "detail": "SiteSpec v1 validated with Zod",
+      "source": "code"
+    },
+    {
+      "id": "ban-purple",
+      "label": "No purple in the colour tokens",
+      "status": "pass",
+      "detail": "Hue check passed on all 6 authored colour tokens (not on photos)",
+      "source": "code: hue range check"
+    },
+    {
+      "id": "goal-replay",
+      "label": "\"Save the 4 PM match.\" can be completed",
+      "status": "pass",
+      "detail": "Replayed through the shared reducer",
+      "source": "code: reducer replay"
+    },
+    {
+      "id": "targets",
+      "label": "Every item has a working action",
+      "status": "pass",
+      "detail": "6 targets",
+      "source": "code"
+    },
+    {
+      "id": "touch-target",
+      "label": "Buttons are big enough to tap",
+      "status": "pass",
+      "detail": "44 px minimum (44 px needed)",
+      "source": "code: token check"
+    },
+    {
+      "id": "action-label",
+      "label": "The main button says what it does",
+      "status": "pass",
+      "detail": "Shows \"Save match\"",
+      "source": "code: token check"
+    },
+    {
+      "id": "contrast",
+      "label": "Text is readable",
+      "status": "pass",
+      "detail": "text 16.8:1, on cards 15.2:1, button 10.3:1, secondary 7.7:1 (4.5:1 needed)",
+      "source": "code: WCAG ratio"
+    },
+    {
+      "id": "offline",
+      "label": "Works without the internet",
+      "status": "pass",
+      "detail": "No external URLs in 124874 bytes of HTML",
+      "source": "code: export scan"
+    },
+    {
+      "id": "sample-labelled",
+      "label": "Sample data is labelled",
+      "status": "pass",
+      "detail": "Content is sample data and the page says so",
+      "source": "code: export scan"
+    },
+    {
+      "id": "user-test",
+      "label": "You tried the main action",
+      "status": "unchecked",
+      "detail": "Press Test and try it in the preview",
+      "source": "runtime events from the preview"
+    },
+    {
+      "id": "browser",
+      "label": "Browser, keyboard and screen reader checks",
+      "status": "unchecked",
+      "detail": "Not run inside the studio. Run npm run test:e2e for Playwright and axe on the export.",
+      "source": "not run"
+    },
+    {
+      "id": "design-lint",
+      "label": "DESIGN.md passes the design.md linter",
+      "status": "pass",
+      "detail": "@google/design.md 0.5.0: 0 errors, 0 warnings. First: Design system defines 6 colors, 3 typography scales, 1 rounding level.",
+      "source": "design-lint.designmd"
+    },
+    {
+      "id": "slop-detector",
+      "label": "No generic AI design patterns found",
+      "status": "pass",
+      "detail": "impeccable 4.13.16: clean",
+      "source": "detect-slop.impeccable"
+    }
+  ]
+}

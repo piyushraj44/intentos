@@ -1,0 +1,34 @@
+[
+  {
+    "path": "assets/fadfb0f4edbccdb01e2d264df188c957.wav",
+    "mediaType": "audio/wav",
+    "bytes": 15920,
+    "sha256": "fadfb0f4edbccdb01e2d264df188c95792df7bea6f3bf62d00752a62f9f3bf36",
+    "brokerDigest": "sha256:fadfb0f4edbccdb01e2d264df188c95792df7bea6f3bf62d00752a62f9f3bf36",
+    "source": "IntentOS procedural synth 0.1.0",
+    "license": "original",
+    "attribution": null,
+    "provenance": {
+      "adapterId": "sfx-wav.procedural",
+      "operation": "audio.sfx_wav",
+      "inputDigest": "24e263ffeaa00b7bf256d541ee5dd18b364de88cf6cc90044e76d671aa0b6982",
+      "createdAt": "2026-12-19T12:05:44.839Z"
+    }
+  },
+  {
+    "path": "assets/2c011c9bec6a536090129bb2de740c2c.svg",
+    "mediaType": "image/svg+xml",
+    "bytes": 974,
+    "sha256": "2c011c9bec6a536090129bb2de740c2c8b7ac185dc40a18dd43795b4551bf485",
+    "brokerDigest": "sha256:2c011c9bec6a536090129bb2de740c2c8b7ac185dc40a18dd43795b4551bf485",
+    "source": "IntentOS local MCP server (stdio) 0.1.0",
+    "license": "original",
+    "attribution": null,
+    "provenance": {
+      "adapterId": "court-svg.mcp",
+      "operation": "image.court_svg",
+      "inputDigest": "c74ab1f991ba79afa1c5876274f529af2232c313df4b42869364b154bdf76d31",
+      "createdAt": "2026-12-19T12:05:44.841Z"
+    }
+  }
+]
