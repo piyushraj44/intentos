@@ -1,6 +1,7 @@
 import { createHash, randomUUID } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import type { Writable } from "node:stream";
 import Fastify, { type FastifyInstance, type FastifyReply, type FastifyRequest } from "fastify";
 import fastifyStatic from "@fastify/static";
 import { z } from "zod";
@@ -16,7 +17,7 @@ import {
   type SiteSpec,
 } from "@intentos/contracts";
 import { interpret } from "../intent/pipeline";
-import { createOllamaClient, probeOllama, type ChatClient, type OllamaStatus } from "../intent/ollama";
+import { createOllamaClient, OLLAMA_BASE, probeOllama, type ChatClient, type OllamaStatus } from "../intent/ollama";
 import { EDIT_WIRE_JSON_SCHEMA, EditWireSchema } from "../intent/wire";
 import type { StatusResponse } from "../shared/api";
 import { resolveCorrection } from "../shared/corrections";
@@ -26,6 +27,9 @@ import { bannedFamilies, paletteViolations } from "../shared/palettes";
 import { planAssetRequests, planFor, slideOutline } from "../shared/plan";
 import { features, updatePairwise } from "../shared/preference";
 import { HISTORY_CAP, type CheckResult, type EditSource, type ModelAttempt, type Project } from "../shared/project";
+import { contextInspector, selectProjectSkills, type SkillSource } from "./context";
+import { buildReceipt } from "./receipt";
+import { readRecordedRun } from "./recorded";
 import { applyAnswer, questionsFor } from "../shared/questions";
 import { runChecks, verdict } from "./checks";
 import { renderSiteHTML, runtimeScriptHash } from "./deps";
@@ -40,12 +44,14 @@ export interface AppOptions {
   port: number;
   uiDir?: string;
   token?: string;
-  broker: Broker;
+  broker: Broker & { skills?: SkillSource };
+  ollamaBase?: string;
+  recordedDir?: string;
   probe?: () => Promise<OllamaStatus>;
   chatClient?: (onRequest: () => void) => ChatClient;
   interpretDeadlineMs?: number;
   voice?: VoiceOptions;
-  logger?: boolean;
+  logger?: boolean | { stream: Writable; level?: string };
 }
 
 export interface StudioApp {
@@ -72,6 +78,14 @@ const BriefEdit = z.strictObject({
   mustHave: z.array(z.string().trim().min(1).max(160)).max(16).optional(),
 });
 
+const UserRecordBody = z.strictObject({
+  request: z.string().max(2000),
+  feedback: z.string().max(2000),
+  change: z.string().max(2000),
+  consent: z.boolean(),
+  includeInExport: z.boolean(),
+});
+
 function sendError(reply: FastifyReply, e: unknown) {
   if (e instanceof StoreError) {
     const body: Record<string, unknown> = { error: e.message };
@@ -92,14 +106,16 @@ export async function createStudioApp(opts: AppOptions): Promise<StudioApp> {
   await store.init();
   const bus = new EventBus();
   const counters = { modelRequests: 0 };
-  const probe = opts.probe ?? (() => probeOllama());
-  const chatClient = opts.chatClient ?? ((onRequest: () => void) => createOllamaClient({ onRequest }));
+  const base = opts.ollamaBase ?? OLLAMA_BASE;
+  const probe = opts.probe ?? (() => probeOllama(fetch, base));
+  const chatClient = opts.chatClient ?? ((onRequest: () => void) => createOllamaClient({ onRequest, base }));
   const deadline = opts.interpretDeadlineMs ?? 90_000;
   const runs = new Map<string, AbortController>();
+  const latestRun = new Map<string, string>();
   const idem = new Map<string, { at: number; code: number; body: unknown }>();
   let statusCache: { at: number; value: OllamaStatus } | null = null;
 
-  const app = Fastify({ logger: opts.logger ?? false, bodyLimit: 64 * 1024, trustProxy: false });
+  const app = Fastify({ logger: typeof opts.logger === "object" ? { level: opts.logger.level ?? "info", stream: opts.logger.stream } : (opts.logger ?? false), bodyLimit: 64 * 1024, trustProxy: false });
   installSecurity(app, { port: opts.port, token, runtimeHash: runtimeScriptHash() });
 
   async function status(force = false): Promise<OllamaStatus> {
@@ -156,8 +172,16 @@ export async function createStudioApp(opts: AppOptions): Promise<StudioApp> {
 
   async function ensureAssets(projectId: string, emit: ReturnType<typeof runEmitter>, signal: AbortSignal): Promise<Project> {
     const p = await store.get(projectId);
-    const reqs = assetRequests(p).filter((r) => !p.assets.some((a) => a.key === JSON.stringify([r.operation, r.constraints])));
-    if (reqs.length === 0) return p;
+    const all = assetRequests(p);
+    const kept = all.flatMap((r) => p.assets.filter((a) => a.key === JSON.stringify([r.operation, r.constraints])).map((a) => ({ operation: r.operation, file: a.file })));
+    const reqs = all.filter((r) => !p.assets.some((a) => a.key === JSON.stringify([r.operation, r.constraints])));
+    const noteKept = (cur: Project) => {
+      if (!kept.length) return cur;
+      const hits = (cur.ledger.cacheHits ?? []).filter((h) => !kept.some((k) => k.operation === h.operation && k.file === h.file));
+      cur.ledger.cacheHits = [...hits, ...kept.map((k) => ({ ...k, at: new Date().toISOString() }))].slice(-20);
+      return cur;
+    };
+    if (reqs.length === 0) return kept.length ? store.mutate(projectId, noteKept) : p;
     for (const r of reqs)
       if (r.operation === "slides.html" && p.plan && p.brief) {
         const outline = await opts.broker.importArtifact(new TextEncoder().encode(JSON.stringify(slideOutline(p.brief, p.plan))), { mediaType: "application/vnd.intentos.slide-outline+json", source: "intentos-studio plan", license: "user-owned", attribution: null });
@@ -182,6 +206,7 @@ export async function createStudioApp(opts: AppOptions): Promise<StudioApp> {
       emit("build.assets", "failed", `Assets could not be made: ${(e as Error).message.slice(0, 120)}. The site still works without them.`);
     }
     return store.mutate(projectId, (cur) => {
+      noteKept(cur);
       for (const s of saved) {
         cur.assets = cur.assets.filter((a) => !(a.artifact.mediaType === s.artifact.mediaType && a.artifact.provenance.operation === s.artifact.provenance.operation));
         cur.assets.push(s);
@@ -251,31 +276,7 @@ export async function createStudioApp(opts: AppOptions): Promise<StudioApp> {
   }
 
   function receiptFor(p: Project, sanitized: boolean) {
-    const qwen = p.ledger.attempts;
-    const remote = p.ledger.receipts.filter((r) => r.usage.remoteRequests > 0);
-    const fees = p.ledger.receipts.map((r) => r.usage.feeInr);
-    const unknownFee = fees.some((f) => f === null);
-    return {
-      project: p.spec?.title ?? p.name,
-      generatedAt: new Date().toISOString(),
-      ran: [
-        { what: "Brief", how: p.brief?.origin === "qwen" ? `Local model ${qwen.at(-1)?.model ?? ""} through Ollama on this device` : p.brief?.origin === "user" ? "Your edits" : "Keyword rules on this device (manual mode, no model)", modelRequests: qwen.filter((a) => a.purpose !== "edit").length },
-        { what: "Edits", how: "Controls redraw on this device", modelRequests: qwen.filter((a) => a.purpose === "edit").length },
-        ...p.ledger.receipts.map((r) => ({ what: r.requestId, how: r.decision.explanation, outcome: r.outcome, wallMs: r.usage.wallMs, remoteRequests: r.usage.remoteRequests, feeInr: r.usage.feeInr })),
-      ],
-      modelRequests: p.ledger.modelRequests,
-      modelAttempts: sanitized
-        ? qwen.map((a) => ({ n: a.n, purpose: a.purpose, model: a.model, ok: a.ok }))
-        : qwen,
-      cost: { apiFeesInr: unknownFee ? null : fees.reduce<number>((s, f) => s + (f ?? 0), 0), currency: "INR", note: unknownFee ? "At least one step has an unknown fee." : remote.length ? "Remote steps ran within free quota or with your consent." : "Everything ran on this device. No API fees." },
-      leftDevice: p.ledger.leftDevice.length ? p.ledger.leftDevice : ["Nothing"],
-      unknown: [
-        ...(p.lastTest ? [] : ["Nobody has tried the main action yet."]),
-        "No real visitor has used this site yet.",
-        "Browser and screen reader checks run only through npm run test:e2e.",
-        ...(p.spec?.content.sample ? ["The content is sample data."] : []),
-      ],
-    };
+    return buildReceipt(p, sanitized);
   }
 
   app.setErrorHandler((err, _req, reply) => {
@@ -319,7 +320,55 @@ export async function createStudioApp(opts: AppOptions): Promise<StudioApp> {
     return reply;
   });
 
-  app.get("/api/projects", async () => ({ projects: await store.list() }));
+  app.get("/api/projects", async () => store.scan());
+  app.post("/api/projects/:id/recover", async (req, reply) => {
+    try {
+      return { project: await store.recover(idParam(req)) };
+    } catch (e) {
+      return sendError(reply, e);
+    }
+  });
+  app.get("/api/projects/:id/context", async (req, reply) => {
+    try {
+      const p = await store.get(idParam(req));
+      return { context: await contextInspector(p, opts.broker, opts.broker.skills ?? null, bus.history(p.id)) };
+    } catch (e) {
+      return sendError(reply, e);
+    }
+  });
+  app.put("/api/projects/:id/user-record", { bodyLimit: 16 * 1024 }, async (req, reply) => {
+    try {
+      const body = UserRecordBody.parse(req.body);
+      const empty = !body.request.trim() && !body.feedback.trim() && !body.change.trim();
+      if (!empty && !body.consent) throw new StoreError("Tick the consent box first. Only write down what this person agreed to share.", 422);
+      if (body.includeInExport && !body.consent) throw new StoreError("Their consent is needed before the record can go into an export.", 422);
+      return {
+        project: await store.mutate(idParam(req), (p) => {
+          p.userRecord = empty && !body.consent ? null : { ...body, updatedAt: new Date().toISOString() };
+          return p;
+        }),
+      };
+    } catch (e) {
+      return sendError(reply, e);
+    }
+  });
+  app.delete("/api/projects/:id/user-record", async (req, reply) => {
+    try {
+      return {
+        project: await store.mutate(idParam(req), (p) => {
+          p.userRecord = null;
+          return p;
+        }),
+      };
+    } catch (e) {
+      return sendError(reply, e);
+    }
+  });
+  app.get("/api/recorded-run", async (_req, reply) => {
+    const r = opts.recordedDir ? await readRecordedRun(opts.recordedDir) : null;
+    if (!r) return reply.code(404).send({ error: "No recorded run on this device yet. Make one with: npm run record-example -w apps/studio" });
+    return { recorded: r };
+  });
   app.post("/api/projects", { bodyLimit: 24 * 1024 }, withIdempotency(async (req, reply) => {
     const body = z.strictObject({ raw: z.string().max(20000).default("") }).parse(req.body ?? {});
     const p = await store.create(newProject(body.raw));
@@ -380,6 +429,7 @@ export async function createStudioApp(opts: AppOptions): Promise<StudioApp> {
     }
     const controller = new AbortController();
     runs.set(runId, controller);
+    latestRun.set(id, runId);
     const emit = runEmitter(bus, { requestId, runId, projectId: id });
     emit("interpret.start", "started", "Reading your request", { chars: body.raw.length });
     const inputVersion = started.version;
@@ -426,14 +476,20 @@ export async function createStudioApp(opts: AppOptions): Promise<StudioApp> {
       } finally {
         runs.delete(runId);
       }
+      if (controller.signal.aborted && result) {
+        cancelled = true;
+        result = null;
+      }
       try {
         let stale = false;
+        const newer = latestRun.get(id) !== runId;
+        if (!newer) latestRun.delete(id);
         await store.mutate(id, (p) => {
           p.ledger.modelRequests += requests;
           p.ledger.attempts = [...p.ledger.attempts, ...attempts].slice(-40);
-          if (p.version !== inputVersion + 0 && p.raw !== body.raw) {
+          if (newer || p.state !== "interpreting" || (p.version !== inputVersion && p.raw !== body.raw)) {
             stale = true;
-            if (p.state === "interpreting") p.state = p.brief ? "choices" : "draft";
+            if (p.state === "interpreting" && !newer) p.state = p.brief ? (p.spec ? verdict(p.checks) : "choices") : "draft";
             return p;
           }
           if (cancelled || failure || !result) {
@@ -456,7 +512,7 @@ export async function createStudioApp(opts: AppOptions): Promise<StudioApp> {
           p.state = p.plan ? "building" : "choices";
           return p;
         });
-        if (stale) emit("interpret.done", "stale", "Ignored: you changed the text while it was being read");
+        if (stale) emit("interpret.done", "stale", "Ignored a late answer: you changed something while it was being read");
         else if (cancelled) emit("interpret.done", "cancelled", "Stopped");
         else if (failure || !result) emit("interpret.done", "failed", failure ?? "failed");
         else {
@@ -875,7 +931,7 @@ export async function createStudioApp(opts: AppOptions): Promise<StudioApp> {
         const bytes = await store.readAsset(p.id, a.file);
         if (bytes) artifacts.push({ artifact: a.artifact, bytes, path: a.file });
       }
-      const skills = opts.broker.selectSkills({ domain: p.spec!.domain, tags: ["export", "accessibility"], budgetTokens: 2000 });
+      const skills = selectProjectSkills(opts.broker, p);
       const sel = p.directions.find((d) => d.direction.id === p.selectedId);
       const zip = buildZip({
         project: sanitized ? { ...p, raw: "" } : p,

@@ -2,6 +2,7 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createStudioApp } from "./app";
 import { createBroker } from "./deps";
+import { ollamaBase } from "../intent/ollama";
 import { DEFAULT_VOICE_URL } from "./voice";
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -16,6 +17,8 @@ const { app } = await createStudioApp({
   uiDir: resolve(pkg, "dist/ui"),
   port,
   broker,
+  ollamaBase: ollamaBase(process.env.INTENTOS_OLLAMA_URL),
+  recordedDir: resolve(pkg, "examples/recorded-run"),
   voice: process.env.INTENTOS_VOICE_URL === "off" ? undefined : { url: process.env.INTENTOS_VOICE_URL ?? DEFAULT_VOICE_URL },
 });
 
