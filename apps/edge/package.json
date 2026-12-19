@@ -1,0 +1,32 @@
+{
+  "name": "@intentos/edge",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/worker/playtest.ts"
+  },
+  "scripts": {
+    "dev": "npm run build && wrangler dev --env fixture --port 8787 --inspector-port 9230",
+    "dev:live": "npm run build && wrangler dev --port 8788 --inspector-port 9231",
+    "types": "wrangler types src/worker/worker-configuration.d.ts",
+    "build": "node scripts/gen-csp.mjs && vite build",
+    "test": "npm run build && vitest run",
+    "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.worker.json",
+    "dry-run": "npm run build && wrangler deploy --env=\"\" --dry-run --outdir .wrangler/dry-run",
+    "smoke": "node scripts/smoke.mjs",
+    "eval": "node scripts/eval.mjs",
+    "anchors": "node scripts/gen-anchors.mjs && node scripts/calibrate.mjs",
+    "e2e": "node scripts/e2e.mjs",
+    "deploy": "npm run build && wrangler deploy --env=\"\""
+  },
+  "dependencies": {
+    "@intentos/contracts": "0.1.0",
+    "qrcode-generator": "2.0.4"
+  },
+  "devDependencies": {
+    "@cloudflare/vitest-plugin": "1.13.0",
+    "playwright-core": "1.66.1",
+    "wrangler": "4.176.0"
+  }
+}
