@@ -11,7 +11,7 @@ export interface CourtSvgOptions {
 const HEX = /^#[0-9a-fA-F]{6}$/;
 const KEYS = ["bg", "surface", "ink", "muted", "accent", "accentInk"] as const;
 
-export const COURT_CM = { length: 1340, width: 606, singlesInset: 46, shortService: 198, doublesLongService: 76, line: 4 } as const;
+export const COURT_CM = { length: 1340, width: 610, singlesInset: 46, shortService: 198, doublesLongService: 76, line: 4 } as const;
 
 export function courtSvg(palette: Palette, opts: CourtSvgOptions = {}): string {
   for (const k of KEYS) if (typeof palette[k] !== "string" || !HEX.test(palette[k])) throw new Error(`palette.${k} must be a #rrggbb colour`);
