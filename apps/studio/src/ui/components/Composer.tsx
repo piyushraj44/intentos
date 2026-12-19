@@ -20,9 +20,10 @@ interface Props {
   projectId: string | null;
   onSubmit: (raw: string, mode: "auto" | "manual") => void;
   onCancel: () => void;
+  onRecorded: () => void;
 }
 
-export function Composer({ status, initial, busy, events, runId, error, lastError, projectId, onSubmit, onCancel }: Props) {
+export function Composer({ status, initial, busy, events, runId, error, lastError, projectId, onSubmit, onCancel, onRecorded }: Props) {
   const [text, setText] = useState(initial);
   const area = useRef<HTMLTextAreaElement>(null);
   useEffect(() => setText(initial), [initial]);
@@ -107,6 +108,14 @@ export function Composer({ status, initial, busy, events, runId, error, lastErro
             ))}
           </ul>
         </section>
+      ) : null}
+      {!busy ? (
+        <p className="recorded-link">
+          Live model not answering during a demo?{" "}
+          <button type="button" className="btn small quiet" onClick={onRecorded}>
+            Open the recorded run
+          </button>
+        </p>
       ) : null}
     </main>
   );

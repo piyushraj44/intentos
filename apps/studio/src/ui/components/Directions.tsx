@@ -28,7 +28,7 @@ function ScaledPreview({ c, goal }: { c: Candidate; goal: Goal | null }) {
 }
 
 interface Props {
-  directions: Candidate[];
+  directions: (Candidate & { note?: string | null })[];
   goal: Goal | null;
   currentId: string | null;
   busy: boolean;
@@ -75,7 +75,10 @@ export function Directions({ directions, goal, currentId, busy, onUse }: Props) 
             <article key={d.direction.id} className={`dcard${isShown ? " shown" : ""}${currentId === d.direction.id ? " current" : ""}`} aria-labelledby={`dh-${d.direction.id}`}>
               <ScaledPreview c={d} goal={goal} />
               <div>
-                <span className="num">Direction {i + 1} of 3</span>
+                <span className="num">
+                  Direction {i + 1} of {directions.length}
+                  {d.note ? <span className="dnote"> · {d.note}</span> : null}
+                </span>
                 <h3 id={`dh-${d.direction.id}`}>{d.direction.name}</h3>
               </div>
               <p>{d.direction.rationale}</p>

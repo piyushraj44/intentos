@@ -27,6 +27,7 @@ export function useStudio() {
   const [status, setStatus] = useState<StatusResponse | null>(null);
   const [project, setProjectState] = useState<Project | null>(null);
   const [projects, setProjects] = useState<{ id: string; name: string; state: string; updatedAt: string }[]>([]);
+  const [broken, setBroken] = useState<{ id: string; problem: string; recoverable: boolean }[]>([]);
   const [draft, setDraft] = useState<SiteSpec | null>(null);
   const [events, setEvents] = useState<RunEvent[]>([]);
   const [error, setError] = useState<string | null>(null);
@@ -44,7 +45,9 @@ export function useStudio() {
 
   const refreshList = useCallback(async () => {
     try {
-      setProjects((await api.list()).projects);
+      const r = await api.list();
+      setProjects(r.projects);
+      setBroken(r.broken ?? []);
     } catch {
       /* list is optional */
     }
@@ -73,7 +76,10 @@ export function useStudio() {
       api
         .get(last)
         .then((r) => alive && setProject(r.project))
-        .catch(() => remember(null));
+        .catch((e: ApiError) => {
+          remember(null);
+          if (alive && e.status === 422) setError("The project you had open last is damaged, so it was not opened. See the list above.");
+        });
     return () => {
       alive = false;
       clearInterval(t);
@@ -217,7 +223,19 @@ export function useStudio() {
     [run, setProject],
   );
 
-  return { status, project, projects, draft, setDraft, events, error, setError, runId, saving, commit, open, newProject, interpret, apply, run, refreshList, setProject };
+  const recover = useCallback(
+    async (id: string) => {
+      const r = await run(() => api.recover(id));
+      if (r) {
+        setDraft(null);
+        setProject(r.project);
+      }
+      void refreshList();
+    },
+    [run, setProject, refreshList],
+  );
+
+  return { status, project, projects, broken, recover, draft, setDraft, events, error, setError, runId, saving, commit, open, newProject, interpret, apply, run, refreshList, setProject };
 }
 
 export type Studio = ReturnType<typeof useStudio>;

@@ -1,7 +1,9 @@
 import type { RunEvent, StatusResponse } from "../shared/api";
 import type { CorrectionResult } from "../shared/corrections";
 import type { EditOp } from "../shared/edit";
-import type { Project } from "../shared/project";
+import type { Project, UserRecord } from "../shared/project";
+import type { ContextView } from "../server/context";
+import type { RecordedRun } from "../server/recorded";
 
 export class ApiError extends Error {
   constructor(
@@ -29,7 +31,12 @@ type P = { project: Project };
 
 export const api = {
   status: () => req<StatusResponse>("GET", "/api/status"),
-  list: () => req<{ projects: { id: string; name: string; state: string; updatedAt: string }[] }>("GET", "/api/projects"),
+  list: () => req<{ projects: { id: string; name: string; state: string; updatedAt: string }[]; broken: { id: string; problem: string; recoverable: boolean }[] }>("GET", "/api/projects"),
+  recover: (id: string) => req<P>("POST", `/api/projects/${id}/recover`, {}),
+  context: (id: string) => req<{ context: ContextView }>("GET", `/api/projects/${id}/context`),
+  saveUserRecord: (id: string, r: Omit<UserRecord, "updatedAt">) => req<P>("PUT", `/api/projects/${id}/user-record`, r),
+  deleteUserRecord: (id: string) => req<P>("DELETE", `/api/projects/${id}/user-record`),
+  recorded: () => req<{ recorded: RecordedRun }>("GET", "/api/recorded-run"),
   create: (raw: string) => req<P>("POST", "/api/projects", { raw }, { "idempotency-key": crypto.randomUUID() }),
   get: (id: string) => req<P>("GET", `/api/projects/${id}`),
   remove: (id: string) => req<{ deleted: boolean }>("DELETE", `/api/projects/${id}`),

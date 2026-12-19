@@ -1,4 +1,6 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { PLAYTEST_HOST } from "../../shared/api";
+import { features, suggestOrder } from "../../shared/preference";
 import type { RuntimeMessage, TaskEvent } from "@intentos/contracts";
 import type { CorrectionResult } from "../../shared/corrections";
 import { applyOps } from "../../shared/edit";
@@ -6,7 +8,7 @@ import type { Project } from "../../shared/project";
 import { api } from "../api";
 import type { Studio } from "../useStudio";
 import { Directions } from "./Directions";
-import { BuiltPanel, ChecksPanel, ContentPanel, Inspector, SnapshotsPanel, TweakPanel } from "./Panels";
+import { BuiltPanel, ChecksPanel, ContentPanel, Inspector, SnapshotsPanel, TweakPanel, UserRecordPanel } from "./Panels";
 import { Preview, type PreviewHandle } from "./Preview";
 
 const DOMAIN_LABEL = { tournament: "Tournament site", shop: "Shop site", content: "Page" } as const;
@@ -134,6 +136,12 @@ function ShareDialog({ project, open, onClose }: { project: Project; open: boole
               </div>
             </div>
             <p className="notice">{data.destination}</p>
+            <p className="playtest-link">
+              <a href={PLAYTEST_HOST} target="_blank" rel="noopener noreferrer">
+                Open the Playtest host
+              </a>{" "}
+              <span>Upload this file there to run a 30-minute test on phones.</span>
+            </p>
             <details>
               <summary>Exactly what the file contains</summary>
               <pre data-testid="public-json">{JSON.stringify(data.file, null, 2)}</pre>
@@ -234,7 +242,13 @@ export function Workspace({ studio }: { studio: Studio }) {
   const [note, setNote] = useState<string | null>(null);
   const handle = useRef<PreviewHandle | null>(null);
   const testRef = useRef<TaskEvent[] | null>(null);
+  const [builtOpen, setBuiltOpen] = useState(false);
   const busy = project.state === "building" || project.state === "checking" || project.state === "interpreting";
+  const suggestion = useMemo(
+    () => suggestOrder(project.preference, project.directions.map((d) => ({ id: d.direction.id, features: features(d.spec) })), project.selectedId),
+    [project.preference, project.directions, project.selectedId],
+  );
+  const ordered = useMemo(() => suggestion.order.map((o) => ({ ...project.directions.find((d) => d.direction.id === o.id)!, note: o.note })), [suggestion, project.directions]);
 
   const finishTest = useCallback(
     async (events: TaskEvent[]) => {
@@ -371,7 +385,11 @@ export function Workspace({ studio }: { studio: Studio }) {
           {showDirections ? (
             <>
               <h2 style={{ fontSize: 20, marginBottom: 12 }}>{project.spec ? "Compare the directions" : "Three directions with your content"}</h2>
-              <Directions directions={project.directions} goal={project.goal} currentId={project.selectedId} busy={busy} onUse={(id) => {
+              <details className="why-order" data-testid="why-order">
+                <summary>Why this order</summary>
+                <p>{suggestion.why}</p>
+              </details>
+              <Directions directions={ordered} goal={project.goal} currentId={project.selectedId} busy={busy} onUse={(id) => {
                 setCompare(false);
                 void studio.apply((pid) => api.select(pid, id));
               }} />
@@ -480,8 +498,13 @@ export function Workspace({ studio }: { studio: Studio }) {
             <SnapshotsPanel project={project} apply={studio.apply} />
           </details>
           <details className="panel">
+            <summary>Real user record</summary>
+            <UserRecordPanel project={project} apply={studio.apply} />
+          </details>
+          <details className="panel" onToggle={(e) => setBuiltOpen((e.target as HTMLDetailsElement).open)}>
             <summary>How this was built</summary>
             <BuiltPanel
+              open={builtOpen}
               project={project}
               events={studio.events}
               onDelete={async () => {

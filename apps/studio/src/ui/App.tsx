@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { api } from "./api";
 import { Composer } from "./components/Composer";
+import { BrokenProjects, RecordedView } from "./components/Recorded";
 import { Workspace } from "./components/Workspace";
 import { useStudio, type Studio } from "./useStudio";
 
@@ -76,11 +77,17 @@ export function App() {
   const studio = useStudio();
   const p = studio.project;
   const composing = !p || p.state === "draft" || p.state === "interpreting";
+  const [recorded, setRecorded] = useState(false);
   return (
     <>
       <Header studio={studio} />
-      {composing ? (
+      {recorded ? (
+        <RecordedView onClose={() => setRecorded(false)} />
+      ) : composing ? (
+        <>
+        <BrokenProjects broken={studio.broken} onRecover={(id) => void studio.recover(id)} />
         <Composer
+          onRecorded={() => setRecorded(true)}
           status={studio.status}
           initial={p?.raw ?? ""}
           busy={p?.state === "interpreting"}
@@ -92,6 +99,7 @@ export function App() {
           onSubmit={(raw, mode) => void studio.interpret(raw, mode)}
           onCancel={() => studio.runId && void api.cancel(studio.runId)}
         />
+        </>
       ) : (
         <Workspace studio={studio} />
       )}

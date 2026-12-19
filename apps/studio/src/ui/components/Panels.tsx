@@ -5,6 +5,7 @@ import type { RunEvent } from "../../shared/api";
 import type { EditOp } from "../../shared/edit";
 import { allowedPalettes, bannedFamilies } from "../../shared/palettes";
 import type { Project } from "../../shared/project";
+import type { ContextView } from "../../server/context";
 import { api } from "../api";
 
 type Commit = (ops: EditOp[], label: string, source?: "control" | "content" | "correction" | "mix") => void;
@@ -255,7 +256,7 @@ export function SnapshotsPanel({ project, apply }: { project: Project; apply: (f
 
 const ns = (v: number | null) => (v === null ? "n/a" : `${Math.round(v / 1e6)} ms`);
 
-export function BuiltPanel({ project, events, onDelete }: { project: Project; events: RunEvent[]; onDelete: () => void }) {
+export function BuiltPanel({ project, events, onDelete, open }: { project: Project; events: RunEvent[]; onDelete: () => void; open: boolean }) {
   const b = project.brief;
   const w = project.preference.weights;
   return (
@@ -326,6 +327,7 @@ export function BuiltPanel({ project, events, onDelete }: { project: Project; ev
           </table>
         )}
       </div>
+      <ContextPanel project={project} open={open} />
       <div>
         <h3 style={{ fontSize: 14 }}>Assets</h3>
         {project.assets.length === 0 ? <p className="notice">None yet.</p> : null}
@@ -372,5 +374,180 @@ export function BuiltPanel({ project, events, onDelete }: { project: Project; ev
         Delete this project
       </button>
     </div>
+  );
+}
+
+export function ContextPanel({ project, open }: { project: Project; open: boolean }) {
+  const [data, setData] = useState<ContextView | null>(null);
+  const [err, setErr] = useState<string | null>(null);
+  useEffect(() => {
+    if (!open) return;
+    let alive = true;
+    api.context(project.id).then(
+      (r) => alive && (setData(r.context), setErr(null)),
+      (e) => alive && setErr((e as Error).message),
+    );
+    return () => {
+      alive = false;
+    };
+  }, [open, project.id, project.version]);
+  if (err) return <p className="error">{err}</p>;
+  if (!data) return <p className="notice">{open ? "Reading the context…" : ""}</p>;
+  const s = data.skills;
+  return (
+    <div className="ctx" data-testid="context-inspector">
+      <h3>Context for the next model step</h3>
+      <p className="notice">{data.note}</p>
+      <h4>
+        Skills loaded: <span className="num">{s.loaded.length}</span> of <span className="num">{s.available.length}</span> available
+      </h4>
+      <ul className="checks">
+        {s.loaded.map((k) => (
+          <li key={k.id}>
+            <span className="st">{k.mandatory ? "required" : "chosen"}</span>
+            <span>
+              <span className="mono">{k.id}</span>
+              <small>{k.reason}</small>
+            </span>
+          </li>
+        ))}
+      </ul>
+      <details className="sub-details">
+        <summary>Not loaded ({s.notLoaded.length})</summary>
+        <ul className="checks">
+          {s.notLoaded.map((k) => (
+            <li key={k.id}>
+              <span className="st">skipped</span>
+              <span>
+                <span className="mono">{k.id}</span>
+                <small>{k.reason}</small>
+              </span>
+            </li>
+          ))}
+        </ul>
+      </details>
+      <p className="notice">
+        Picked from what this project needs:{" "}
+        {s.tags.map((t, i) => (
+          <span key={t.tag}>
+            {i ? "; " : ""}
+            <span className="mono">{t.tag}</span> ({t.why.replace(/\.$/, "")})
+          </span>
+        ))}
+        .
+      </p>
+      <dl className="kv">
+        <dt>Raw material</dt>
+        <dd className="num" data-testid="ctx-raw">{data.rawBytes} bytes</dd>
+        <dt>Supplied</dt>
+        <dd className="num" data-testid="ctx-supplied">{data.suppliedBytes} bytes</dd>
+        <dt>Tokens (estimate)</dt>
+        <dd>
+          <span className="num">about {data.estimatedTokens.value}</span> of a <span className="num">{data.budgetTokens}</span> budget{data.overBudget ? ", over budget: the task would be split" : ""}
+          <small className="est">{data.estimatedTokens.label}</small>
+        </dd>
+        <dt>Tokens (measured)</dt>
+        <dd>
+          {data.measured.promptTokens === null ? "none" : <span className="num">{data.measured.promptTokens}</span>}
+          <small className="est">{data.measured.label}</small>
+        </dd>
+      </dl>
+      <details className="sub-details">
+        <summary>Order supplied ({data.sections.loaded.length} parts)</summary>
+        <ol className="log mono">
+          {data.sections.loaded.map((x) => (
+            <li key={x}>{x}</li>
+          ))}
+        </ol>
+      </details>
+      <h4>Retrieval example</h4>
+      {data.retrieval ? (
+        <div className="retrieval">
+          <p>
+            One older observation is left out of the context and stored by its digest <code className="mono">{data.retrieval.handle}</code> (<span className="num">{data.retrieval.bytes}</span> bytes). Looking it up returns <span className="num">{data.retrieval.retrievedBytes}</span> bytes and the digest {data.retrieval.digestMatches ? "matches" : "does not match"}.
+          </p>
+          <pre className="mono">{data.retrieval.excerpt}</pre>
+        </div>
+      ) : (
+        <p className="notice">Nothing is stored by digest yet. Older results are stored once there is more than one; choose a direction to make some.</p>
+      )}
+    </div>
+  );
+}
+
+export function UserRecordPanel({ project, apply }: { project: Project; apply: (fn: (id: string) => Promise<{ project: Project }>) => Promise<unknown> }) {
+  const rec = project.userRecord ?? null;
+  const [request, setRequest] = useState(rec?.request ?? "");
+  const [feedback, setFeedback] = useState(rec?.feedback ?? "");
+  const [change, setChange] = useState(rec?.change ?? "");
+  const [consent, setConsent] = useState(rec?.consent ?? false);
+  const [include, setInclude] = useState(rec?.includeInExport ?? false);
+  const [saved, setSaved] = useState<string | null>(null);
+  useEffect(() => {
+    setRequest(rec?.request ?? "");
+    setFeedback(rec?.feedback ?? "");
+    setChange(rec?.change ?? "");
+    setConsent(rec?.consent ?? false);
+    setInclude(rec?.includeInExport ?? false);
+  }, [project.id, rec?.updatedAt]);
+  const hasText = !!(request.trim() || feedback.trim() || change.trim());
+  return (
+    <form
+      className="panel-body user-record"
+      onSubmit={async (e) => {
+        e.preventDefault();
+        setSaved(null);
+        const r = await apply((id) => api.saveUserRecord(id, { request, feedback, change, consent, includeInExport: consent && include }));
+        if (r) setSaved("Saved on this device.");
+      }}
+    >
+      <p className="notice">Write down what one real person asked for, what they said after trying it and what you changed. It stays on this device.</p>
+      <p className="hint" id="ur-hint">
+        Do not include names, phone numbers or anything else that identifies them.
+      </p>
+      <label className="check">
+        <input type="checkbox" checked={consent} onChange={(e) => (setConsent(e.target.checked), e.target.checked ? null : setInclude(false))} />
+        They agreed to have their feedback written down here
+      </label>
+      <label className="field">
+        What they asked for, in their words
+        <textarea value={request} maxLength={2000} rows={3} disabled={!consent} aria-describedby="ur-hint" onChange={(e) => setRequest(e.target.value)} />
+      </label>
+      <label className="field">
+        Their feedback after trying it
+        <textarea value={feedback} maxLength={2000} rows={3} disabled={!consent} aria-describedby="ur-hint" onChange={(e) => setFeedback(e.target.value)} />
+      </label>
+      <label className="field">
+        What you changed because of it
+        <textarea value={change} maxLength={2000} rows={3} disabled={!consent} aria-describedby="ur-hint" onChange={(e) => setChange(e.target.value)} />
+      </label>
+      <label className="check">
+        <input type="checkbox" checked={include} disabled={!consent} onChange={(e) => setInclude(e.target.checked)} />
+        Include in export as USER_RECORD.md
+      </label>
+      <p className="notice">Not included in the sanitized export. This is your own note; it does not mean any event, venue or organiser endorses the project.</p>
+      <div className="row-actions">
+        <button type="submit" className="btn small" disabled={!consent && hasText}>
+          Save record
+        </button>
+        {rec ? (
+          <button
+            type="button"
+            className="btn small quiet"
+            onClick={async () => {
+              const r = await apply((id) => api.deleteUserRecord(id));
+              if (r) setSaved("Deleted.");
+            }}
+          >
+            Delete record
+          </button>
+        ) : null}
+      </div>
+      {saved ? (
+        <p className="notice" role="status">
+          {saved}
+        </p>
+      ) : null}
+    </form>
   );
 }

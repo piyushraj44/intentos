@@ -824,6 +824,217 @@ dialog::backdrop {
   gap: 8px;
 }
 
+/* added panels */
+.ctx,
+.user-record {
+  display: grid;
+  gap: 10px;
+}
+.ctx h3 {
+  font-size: 14px;
+}
+.ctx h4 {
+  font-size: 13px;
+  font-weight: 600;
+  margin: 6px 0 0;
+}
+.ctx .est {
+  display: block;
+  font-family: var(--sans);
+  font-size: 12px;
+  color: var(--ink-2);
+}
+.sub-details > summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  font-size: 14px;
+}
+.retrieval p {
+  margin: 0 0 6px;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.retrieval pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 160px;
+  overflow: auto;
+  font-size: 11px;
+  border: 1px solid var(--rule);
+  padding: 8px;
+  margin: 0;
+  background: #fffefa;
+}
+.hint {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 500;
+  border-left: 3px solid var(--cobalt);
+  padding: 2px 0 2px 10px;
+}
+.check {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  min-height: 44px;
+  font-size: 14px;
+  cursor: pointer;
+}
+.check input {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  accent-color: var(--cobalt);
+}
+.user-record textarea {
+  resize: vertical;
+}
+.user-record textarea:disabled {
+  background: #efeee8;
+  cursor: not-allowed;
+}
+.user-record p {
+  margin: 0;
+}
+.row-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.why-order {
+  margin: -4px 0 12px;
+  font-size: 14px;
+}
+.why-order > summary {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  cursor: pointer;
+  color: var(--cobalt);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.why-order p {
+  margin: 0;
+  max-width: 68ch;
+  color: var(--ink-2);
+}
+.dnote {
+  font-family: var(--sans);
+  color: var(--ink-2);
+}
+.playtest-link {
+  font-size: 15px;
+  border-top: 1px solid var(--rule);
+  padding-top: 12px;
+}
+.playtest-link a {
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.recorded-link {
+  margin-top: 24px;
+  font-size: 14px;
+  color: var(--ink-2);
+}
+.broken {
+  width: min(760px, 100% - 32px);
+  margin: 24px auto 0;
+  border: 1px solid var(--bad);
+  background: #fffefa;
+  padding: 12px 16px;
+}
+.broken h2 {
+  font-size: 16px;
+  color: var(--bad);
+}
+.broken ul {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+}
+.broken li {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  padding: 6px 0;
+  font-size: 14px;
+  border-top: 1px solid var(--rule);
+}
+.broken small {
+  display: block;
+  color: var(--ink-2);
+}
+.recorded {
+  padding: 24px clamp(12px, 3vw, 40px) 48px;
+  flex: 1;
+}
+.recorded-head {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.recorded-head h1 {
+  font-size: clamp(24px, 3vw, 34px);
+  flex: 1 1 280px;
+}
+.recorded-meta {
+  max-width: 80ch;
+  color: var(--ink-2);
+  font-size: 15px;
+}
+.recorded-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 380px;
+  gap: 24px;
+  align-items: start;
+}
+.recorded-side {
+  display: grid;
+  gap: 8px;
+  font-size: 14px;
+}
+.recorded-side h2 {
+  font-size: 13px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ink-2);
+  margin-top: 8px;
+}
+.recorded-side .quote {
+  margin: 0;
+  border-left: 3px solid var(--rule-strong);
+  padding-left: 10px;
+}
+.steps {
+  margin: 0;
+  padding-left: 20px;
+}
+.steps li {
+  padding: 3px 0;
+}
+.files {
+  list-style: none;
+  padding: 0;
+  font-size: 12px;
+}
+.files .num {
+  color: var(--ink-2);
+}
+@media (max-width: 900px) {
+  .recorded-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 @media (max-width: 1100px) {
   .studio {
     grid-template-columns: minmax(0, 1fr) 320px;
@@ -919,4 +1130,19 @@ dialog::backdrop {
     animation: none !important;
     scroll-behavior: auto !important;
   }
+}
+.ctx .kv dd {
+  font-family: var(--sans);
+}
+.ctx .kv dd .num,
+.ctx .kv dd.num {
+  font-family: var(--mono);
+}
+.sub-details > summary::after {
+  content: "+";
+  margin-left: 8px;
+  font-family: var(--mono);
+}
+.sub-details[open] > summary::after {
+  content: "\2212";
 }
