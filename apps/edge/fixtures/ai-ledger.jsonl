@@ -1,0 +1,11 @@
+{"at":"2026-12-19T10:45:50.408Z","purpose":"anchors","model":"@cf/baai/bge-m3","texts":16,"inputTokens":288,"neurons":0.30948132,"pooling":"cls"}
+{"at":"2026-12-19T10:45:50.991Z","purpose":"anchors","model":"@cf/baai/bge-m3","texts":16,"inputTokens":224,"neurons":0.2407077,"pooling":"cls"}
+{"at":"2026-12-19T10:45:51.580Z","purpose":"anchors","model":"@cf/baai/bge-m3","texts":16,"inputTokens":272,"neurons":0.29228792,"pooling":"cls"}
+{"at":"2026-12-19T10:45:52.152Z","purpose":"anchors","model":"@cf/baai/bge-m3","texts":7,"inputTokens":77,"neurons":0.08274327,"pooling":"cls"}
+{"at":"2026-12-19T10:46:55.739Z","purpose":"eval-and-demo-recording","model":"@cf/baai/bge-m3","texts":16,"inputTokens":288,"neurons":0.30948132,"pooling":"cls"}
+{"at":"2026-12-19T10:46:56.401Z","purpose":"eval-and-demo-recording","model":"@cf/baai/bge-m3","texts":16,"inputTokens":256,"neurons":0.2750945,"pooling":"cls"}
+{"at":"2026-12-19T10:46:56.965Z","purpose":"eval-and-demo-recording","model":"@cf/baai/bge-m3","texts":16,"inputTokens":256,"neurons":0.2750945,"pooling":"cls"}
+{"at":"2026-12-19T10:46:57.450Z","purpose":"eval-and-demo-recording","model":"@cf/baai/bge-m3","texts":10,"inputTokens":130,"neurons":0.13969643,"pooling":"cls"}
+{"at":"2026-12-19T10:40:00.000Z","purpose":"shape-probe (scripts/ai-probe.mjs, text form and contexts form, 2 texts each); time approximate, values from the response meta","model":"@cf/baai/bge-m3","texts":4,"inputTokens":32,"neurons":0.034386814,"pooling":"cls"}
+{"at":"2026-12-19T11:20:47.569Z","purpose":"worker path smoke (scripts/smoke.mjs against wrangler dev live mode, DO PlaytestRoom.analyze)","model":"@cf/baai/bge-m3","texts":2,"inputTokens":20,"neurons":0.021491759,"pooling":"cls"}
+{"at":"2026-12-19T11:22:00.000Z","purpose":"browser journey (scripts/e2e.mjs against wrangler dev live mode); neurons from the analysis panel","model":"@cf/baai/bge-m3","texts":2,"inputTokens":null,"neurons":0.0258,"pooling":"cls"}
