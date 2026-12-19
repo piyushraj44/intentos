@@ -19,6 +19,7 @@ Legend: DONE (verified by a check that ran), PARTIAL, BLOCKED (named external de
 - Ollama installed with Homebrew; `qwen3.5:4b` (4.0 GB) is being pulled.
 - ffmpeg 9.1 installed. Wrangler logged in to the operator's free Cloudflare account.
 - Headless Chrome 159 here closes itself after about 30 s; browser checks longer than that run headed.
+- Playwright viewport emulation does not reach sandboxed srcdoc iframes here. In headed mode with DPR 2, a 360 px iframe reports innerWidth 720; headless reports 180. Host-page checks with iframes use `viewport: null`. A real window gives the correct 360.
 
 ## Decisions
 - New repository beside the earlier Intentos prompt refiner; that project is untouched.
