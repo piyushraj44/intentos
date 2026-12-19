@@ -18,7 +18,7 @@ export default defineConfig({
     acceptDownloads: true,
   },
   webServer: {
-    command: `rm -rf /tmp/intentos-e2e-data && INTENTOS_PORT=${PORT} INTENTOS_DATA_DIR=/tmp/intentos-e2e-data INTENTOS_VOICE_URL=off npx tsx src/server/main.ts`,
+    command: `rm -rf /tmp/intentos-e2e-data && INTENTOS_PORT=${PORT} INTENTOS_DATA_DIR=/tmp/intentos-e2e-data INTENTOS_VOICE_URL=off INTENTOS_OLLAMA_URL=http://127.0.0.1:5319 npx tsx src/server/main.ts`,
     url: `http://127.0.0.1:${PORT}/api/status`,
     reuseExistingServer: false,
     timeout: 30_000,
