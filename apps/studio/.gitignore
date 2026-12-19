@@ -1,0 +1,5 @@
+data/
+dist/
+results/raw-local/
+test-results/
+playwright-report/
