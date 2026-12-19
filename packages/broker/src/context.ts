@@ -155,7 +155,9 @@ export function buildContext(opts: BuildOptions): BuiltContext & { store: Observ
       const h = store.put(o.text);
       handles.push({ handle: h, bytes: enc.encode(o.text).byteLength });
       const keep = preservedLines(filtered);
-      obsParts.push(`### ${o.id} (${o.kind}, ${bytes} bytes stored at ${h}; kept ${keep.length} key lines)\n${keep.join("\n")}`);
+      const kept = keep.join("\n");
+      if (enc.encode(kept).byteLength >= bytes * 0.9) obsParts.push(`### ${o.id} (${o.kind}, ${bytes} bytes stored at ${h}; kept whole because key-line masking would not shrink it)\n${filtered}`);
+      else obsParts.push(`### ${o.id} (${o.kind}, ${bytes} bytes stored at ${h}; kept ${keep.length} key lines)\n${kept}`);
     } else {
       obsParts.push(`### ${o.id} (${o.kind})\n${filtered}`);
     }

@@ -51,6 +51,13 @@ describe("context budgeting", () => {
     expect(kept).toEqual(["```ts", "const x = 1;", "```", 'user said "no purple"', "gap 24px", '{"$schema": "x"}', "see packages/broker/src/broker.ts:12"]);
   });
 
+  it("never makes a long JSON observation larger by masking it", () => {
+    const spec = JSON.stringify({ title: "Riverbend Pottery Club", sections: Array.from({ length: 60 }, (_, i) => ({ id: `s${i}`, heading: `Heading ${i}`, body: "Bring an apron and old clothes." })) }, null, 2);
+    const built = buildContext({ stable: [], observations: [{ id: "spec", kind: "log", text: spec, at: 1 }], userDelta: "smaller headings", budgetTokens: 8000 });
+    expect(built.text).toContain("kept whole because key-line masking would not shrink it");
+    expect(built.inspector.suppliedBytes).toBeLessThanOrEqual(new TextEncoder().encode(spec).byteLength + 400);
+  });
+
   it("surfaces an overflow instead of silently truncating", () => {
     const built = buildContext({ stable: [{ id: "big", text: "rule ".repeat(2000) }], observations: [], userDelta: "go", budgetTokens: 100 });
     expect(built.inspector.overBudget).toBe(true);
