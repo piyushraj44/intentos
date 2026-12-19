@@ -38,3 +38,5 @@ export interface StatusResponse {
   modelRequestsSinceLaunch: number;
   voice: { configured: boolean; destination: string };
 }
+
+export const PLAYTEST_HOST = "https://intentos.piyushnitagartala.workers.dev/playtest/";

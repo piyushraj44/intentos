@@ -51,3 +51,53 @@ export function updatePairwise(
   for (const d of dims) weights[d] = weights[d] + lr * (g * (chosen[d] - rejected[d]) - l2 * weights[d]);
   return { weights, updates: model.updates + 1 };
 }
+
+export const MIN_COMPARISONS = 2;
+const LEAN_THRESHOLD = 0.05;
+const LEAN: Record<PrefDim, [string, string]> = {
+  layout: ["bolder layouts", "quieter layouts"],
+  density: ["tighter spacing", "roomier spacing"],
+  motion: ["more motion", "less motion"],
+  type: ["bigger headings", "smaller headings"],
+  contrast: ["stronger contrast", "softer contrast"],
+};
+
+export interface Suggestion {
+  id: string;
+  pinned: boolean;
+  note: string | null;
+}
+
+export interface SuggestionOrder {
+  learned: boolean;
+  order: Suggestion[];
+  why: string;
+}
+
+export function leanings(model: PreferenceModel): string[] {
+  return PREF_DIMS.filter((d) => Math.abs(model.weights[d]) >= LEAN_THRESHOLD)
+    .sort((a, b) => Math.abs(model.weights[b]) - Math.abs(model.weights[a]))
+    .slice(0, 2)
+    .map((d) => LEAN[d][model.weights[d] > 0 ? 0 : 1]);
+}
+
+export function suggestOrder(model: PreferenceModel, items: { id: string; features: FeatureVector }[], pinnedId: string | null): SuggestionOrder {
+  const pinned = items.filter((i) => i.id === pinnedId);
+  const rest = items.filter((i) => i.id !== pinnedId);
+  const keep = (why: string): SuggestionOrder => ({ learned: false, why, order: [...pinned.map((i) => ({ id: i.id, pinned: true, note: "Your pick" })), ...rest.map((i) => ({ id: i.id, pinned: false, note: null }))] });
+  const n = model.updates;
+  if (n < MIN_COMPARISONS) return keep(`Shown in the order they were made. Ordering by your taste starts after ${MIN_COMPARISONS} comparisons; you have made ${n}.`);
+  const lean = leanings(model);
+  if (lean.length === 0) return keep(`Shown in the order they were made. Your ${n} comparisons so far do not point one way.`);
+  const scored = rest.map((i, idx) => ({ i, idx, s: score(model, i.features) })).sort((a, b) => b.s - a.s || a.idx - b.idx);
+  if (scored.length > 1 && scored.every((x) => Math.abs(x.s - scored[0]!.s) < 1e-9)) return keep(`Shown in the order they were made. What you picked so far does not separate these directions.`);
+  const order: Suggestion[] = [
+    ...pinned.map((i) => ({ id: i.id, pinned: true, note: "Your pick" })),
+    ...scored.map((x, k) => ({ id: x.i.id, pinned: false, note: k === 0 ? "Closest to what you picked so far" : k === scored.length - 1 && scored.length > 1 ? "Furthest from what you picked so far" : null })),
+  ];
+  return {
+    learned: true,
+    order,
+    why: `Ordered by ${n} comparisons you made: you leaned toward ${lean.join(" and ")}.${pinned.length ? " Your current pick stays first." : ""} This is a guess from a few choices, not a measurement, and it never changes what you picked.`,
+  };
+}
