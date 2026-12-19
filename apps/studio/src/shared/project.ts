@@ -80,6 +80,21 @@ export interface TestResult {
   detail: string;
 }
 
+export interface UserRecord {
+  request: string;
+  feedback: string;
+  change: string;
+  consent: boolean;
+  includeInExport: boolean;
+  updatedAt: string;
+}
+
+export interface CacheHit {
+  operation: string;
+  file: string;
+  at: string;
+}
+
 export interface Project {
   schema: 1;
   id: string;
@@ -101,12 +116,13 @@ export interface Project {
   history: { past: HistoryEntry[]; future: HistoryEntry[] };
   snapshots: Snapshot[];
   preference: PreferenceModel;
-  ledger: { modelRequests: number; attempts: ModelAttempt[]; receipts: Receipt[]; leftDevice: string[] };
+  ledger: { modelRequests: number; attempts: ModelAttempt[]; receipts: Receipt[]; leftDevice: string[]; cacheHits?: CacheHit[] };
   checks: CheckResult[];
   lastTest: TestResult | null;
   plan: Plan | null;
   assets: { key: string; file: string; artifact: Artifact }[];
   lastError: string | null;
+  userRecord?: UserRecord | null;
 }
 
 export const HISTORY_CAP = 200;
