@@ -1,4 +1,11 @@
 export const OLLAMA_BASE = "http://127.0.0.1:11434";
+
+export function ollamaBase(env: string | undefined): string {
+  if (!env) return OLLAMA_BASE;
+  const m = /^http:\/\/127\.0\.0\.1:(\d{2,5})$/.exec(env.trim());
+  if (!m || Number(m[1]) > 65535) throw new Error("INTENTOS_OLLAMA_URL must be http://127.0.0.1:<port>; IntentOS only talks to a local Ollama");
+  return env.trim();
+}
 export const PREFERRED_MODELS = ["qwen3.5:4b", "qwen3.5:2b"] as const;
 
 export interface OllamaModelInfo {
@@ -83,7 +90,7 @@ export async function probeOllama(f: Fetch = fetch, base = OLLAMA_BASE): Promise
     }
     return status;
   } catch (e) {
-    return { ...empty, error: (e as Error).name === "TimeoutError" ? "Ollama did not answer within 1.5 s" : "Ollama is not running on 127.0.0.1:11434" };
+    return { ...empty, error: (e as Error).name === "TimeoutError" ? "Ollama did not answer within 1.5 s" : `Ollama is not running on ${base.replace("http://", "")}` };
   }
 }
 
