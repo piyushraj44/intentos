@@ -1,3 +1,4 @@
+import { handlePlaytest } from "@intentos/edge";
 import type { Env } from "./env";
 import { errorResponse, HttpError, json, readBody, readJson } from "./http";
 import { speak, transcribe } from "./audio";
@@ -51,6 +52,8 @@ const routes: Record<string, { method: string; handler: Handler }> = {
 
 export default {
   async fetch(req, env, ctx): Promise<Response> {
+    const playtest = await handlePlaytest(req, env, ctx);
+    if (playtest) return playtest;
     const url = new URL(req.url);
     if (!url.pathname.startsWith("/api/")) {
       if (env.ASSETS) return env.ASSETS.fetch(req);
@@ -72,3 +75,5 @@ export default {
     }
   },
 } satisfies ExportedHandler<Env>;
+
+export { PlaytestRoom } from "@intentos/edge";

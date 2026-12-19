@@ -6,3 +6,6 @@ INTENT_ENDPOINT_URL=
 INTENT_ENDPOINT_MODEL=
 INTENT_ENDPOINT_KEY=
 INTENT_ENDPOINT_TIMEOUT_MS=15000
+
+# Operator access code for creating Playtest rooms. Production: npx wrangler secret put OPERATOR_CODE
+OPERATOR_CODE=replace-with-a-long-random-code
