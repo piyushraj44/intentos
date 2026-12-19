@@ -12,7 +12,7 @@ export function tokenCss(spec: SiteSpec, pal: ResolvedPalette): string {
   const t = spec.tokens;
   const stacks = fontStacks(t.typePair);
   const pair = TYPE_PAIRS[t.typePair];
-  const fs = [-1, 0, 1, 2, 3, 4, 5, 6, 7].map((n) => `--fs-${n < 0 ? "s" : n}:${r2(t.typeScale ** n)}rem`).join(";");
+  const fs = [-1, 0, 1, 2, 3, 4, 5, 6, 7].map((n) => (n < 0 ? `--fs-s:max(13px,${r2(t.typeScale ** n)}rem)` : `--fs-${n}:${r2(t.typeScale ** n)}rem`)).join(";");
   const dur = t.motion === "none" ? "0ms" : t.motion === "subtle" ? "160ms" : "320ms";
   return [
     fontFaceCss(t.typePair),
