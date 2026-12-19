@@ -1,0 +1,158 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`design.lint_tokens via @google/design.md 0.5.0 > lints a failing document and matches the failing snapshot > failing-report 1`] = `
+{
+  "dtcgExported": false,
+  "findings": [
+    {
+      "message": "'notacolor' is not a valid color. Expected a CSS color value (e.g., #ffffff, rgb(0 0 0), oklch(0.5 0.2 240)).",
+      "path": "colors.primary",
+      "severity": "error",
+    },
+    {
+      "message": "Reference {colors.missing} does not resolve to any defined token.",
+      "path": "components.button-primary",
+      "rule": "broken-ref",
+      "severity": "error",
+    },
+    {
+      "message": "No 'primary' color defined. The agent will auto-generate key colors, reducing your control over the palette.",
+      "path": "colors",
+      "rule": "missing-primary",
+      "severity": "warning",
+    },
+    {
+      "message": "Design system defines 1 color, 1 component.",
+      "rule": "token-summary",
+      "severity": "info",
+    },
+    {
+      "message": "No 'spacing' section defined. Layout spacing will fall back to agent defaults.",
+      "path": "spacing",
+      "rule": "missing-sections",
+      "severity": "info",
+    },
+    {
+      "message": "No 'rounded' section defined. Corner rounding will fall back to agent defaults.",
+      "path": "rounded",
+      "rule": "missing-sections",
+      "severity": "info",
+    },
+    {
+      "message": "No typography tokens defined. Agents will use default font choices, reducing your control over the design system's typographic identity.",
+      "path": "typography",
+      "rule": "missing-typography",
+      "severity": "warning",
+    },
+  ],
+  "status": "fail",
+  "summary": {
+    "errors": 2,
+    "infos": 3,
+    "warnings": 2,
+  },
+  "tool": "@google/design.md 0.5.0",
+}
+`;
+
+exports[`design.lint_tokens via @google/design.md 0.5.0 > lints a generated DESIGN.md, exports DTCG tokens and matches the passing snapshot > passing-design-md 1`] = `
+"---
+version: alpha
+name: "Campus Night Smash"
+description: "Loud but clean night tournament site."
+colors:
+  primary: "#f2f4f3"
+  secondary: "#9aa4ad"
+  tertiary: "#f5c518"
+  neutral: "#0d1117"
+  surface: "#161b22"
+  on-tertiary: "#0d1117"
+typography:
+  h1:
+    fontFamily: "Archivo"
+    fontSize: 35px
+    fontWeight: 800
+    lineHeight: 1.05
+  h2:
+    fontFamily: "Archivo"
+    fontSize: 27px
+    fontWeight: 700
+    lineHeight: 1.15
+  body-md:
+    fontFamily: "Source Sans 3"
+    fontSize: 16px
+    fontWeight: 400
+    lineHeight: 1.5
+rounded:
+  md: 6px
+spacing:
+  md: 16px
+  lg: 32px
+components:
+  button-primary:
+    backgroundColor: "{colors.tertiary}"
+    textColor: "{colors.on-tertiary}"
+    rounded: "{rounded.md}"
+  card:
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.primary}"
+  page:
+    backgroundColor: "{colors.neutral}"
+    textColor: "{colors.primary}"
+---
+
+## Overview
+
+Loud but clean night tournament site.
+
+## Colors
+
+- Night means a near-black ground
+- Loud means one saturated yellow accent
+- No purple anywhere
+
+Measured contrast (WCAG 2.x ratio):
+
+- ink on bg: 17.13:1 (needs 4.5:1) pass
+- ink on surface: 15.66:1 (needs 4.5:1) pass
+- muted on bg: 7.47:1 (needs 4.5:1) pass
+- accentInk on accent: 11.61:1 (needs 4.5:1) pass
+- accent on bg (large text / UI): 11.61:1 (needs 3:1) pass
+
+## Typography
+
+Display Archivo, body Source Sans 3, base 16px with a 1.3 scale.
+
+## Layout
+
+Spacing unit 16px.
+
+## Shapes
+
+Corner radius 6px.
+
+## Components
+
+Primary buttons use the accent with its paired ink.
+"
+`;
+
+exports[`design.lint_tokens via @google/design.md 0.5.0 > lints a generated DESIGN.md, exports DTCG tokens and matches the passing snapshot > passing-report 1`] = `
+{
+  "dtcgExported": true,
+  "findings": [
+    {
+      "message": "Design system defines 6 colors, 3 typography scales, 1 rounding level, 2 spacing tokens, 3 components.",
+      "rule": "token-summary",
+      "severity": "info",
+    },
+  ],
+  "status": "pass",
+  "summary": {
+    "errors": 0,
+    "infos": 1,
+    "warnings": 0,
+  },
+  "tool": "@google/design.md 0.5.0",
+}
+`;
