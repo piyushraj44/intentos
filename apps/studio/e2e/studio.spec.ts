@@ -106,8 +106,9 @@ test("tournament: create, keyboard select, zero-model tweaks, undo, fix, mix, te
   const width = await off.page.evaluate(() => document.documentElement.scrollWidth);
   expect(width).toBeLessThanOrEqual(390);
   await off.page.screenshot({ path: `${SHOTS}/export-tournament-390.png`, fullPage: false });
+  await off.page.evaluate(() => Promise.all(document.getAnimations().map((x) => x.finished)));
   const exportAxe = await new AxeBuilder({ page: off.page }).analyze();
-  console.log("export axe serious:", exportAxe.violations.filter((v) => v.impact === "serious" || v.impact === "critical").map((v) => v.id));
+  expect(exportAxe.violations.filter((v) => v.impact === "serious" || v.impact === "critical").map((v) => v.id), "export axe after entrance animations").toEqual([]);
   expect(off.external).toEqual([]);
   expect(off.errors).toEqual([]);
   await off.ctx.close();
