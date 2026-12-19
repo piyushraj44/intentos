@@ -1,32 +1,53 @@
 # IntentOS implementation status
 
-Spec: `IntentOS_Fable.md` (copied to `docs/spec/`). The companion `IntentOS_Research.md` was not supplied.
-Legend: DONE (verified by a check that ran), PARTIAL, BLOCKED (named external dependency), TODO.
+Spec: [docs/spec/IntentOS_Fable.md](docs/spec/IntentOS_Fable.md). The companion `IntentOS_Research.md` was not supplied, and the spec says it can be executed from its own file.
 
-## Architecture
+Legend:
+- **DONE** means verified by a check that actually ran.
+- **PARTIAL** means it works, with a named gap.
+- **BLOCKED** names the external dependency that is missing.
 
-| Unit | Path | Owner | Status |
+## By spec section
+
+| Section | Item | Status | Evidence |
 |---|---|---|---|
-| Shared contracts (SiteSpec, reducer, events, patches, brief) | `packages/contracts` | orchestrator | DONE: 10 tests pass |
-| Renderer (3 layouts per domain, runtime, court SVG, export HTML) | `packages/renderer` | renderer agent | DONE: 43 unit and 22 browser tests pass (system Chrome; Firefox, Safari and a real phone untested) |
-| Playtest on Cloudflare (Worker, Durable Object, bge-m3, patch search) | `apps/edge` | edge agent | DONE locally: 40 Worker tests, real-Chrome judge journey (fixture and live AI), dry-run 1480 KiB / 592 KiB gzip. Not deployed. |
-| Local studio (Fastify, Ollama Qwen, directions, tweaks, export ZIP, UI) | `apps/studio` | studio agent | IN PROGRESS |
-| Capability broker (planner, DAG, MCP stdio, WAV, slides, FFmpeg, design.md, impeccable, skills) | `packages/broker` | broker agent | DONE: 75 tests pass, 1 skipped (live Stitch BLOCKED, no `STITCH_API_KEY`) |
-| Three.js badminton practice scene, GLB export, 2D fallback | `packages/practice` | practice agent | DONE: 17 unit and 10 browser tests pass |
-| Playtest mounted in the live `intentos` Worker | `worker/` | orchestrator | DONE: deployed to https://intentos.piyushnitagartala.workers.dev/playtest/ ; live judge journey passed |
-| Studio merge, paired benchmark, docs | various | orchestrator | TODO |
+| 1 | No celebrity likeness in IntentOS | DONE | No likeness under `packages/` or `apps/`. The refiner's sticker is separate (see DISCLOSURE.md). |
+| 1 | Local place to record one real user | DONE | Studio "Real user record" panel, consent-gated, tested in `apps/studio/test/release.test.ts` |
+| 1 | A real user's request, feedback and change collected | NOT DONE | Needs a real person at the event. Nothing is invented. |
+| 1A | Single Worker: assets, API, Workers AI, SQLite Durable Object | DONE | Live at https://intentos.piyushnitagartala.workers.dev/playtest/. Receipt: `apps/edge/docs/LIVE_RECEIPT.md` |
+| 1A | Endpoints, owner and guest credentials, QR, fragment token, expiry alarm | DONE | 40 Worker tests (`npm run edge:test`) and the live journey |
+| 1A | bge-m3 anchors from real inference, keyword baseline eval per language | DONE | `apps/edge/src/shared/anchors.v1.json`, `apps/edge/docs/EVAL.md` |
+| 1A | Constrained patch search, evidence levels, approve, undo, A/B, export | DONE | Worker tests and the live journey. The A/B view was only checked with probe events. |
+| 1A | Hibernation under real Cloudflare eviction | PARTIAL | Tested with the harness's `evictDurableObject` only |
+| 2, 2A | Capability registry, planner, consent, receipts, DAG cache | DONE | `packages/broker` tests, including routing acceptance 1, 3, 4, 5 and 6 |
+| 2A | Stitch connected UI variants | BLOCKED | No `STITCH_API_KEY`, and its price is unknown, so it is blocked under the ₹0 cap. Fixture tests only. |
+| 3 | Workspace scripts (doctor, dev, build, start, typecheck, test, test:e2e, bench) | DONE | Root `package.json` |
+| 3 | `lint` script | NOT DONE | No linter configured. Typecheck and impeccable cover part of it. |
+| 4 | Design language, 44 px targets, 360, 768 and 1440 widths, axe | DONE | Studio and renderer browser suites; screenshots in `docs/screenshots/` |
+| 5 | Qwen brief with schema, repair, manual fallback, preference model | DONE | `apps/studio/results/qwen-live-*.json`, 68 studio unit tests |
+| 5 | Zero-model tweaks with a request counter | DONE | Studio e2e (20 slider changes, counter unchanged) |
+| 6 | MCP stdio server and client, impeccable offline, design.md lint | DONE | `packages/broker/test/{mcp,impeccable,design}.test.ts` |
+| 6 | rtk and caveman | NOT DONE | Listed in `packages/broker/ROADMAP.md` |
+| 6 | Three.js practice scene, GLB export and reload, 2D fallback | DONE | `packages/practice` (17 unit and 10 browser tests) |
+| 7 | Skills registry with vendored pstack (MIT), context inspector | DONE | `packages/broker/vendor/pstack`, studio "How this was built" |
+| 7 | Studio sends selected context to Qwen | PARTIAL | The inspector shows what would be supplied; the brief call does not use it yet |
+| 7 | Handoff ZIP file list | DONE | Studio e2e extracts the ZIP and opens it offline |
+| 8 | Loopback only, Host and Origin checks, CSRF cookie, sandboxed preview, CSP | DONE | Studio security tests; no token in the ZIP, logs or `dist/ui` |
+| 9A | Paired benchmark | IN PROGRESS | `apps/bench` |
+| 9B | Live edit challenge | DONE | `apps/studio/results/9b-live-edit-*.json` (one run, a demo only) |
+| 9 | Energy, carbon and water readings | BLOCKED | No sensor without sudo (`powermetrics`). The report shows "Unavailable". |
+| 10 | Release tests | DONE except the benchmark | See each package's test suite |
+| 11 | Handoff files: README, THIRD_PARTY, DISCLOSURE, .env.example, demo guide, recorded run | DONE | Repo root, `docs/DEMO.md`, `apps/studio/examples/recorded-run/` |
 
-## Environment facts (checked 2026-12-19)
-- macOS on Apple M5, 16 GB. Node 26.13.0, npm 11.20.0.
-- Ollama installed with Homebrew; `qwen3.5:4b` (4.0 GB) is being pulled.
-- ffmpeg 9.1 installed. Wrangler logged in to the operator's free Cloudflare account.
-- Headless Chrome 159 here closes itself after about 30 s; browser checks longer than that run headed.
-- Playwright viewport emulation does not reach sandboxed srcdoc iframes here. In headed mode with DPR 2, a 360 px iframe reports innerWidth 720; headless reports 180. Host-page checks with iframes use `viewport: null`. A real window gives the correct 360.
+## Not verified
+- Firefox, Safari, Windows and a physical phone. Phone views were checked with Chrome at 360 px.
+- The studio on a machine other than this Apple M5.
 
-## Decisions
-- New repository beside the earlier Intentos prompt refiner; that project is untouched.
-- Contracts are TypeScript source consumed directly by Vite, Wrangler and tsx; no build step.
-- No celebrity likeness or clips in this app, per spec section 1.
+## Environment (checked 2026-12-19)
+- macOS on Apple M5 with 16 GB. Node 26.13.0, npm 11.20.0, Ollama 0.40.24 with `qwen3.5:4b` (digest 7f3251fa6878), ffmpeg 9.1.
+- Headless Chrome 159 here closes itself after about 30 s, so longer browser checks run headed.
+- Playwright viewport emulation does not reach sandboxed srcdoc iframes here. Iframe measurements use `viewport: null`.
+- Workers AI is on the free plan: 10,000 neurons a day, shared with the refiner.
 
 ## Log
 - 2026-12-19: contracts written and tested.
@@ -38,3 +59,4 @@ Legend: DONE (verified by a check that ran), PARTIAL, BLOCKED (named external de
 - 2026-12-19: Playtest landed. Orchestrator re-ran typecheck and 40 Worker tests and reviewed host diagnosis, patch and guest note screenshots. bge-m3 eval on 52 held-out notes: 12 correct, 2 wrong, 38 abstained; keyword baseline 13 / 7 / 32. Full table in `apps/edge/docs/EVAL.md`. Remote AI used about 2.01 neurons in total, read from the binding's `meta.neurons`.
 - 2026-12-19: practice scene landed. The court width was corrected from 606 to the regulation 610 cm (singles 518 cm with the 46 cm inset), and the renderer, edge and practice suites were re-run green.
 - 2026-12-19: merged into the existing `intentos` repo with full history. Playtest is mounted via `handlePlaytest()` in `worker/src/index.ts`, and `PlaytestRoom` is a SQLite Durable Object (migration v1). The old refiner routes are unchanged (89 + 4 worker tests). Deployed version b07bd2d9. The live journey against workers.dev passed in 26 s; bge-m3 reported 0.0258 neurons for 2 notes. The operator code is a Cloudflare secret, kept locally in the gitignored `.env`.
+- 2026-12-19: the studio's release items landed: user record, context inspector, preference order, recorded run, a Playtest link, and release tests (68 unit, 11 browser). The share-file mismatch between the studio and Playtest was fixed and deployed. Poster word splitting and tiny text were fixed; impeccable findings on a test export went from 22 to 0.
