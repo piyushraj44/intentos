@@ -10,6 +10,8 @@ export const OperationSchema = z.enum([
   "design.lint_tokens",
   "design.detect_slop",
   "assets.search",
+  "ui.variants",
+  "game.physics",
 ]);
 export type Operation = z.infer<typeof OperationSchema>;
 
@@ -69,7 +71,7 @@ export interface Artifact {
   license: string;
   attribution: string | null;
   localPath: string | null;
-  provenance: { adapterId: string; operation: Operation; inputDigest: string; createdAt: string };
+  provenance: { adapterId: string; operation: Operation | "import"; inputDigest: string; createdAt: string };
 }
 
 export interface MeasuredUsage {
@@ -101,6 +103,7 @@ export interface RoutingDecision {
   requestId: string;
   chosen: string | null;
   considered: { adapterId: string; eligible: boolean; reason: string }[];
+  ranked?: string[];
   explanation: string;
 }
 
@@ -141,6 +144,7 @@ export interface Broker {
   plan(requests: CapabilityRequest[]): Promise<RoutingDecision[]>;
   run(requests: CapabilityRequest[], opts: RunOptions): Promise<{ receipts: Receipt[]; artifacts: Artifact[] }>;
   artifactBytes(artifactId: string): Promise<Uint8Array | null>;
+  importArtifact(bytes: Uint8Array, meta: { mediaType: string; source: string; license: string; attribution: string | null }): Promise<Artifact>;
   selectSkills(input: { domain: string; tags: string[]; budgetTokens: number }): SkillSelection;
   dispose(): Promise<void>;
 }

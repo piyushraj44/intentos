@@ -70,7 +70,7 @@ async function make(opts: { budgetInr: number; key?: string | undefined; hang?: 
 }
 
 const BRIEF = "Night badminton tournament, loud but clean, no purple";
-const uiReq = (budgetInr: number, extra: Record<string, string | number> = {}, id = "ui") => req(id, "web.layout", "image/png", { locality: "allow_remote", licenseRequirement: "personal_use_ok", budgetInr, constraints: { brief: BRIEF, variants: 1, ...extra } });
+const uiReq = (budgetInr: number, extra: Record<string, string | number> = {}, id = "ui") => req(id, "ui.variants", "image/png", { locality: "allow_remote", licenseRequirement: "personal_use_ok", budgetInr, constraints: { brief: BRIEF, variants: 1, ...extra } });
 
 describe("Stitch adapter contract (FIXTURES, no live calls)", () => {
   it("is blocked under the ₹0 cap because its price is unknown", async () => {

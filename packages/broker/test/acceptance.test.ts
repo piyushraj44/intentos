@@ -180,7 +180,7 @@ describe("routing acceptance 6: disconnect a provider mid-project", () => {
     const key = { value: "fixture-key-DO-NOT-STORE" as string | undefined };
     const b = await createBroker({ dataDir: dir, allowRemote: true, budgetInr: 100, adapters: (ctx) => [...defaultAdapters(ctx, { stitch: false }), spyStitch(calls, key)(ctx)] });
     brokers.push(b);
-    const ui = req("ui", "web.layout", "image/png", { locality: "allow_remote", licenseRequirement: "personal_use_ok", budgetInr: 50, constraints: { brief: "Night tournament" } });
+    const ui = req("ui", "ui.variants", "image/png", { locality: "allow_remote", licenseRequirement: "personal_use_ok", budgetInr: 50, constraints: { brief: "Night tournament" } });
     const court = req("court", "image.court_svg", "image/svg+xml");
     const first = await b.run([ui, court], { signal: sig(), onEvent: () => undefined, consented: ["ui-variants.stitch"] });
     expect(first.receipts.map((r) => r.outcome)).toEqual(["ok", "ok"]);

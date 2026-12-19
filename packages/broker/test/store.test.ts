@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { ArtifactStore, PathEscapeError } from "../src/store";
 import { tempDir } from "./helpers";
 
-const meta = { mediaType: "text/plain", source: "t", license: "original", attribution: null, provenance: { adapterId: "t", operation: "assets.search" as const, inputDigest: "x" } };
+const meta = { mediaType: "text/plain", source: "t", license: "original", attribution: null, provenance: { adapterId: "t", operation: "import" as const, inputDigest: "x" } };
 
 describe("content-addressed store", () => {
   it("stores by digest, deduplicates and verifies bytes on read", async () => {

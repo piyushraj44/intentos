@@ -12,7 +12,7 @@ export interface ArtifactMeta {
   source: string;
   license: string;
   attribution: string | null;
-  provenance: { adapterId: string; operation: Operation; inputDigest: string };
+  provenance: { adapterId: string; operation: Operation | "import"; inputDigest: string };
 }
 
 export class PathEscapeError extends Error {}

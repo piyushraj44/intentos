@@ -358,7 +358,7 @@ export async function createBroker(options: BrokerOptions): Promise<IntentBroker
     artifactBytes: (id) => store.bytes(id),
     selectSkills: (input): SkillSelection => skills.select(input),
     importArtifact: (bytes, meta) => {
-      const full: ArtifactMeta = { ...meta, provenance: { adapterId: "user-import", operation: "assets.search", inputDigest: "none" } };
+      const full: ArtifactMeta = { ...meta, provenance: { adapterId: "user-import", operation: "import", inputDigest: "none" } };
       return store.put(bytes, full);
     },
     invalidateProbes(adapterId) {

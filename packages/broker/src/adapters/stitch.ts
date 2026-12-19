@@ -81,7 +81,7 @@ export function stitchAdapter(ctx: AdapterContext, opts: StitchOptions = {}): Re
     id: "ui-variants.stitch",
     provider: "Google Stitch (connected, user key)",
     version: STITCH_SDK_VERSION,
-    operations: ["web.layout"],
+    operations: ["ui.variants"],
     inputTypes: [],
     outputTypes: ["image/png", "image/jpeg", "image/webp", QUARANTINED_HTML],
     transport: "authenticated_api",
