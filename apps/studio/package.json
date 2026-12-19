@@ -9,11 +9,12 @@
     "start": "tsx src/server/main.ts",
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run",
-    "test:e2e": "playwright test",
+    "test:e2e": "vite build && playwright test",
     "doctor": "tsx scripts/doctor.ts",
     "challenge:9b": "tsx scripts/challenge-9b.ts",
     "qwen:live": "tsx scripts/live-qwen.ts",
-    "contrast:sweep": "tsx scripts/contrast-sweep.ts"
+    "contrast:sweep": "tsx scripts/contrast-sweep.ts",
+    "record-example": "tsx scripts/record-example.ts"
   },
   "dependencies": {
     "@fastify/static": "11.0.0",
