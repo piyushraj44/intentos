@@ -145,6 +145,24 @@ function attemptFrom(n: number, purpose: ModelAttempt["purpose"], model: string,
   return { n, purpose, model, digest, startedAt, wallMs: 0, ok: false, error: null, truncated: false, done_reason: null, prompt_eval_count: null, eval_count: null, load_duration: null, total_duration: null, prompt_eval_duration: null, eval_duration: null };
 }
 
+export function untilAborted<T>(work: Promise<T>, signal: AbortSignal): Promise<T> {
+  if (signal.aborted) return Promise.reject(signal.reason ?? new Error("aborted"));
+  return new Promise<T>((resolve, reject) => {
+    const onAbort = () => reject(signal.reason ?? new Error("aborted"));
+    signal.addEventListener("abort", onAbort, { once: true });
+    work.then(
+      (v) => {
+        signal.removeEventListener("abort", onAbort);
+        resolve(v);
+      },
+      (e) => {
+        signal.removeEventListener("abort", onAbort);
+        reject(e);
+      },
+    );
+  });
+}
+
 export async function interpret(raw: string, opts: InterpretOptions): Promise<InterpretResult> {
   const m = manualFacts(raw, { id: opts.id, revision: opts.revision });
   const notes: string[] = [];
@@ -163,7 +181,7 @@ export async function interpret(raw: string, opts: InterpretOptions): Promise<In
     const a = attemptFrom(n, n === 1 ? "brief" : "brief-repair", opts.model, opts.digest, new Date().toISOString());
     const t0 = performance.now();
     try {
-      const r = await opts.client.chat({ model: opts.model, messages, format: BRIEF_WIRE_JSON_SCHEMA, signal: opts.signal });
+      const r = await untilAborted(opts.client.chat({ model: opts.model, messages, format: BRIEF_WIRE_JSON_SCHEMA, signal: opts.signal }), opts.signal);
       Object.assign(a, {
         done_reason: r.done_reason,
         prompt_eval_count: r.prompt_eval_count,
