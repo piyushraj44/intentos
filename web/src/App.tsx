@@ -130,6 +130,8 @@ export function App() {
       </main>
       <footer className="foot">
         Token counts are estimates. Transcripts and prompts are not stored.
+        <br />
+        Built a page and want to know if people can use it? <a href="/playtest/">Run a phone playtest</a>.
       </footer>
     </>
   );
