@@ -1,0 +1,4 @@
+# Local development secrets for `wrangler dev`. Copy to .dev.vars (gitignored).
+# Operator access code needed to create a Playtest room. Use at least 16 random characters.
+# In production set it with: npx wrangler secret put OPERATOR_CODE
+OPERATOR_CODE=replace-with-a-long-random-code
