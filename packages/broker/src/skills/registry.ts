@@ -181,7 +181,7 @@ export class SkillRegistry {
       for (const s of sink.slice(0, -1)) optional.push({ id: s.id, reason: s.reason, estimatedTokens: this.get(s.id)!.estimatedTokens });
       const newTags = [...offers(best.m)].filter((t) => !covered.has(t));
       for (const t of offers(best.m)) covered.add(t);
-      optional.push({ id: best.m.id, reason: `${best.m.id} adds ${newTags.join(", ")} for about ${best.cost} estimated tokens${best.overlap ? `, with ${best.overlap} overlapping tag${best.overlap > 1 ? "s" : ""} discounted` : ""}.`, estimatedTokens: best.m.estimatedTokens });
+      optional.push({ id: best.m.id, reason: `Covers ${newTags.join(", ")} that nothing else loaded covers, for about ${best.cost} estimated tokens${best.overlap ? ` (${best.overlap} overlapping tag${best.overlap > 1 ? "s" : ""} not counted)` : ""}.`, estimatedTokens: best.m.estimatedTokens });
     }
     for (const m of pool) {
       if (decided.has(m.id) || chosen.has(m.id)) continue;

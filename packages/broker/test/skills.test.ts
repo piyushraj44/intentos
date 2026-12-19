@@ -39,9 +39,9 @@ describe("selectSkills", () => {
     const s = r.select({ domain: "tournament", tags: ["palette", "mood", "alternatives", "compare", "export", "mobile"], budgetTokens: 2000 });
     expect(s.mandatory).toEqual([{ id: "browser-accessibility", reason: "browser-accessibility is a mandatory check for tournament output." }]);
     expect(s.optional).toEqual([
-      { id: "prototype", reason: "prototype adds alternatives, compare for about 420 estimated tokens.", estimatedTokens: 420 },
-      { id: "design-direction", reason: "design-direction adds palette, mood for about 520 estimated tokens.", estimatedTokens: 520 },
-      { id: "export", reason: "export adds export for about 330 estimated tokens.", estimatedTokens: 330 },
+      { id: "prototype", reason: "Covers alternatives, compare that nothing else loaded covers, for about 420 estimated tokens.", estimatedTokens: 420 },
+      { id: "design-direction", reason: "Covers palette, mood that nothing else loaded covers, for about 520 estimated tokens.", estimatedTokens: 520 },
+      { id: "export", reason: "Covers export that nothing else loaded covers, for about 330 estimated tokens.", estimatedTokens: 330 },
     ]);
     expect(s.estimatedTokens).toBe(300 + 520 + 420 + 330);
     expect(s.rejected.find((x) => x.id === "game-mechanics")!.reason).toBe("game-mechanics does not apply to tournament projects.");
@@ -64,7 +64,7 @@ describe("selectSkills", () => {
     const game = r.select({ domain: "game", tags: ["physics", "collision"], budgetTokens: 2000 });
     expect(game.optional.map((o) => o.id)).toEqual(["asset-prep", "game-mechanics"]);
     expect(game.optional[0]!.reason).toBe("asset-prep is loaded because game-mechanics depends on it.");
-    expect(game.optional[1]!.reason).toBe("game-mechanics adds physics, collision for about 830 estimated tokens.");
+    expect(game.optional[1]!.reason).toBe("Covers physics, collision that nothing else loaded covers, for about 830 estimated tokens.");
     expect(game.estimatedTokens).toBe(350 + 480);
     const tiny = r.select({ domain: "tournament", tags: [], budgetTokens: 100 });
     expect(tiny.mandatory.map((m) => m.id)).toEqual(["browser-accessibility"]);
