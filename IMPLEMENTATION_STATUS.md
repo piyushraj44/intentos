@@ -8,7 +8,7 @@ Legend: DONE (verified by a check that ran), PARTIAL, BLOCKED (named external de
 | Unit | Path | Owner | Status |
 |---|---|---|---|
 | Shared contracts (SiteSpec, reducer, events, patches, brief) | `packages/contracts` | orchestrator | DONE: 10 tests pass |
-| Renderer (3 layouts per domain, runtime, court SVG, export HTML) | `packages/renderer` | renderer agent | IN PROGRESS |
+| Renderer (3 layouts per domain, runtime, court SVG, export HTML) | `packages/renderer` | renderer agent | DONE: 43 unit and 22 browser tests pass (system Chrome; Firefox, Safari and a real phone untested) |
 | Playtest on Cloudflare (Worker, Durable Object, bge-m3, patch search) | `apps/edge` | edge agent | IN PROGRESS |
 | Local studio (Fastify, Ollama Qwen, directions, tweaks, export ZIP, UI) | `apps/studio` | studio agent | IN PROGRESS |
 | Capability broker (planner, DAG, MCP stdio, WAV, slides, FFmpeg, design.md, impeccable, skills) | `packages/broker` | broker agent | IN PROGRESS |
@@ -28,3 +28,5 @@ Legend: DONE (verified by a check that ran), PARTIAL, BLOCKED (named external de
 ## Log
 - 2026-12-19: contracts written and tested.
 - 2026-12-19: four build agents started in parallel (renderer, edge, studio, broker) against the committed contracts. Each owns one directory; installs are serialised by a lock.
+- 2026-12-19: user asked for everything to live in the existing `intentos` repo. Plan: finish here, then merge with history next to `worker/` and `web/`, and mount Playtest in the existing Worker.
+- 2026-12-19: renderer landed. Orchestrator re-ran typecheck and 43 unit tests and reviewed screenshots of scoreboard, newspaper, poster and shelf.
