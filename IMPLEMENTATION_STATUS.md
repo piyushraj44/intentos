@@ -9,7 +9,7 @@ Legend: DONE (verified by a check that ran), PARTIAL, BLOCKED (named external de
 |---|---|---|---|
 | Shared contracts (SiteSpec, reducer, events, patches, brief) | `packages/contracts` | orchestrator | DONE: 10 tests pass |
 | Renderer (3 layouts per domain, runtime, court SVG, export HTML) | `packages/renderer` | renderer agent | DONE: 43 unit and 22 browser tests pass (system Chrome; Firefox, Safari and a real phone untested) |
-| Playtest on Cloudflare (Worker, Durable Object, bge-m3, patch search) | `apps/edge` | edge agent | IN PROGRESS |
+| Playtest on Cloudflare (Worker, Durable Object, bge-m3, patch search) | `apps/edge` | edge agent | DONE locally: 40 Worker tests, real-Chrome judge journey (fixture and live AI), dry-run 1480 KiB / 592 KiB gzip. Not deployed. |
 | Local studio (Fastify, Ollama Qwen, directions, tweaks, export ZIP, UI) | `apps/studio` | studio agent | IN PROGRESS |
 | Capability broker (planner, DAG, MCP stdio, WAV, slides, FFmpeg, design.md, impeccable, skills) | `packages/broker` | broker agent | DONE: 75 tests pass, 1 skipped (live Stitch BLOCKED, no `STITCH_API_KEY`) |
 | Paired benchmark, Three.js practice scene, docs merge, deploy | various | later wave | TODO |
@@ -33,3 +33,4 @@ Legend: DONE (verified by a check that ran), PARTIAL, BLOCKED (named external de
 - 2026-12-19: renderer landed. Orchestrator re-ran typecheck and 43 unit tests and reviewed screenshots of scoreboard, newspaper, poster and shelf.
 - 2026-12-19: broker landed. Orchestrator re-ran typecheck and tests. The MCP stdio round trip, ffmpeg trim, design.md lint and offline impeccable detection run for real. The contract gained `ui.variants`, `game.physics` and `importArtifact`.
 - 2026-12-19: playtest runtime now emits `task_start` at ready and after reset, so search time before the first tap is measured.
+- 2026-12-19: Playtest landed. Orchestrator re-ran typecheck and 40 Worker tests and reviewed host diagnosis, patch and guest note screenshots. bge-m3 eval on 52 held-out notes: 12 correct, 2 wrong, 38 abstained; keyword baseline 13 / 7 / 32. Full table in `apps/edge/docs/EVAL.md`. Remote AI used about 2.01 neurons in total, read from the binding's `meta.neurons`.
