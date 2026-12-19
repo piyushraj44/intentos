@@ -50,6 +50,14 @@ describe("design.detect_slop via impeccable 4.13.16", () => {
     expect(report).toMatchObject({ status: "clean", total: 0, top: [] });
   });
 
+  it("treats advisory findings at exit 0 as findings, not as a detector failure", async () => {
+    const { receipts } = await scan("advisory/index.html", "advisory");
+    expect(receipts[0]!.outcome).toBe("ok");
+    const report = JSON.parse(new TextDecoder().decode((await b.artifactBytes(receipts[0]!.artifacts[0]!))!)) as SlopReport;
+    expect(report.status).toBe("findings");
+    expect(report.top.map((f) => f.rule)).toContain("flat-type-hierarchy");
+  });
+
   it("shows unchecked, not clean, when the engine is missing", async () => {
     const { dir } = await tempDir("noimp");
     const b2 = await createBroker({ dataDir: dir, allowRemote: false, budgetInr: 0, defaults: { stitch: false, impeccable: { binaryPath: path.join(dir, "missing-engine") } } });

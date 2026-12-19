@@ -151,13 +151,13 @@ export function impeccableAdapter(ctx: AdapterContext, opts: ImpeccableOptions =
         await mkdir(h, { recursive: true });
         const r = await run(loc.bin, ["detect", "--json", scan], h, signal);
         if (r.code !== 0 && r.code !== 2) return failure(`detector failed (exit ${r.code}): ${r.stderr.trim().slice(0, 300) || "no output"}`, performance.now() - t0, false);
-        let raw: { antipattern: string; name: string; severity: string; category: string; file: string; line: number; snippet: string; description: string }[];
+        let raw: { antipattern: string; name: string; severity: string; category: string; file: string; line: number; snippet: string; description: string; advisory?: boolean }[];
         try {
           raw = JSON.parse(r.stdout);
         } catch {
           return failure(`detector exit ${r.code} without parseable JSON`, performance.now() - t0, false);
         }
-        if (r.code === 0 && raw.length > 0) return failure("detector reported findings with a clean exit code", performance.now() - t0, false);
+        if (r.code === 0 && raw.some((f) => f.advisory !== true)) return failure("detector reported non-advisory findings with a clean exit code", performance.now() - t0, false);
         if (r.code === 2 && raw.length === 0) return failure("detector exit code 2 but no findings parsed", performance.now() - t0, false);
         const realScan = await realpath(scan);
         const all: SlopFinding[] = raw.map((f) => ({
