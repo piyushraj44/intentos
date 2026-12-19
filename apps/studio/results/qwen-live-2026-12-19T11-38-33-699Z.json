@@ -1,0 +1,194 @@
+{
+  "model": "qwen3.5:4b",
+  "digest": "7f3251fa6878a78a606bcb3c074283306e5ad2ea411a7774a9dd98a4bc7f2d13",
+  "ollama": "0.40.24",
+  "rows": [
+    {
+      "raw": "bro make a night site for our campus badminton tournament, loud but clean, show fixtures and let me save a match, no purple",
+      "wallMs": 6311,
+      "requests": 1,
+      "origin": "qwen",
+      "domain": "tournament",
+      "outsideRenderer": false,
+      "language": "en",
+      "title": "Campus Badminton Tournament",
+      "avoid": [
+        "No purple"
+      ],
+      "mustHave": [
+        "Show the fixtures",
+        "Let visitors save a match"
+      ],
+      "notes": [],
+      "attempts": [
+        {
+          "n": 1,
+          "purpose": "brief",
+          "model": "qwen3.5:4b",
+          "digest": "7f3251fa6878a78a606bcb3c074283306e5ad2ea411a7774a9dd98a4bc7f2d13",
+          "startedAt": "2026-12-19T11:38:08.541Z",
+          "wallMs": 6299,
+          "ok": true,
+          "error": null,
+          "truncated": false,
+          "done_reason": "stop",
+          "prompt_eval_count": 141,
+          "eval_count": 213,
+          "load_duration": 334750,
+          "total_duration": 6289973042,
+          "prompt_eval_duration": 30382707,
+          "eval_duration": 6199325042
+        }
+      ]
+    },
+    {
+      "raw": "bhai college badminton ke fixtures dikha, purple bilkul nahi, phone pe easy ho",
+      "wallMs": 4811,
+      "requests": 1,
+      "origin": "qwen",
+      "domain": "tournament",
+      "outsideRenderer": false,
+      "language": "hinglish",
+      "title": "College Badminton Fixtures",
+      "avoid": [
+        "No purple"
+      ],
+      "mustHave": [
+        "Show the fixtures",
+        "Let visitors save a match"
+      ],
+      "notes": [],
+      "attempts": [
+        {
+          "n": 1,
+          "purpose": "brief",
+          "model": "qwen3.5:4b",
+          "digest": "7f3251fa6878a78a606bcb3c074283306e5ad2ea411a7774a9dd98a4bc7f2d13",
+          "startedAt": "2026-12-19T11:38:14.850Z",
+          "wallMs": 4809,
+          "ok": true,
+          "error": null,
+          "truncated": false,
+          "done_reason": "stop",
+          "prompt_eval_count": 134,
+          "eval_count": 162,
+          "load_duration": 1069959,
+          "total_duration": 4803725334,
+          "prompt_eval_duration": 26058083,
+          "eval_duration": 4761732375
+        }
+      ]
+    },
+    {
+      "raw": "Make a website for Mira Tea, filter under ₹100",
+      "wallMs": 4851,
+      "requests": 1,
+      "origin": "qwen",
+      "domain": "shop",
+      "outsideRenderer": false,
+      "language": "en",
+      "title": "Mira Tea",
+      "avoid": [],
+      "mustHave": [
+        "Filter items under ₹100",
+        "Let visitors shortlist items"
+      ],
+      "notes": [],
+      "attempts": [
+        {
+          "n": 1,
+          "purpose": "brief",
+          "model": "qwen3.5:4b",
+          "digest": "7f3251fa6878a78a606bcb3c074283306e5ad2ea411a7774a9dd98a4bc7f2d13",
+          "startedAt": "2026-12-19T11:38:19.678Z",
+          "wallMs": 4830,
+          "ok": true,
+          "error": null,
+          "truncated": false,
+          "done_reason": "stop",
+          "prompt_eval_count": 126,
+          "eval_count": 160,
+          "load_duration": 1228708,
+          "total_duration": 4824458833,
+          "prompt_eval_duration": 22863000,
+          "eval_duration": 4709515791
+        }
+      ]
+    },
+    {
+      "raw": "make a site for the Riverbend Pottery Club open studio with schedule, what to bring and directions, people should rsvp",
+      "wallMs": 4615,
+      "requests": 1,
+      "origin": "qwen",
+      "domain": "content",
+      "outsideRenderer": false,
+      "language": "en",
+      "title": "Riverbend Pottery Club",
+      "avoid": [],
+      "mustHave": [
+        "Section: schedule",
+        "Section: what to bring",
+        "Section: directions",
+        "Let visitors RSVP"
+      ],
+      "notes": [
+        "Kept the name \"Riverbend Pottery Club\" exactly as you wrote it."
+      ],
+      "attempts": [
+        {
+          "n": 1,
+          "purpose": "brief",
+          "model": "qwen3.5:4b",
+          "digest": "7f3251fa6878a78a606bcb3c074283306e5ad2ea411a7774a9dd98a4bc7f2d13",
+          "startedAt": "2026-12-19T11:38:24.516Z",
+          "wallMs": 4611,
+          "ok": true,
+          "error": null,
+          "truncated": false,
+          "done_reason": "stop",
+          "prompt_eval_count": 139,
+          "eval_count": 154,
+          "load_duration": 809708,
+          "total_duration": 4607900125,
+          "prompt_eval_duration": 22028750,
+          "eval_duration": 4489371792
+        }
+      ]
+    },
+    {
+      "raw": "make a 30 second video reel for my band",
+      "wallMs": 4572,
+      "requests": 1,
+      "origin": "qwen",
+      "domain": "content",
+      "outsideRenderer": true,
+      "language": "en",
+      "title": "30 Second Video Reel For My Band",
+      "avoid": [],
+      "mustHave": [
+        "duration: 30 seconds"
+      ],
+      "notes": [],
+      "attempts": [
+        {
+          "n": 1,
+          "purpose": "brief",
+          "model": "qwen3.5:4b",
+          "digest": "7f3251fa6878a78a606bcb3c074283306e5ad2ea411a7774a9dd98a4bc7f2d13",
+          "startedAt": "2026-12-19T11:38:29.127Z",
+          "wallMs": 4571,
+          "ok": true,
+          "error": null,
+          "truncated": false,
+          "done_reason": "stop",
+          "prompt_eval_count": 124,
+          "eval_count": 150,
+          "load_duration": 433958,
+          "total_duration": 4568268750,
+          "prompt_eval_duration": 21264834,
+          "eval_duration": 4475346833
+        }
+      ]
+    }
+  ]
+}
