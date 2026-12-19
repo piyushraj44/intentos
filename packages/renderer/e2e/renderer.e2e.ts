@@ -64,6 +64,39 @@ describe("layouts in a real browser", () => {
   });
 });
 
+describe("headline words", () => {
+  it.each(LAYOUT_IDS)("%s never splits a word of a long title across lines", async (layout) => {
+    const spec = { ...ALL[layout], title: "Campus Badminton Tournament Championship" } as SiteSpec;
+    const file = writeHtml(spec);
+    await withPage({}, async (page) => {
+      for (const width of [360, 768, 1440]) {
+        await page.setViewportSize({ width, height: 900 });
+        await page.goto(`file://${file}`);
+        await page.waitForFunction(() => document.documentElement.classList.contains("io-ready"));
+        await page.evaluate(() => document.fonts.ready);
+        const split = await page.evaluate(() => {
+          const out: string[] = [];
+          for (const h of document.querySelectorAll("h1")) {
+            const walker = document.createTreeWalker(h, NodeFilter.SHOW_TEXT);
+            for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+              const text = n.textContent ?? "";
+              for (const m of text.matchAll(/\S+/g)) {
+                const r = document.createRange();
+                r.setStart(n, m.index!);
+                r.setEnd(n, m.index! + m[0].length);
+                const tops = new Set([...r.getClientRects()].filter((b) => b.width > 0).map((b) => Math.round(b.top)));
+                if (tops.size > 1) out.push(m[0]);
+              }
+            }
+          }
+          return out;
+        });
+        expect(split, `${layout} at ${width}`).toEqual([]);
+      }
+    });
+  });
+});
+
 describe("interactions", () => {
   it("saves and unsaves with the keyboard and shows the saved count", async () => {
     const file = writeHtml({ ...SAMPLE_TOURNAMENT, layout: "poster", primaryAction: { ...SAMPLE_TOURNAMENT.primaryAction, showLabel: true, feedback: "inline" } });

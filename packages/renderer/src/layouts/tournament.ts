@@ -63,12 +63,14 @@ ${storageNote(ctx)}
 <ol class="poster-list">${items}</ol>
 </main>
 </div>`;
+  const longestWord = Math.max(4, ...ctx.spec.title.split(/\s+/).map((w) => [...w].length));
   const css = `
-.poster{overflow:hidden}
+.poster{overflow:hidden;--lw:${longestWord}}
 .poster-head{position:relative;display:grid;gap:calc(var(--sp)*1.2);padding:calc(var(--sp)*2) clamp(16px,5vw,72px) calc(var(--sp)*2.5);border-bottom:calc(var(--bw)*6) solid var(--ink)}
 .poster-copy{position:relative;z-index:1;max-width:100%}
 .poster-kicker{font-weight:var(--strong-weight);text-transform:uppercase;letter-spacing:.16em;font-size:var(--fs-s);margin-bottom:calc(var(--sp)*.5)}
-.poster-title{font-size:clamp(var(--fs-4),19vw,calc(var(--fs-7) * 1.7));line-height:.84;max-width:12ch;word-break:break-word;hyphens:auto}
+.poster-title{font-size:clamp(var(--fs-3),min(19vw,calc(140vw / var(--lw))),calc(var(--fs-7) * 1.7));line-height:.84;max-width:max(12ch,calc(var(--lw) * 1ch + 1ch))}
+@media (min-width:900px){.poster-title{font-size:clamp(var(--fs-3),min(19vw,calc(84vw / var(--lw))),calc(var(--fs-7) * 1.7))}}
 .poster-title .w1{color:var(--accent-text)}
 .poster-title .w2{-webkit-text-stroke:max(1px,.025em) var(--ink);color:transparent}
 .poster-tag{margin-top:calc(var(--sp)*.9);font-size:var(--fs-1);max-width:34ch;line-height:1.3}
