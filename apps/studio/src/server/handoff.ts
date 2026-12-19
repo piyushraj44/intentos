@@ -3,7 +3,7 @@ import { strToU8, zipSync } from "fflate";
 import type { Artifact, Brief, Goal, SiteSpec } from "@intentos/contracts";
 import { bannedFamilies } from "../shared/palettes";
 import { TYPE_PAIR_LABEL } from "../shared/controls";
-import type { CheckResult, Project } from "../shared/project";
+import type { CheckResult, Project, UserRecord } from "../shared/project";
 
 export interface BanEntry {
   id: string;
@@ -180,6 +180,38 @@ export function nextTaskPrompt(p: Project, checks: CheckResult[]): string {
   return `You are working in an exported IntentOS project folder for "${p.spec?.title ?? p.name}". Read AGENTS.md, then BAN.md. Next task: ${task} Edit index.html and site.json together, keep tokens.json and DESIGN.md in sync, do not add network dependencies, and record what you actually ran in checks.json. Open index.html offline and try "${p.goal?.text ?? "the main action"}" before you finish.`;
 }
 
+export function exportsUserRecord(rec: UserRecord | null | undefined, sanitized: boolean): rec is UserRecord {
+  return !!rec && rec.consent && rec.includeInExport && !sanitized && !!(rec.request.trim() || rec.feedback.trim() || rec.change.trim());
+}
+
+export function userRecordMarkdown(rec: UserRecord): string {
+  const block = (t: string) => (t.trim() ? t.trim().split("\n").map((l) => `> ${l}`).join("\n") : "_Not recorded._");
+  return [
+    "# USER_RECORD.md",
+    "",
+    "Notes the project owner wrote about one real person who tried this project. The person agreed to have their feedback written down.",
+    "",
+    `- recorded on this device, last updated ${rec.updatedAt.slice(0, 10)}`,
+    "- consent: given, as ticked by the project owner",
+    "- names and contact details: left out on purpose",
+    "",
+    "## What they asked for",
+    "",
+    block(rec.request),
+    "",
+    "## Their feedback after trying it",
+    "",
+    block(rec.feedback),
+    "",
+    "## What changed because of it",
+    "",
+    block(rec.change),
+    "",
+    "This is the owner's own record. It is not an endorsement by any event, venue or organiser.",
+    "",
+  ].join("\n");
+}
+
 export interface ZipInput {
   project: Project;
   indexHtml: string;
@@ -204,6 +236,7 @@ export function buildZip(z: ZipInput): Uint8Array {
   const spec = p.spec!;
   const files: Record<string, Uint8Array> = {};
   const put = (name: string, s: string) => (files[name] = strToU8(s));
+  const withRecord = exportsUserRecord(p.userRecord, z.sanitized);
   put("index.html", z.indexHtml);
   put("site.json", JSON.stringify(spec, null, 2));
   put("tokens.json", JSON.stringify({ $schema: "intentos.tokens.v1", version: spec.revision, ...spec.tokens }, null, 2));
@@ -219,9 +252,10 @@ export function buildZip(z: ZipInput): Uint8Array {
   for (const a of z.artifacts) files[a.path] = a.bytes;
   put(
     "NOTICES.md",
-    `# Notices\n\nThe page, its layout and the generated assets were made by IntentOS on the owner's device.\n\n${manifest.map((m) => `- ${m.path}: ${m.license}${m.attribution ? `, ${m.attribution}` : ""} (from ${m.source})`).join("\n") || "- No third-party assets."}\n\nFonts embedded in index.html are listed by the renderer in the page source.\n\n## Your content in this export\n\n- Site text and items: in index.html and site.json.\n- ${z.sanitized ? "Your original request is not included (sanitized export)." : "Your original request is included in BRIEF.json (raw)."}\n`,
+    `# Notices\n\nThe page, its layout and the generated assets were made by IntentOS on the owner's device.\n\n${manifest.map((m) => `- ${m.path}: ${m.license}${m.attribution ? `, ${m.attribution}` : ""} (from ${m.source})`).join("\n") || "- No third-party assets."}\n\nFonts embedded in index.html are listed by the renderer in the page source.\n\n## Your content in this export\n\n- Site text and items: in index.html and site.json.\n- ${z.sanitized ? "Your original request is not included (sanitized export)." : "Your original request is included in BRIEF.json (raw)."}\n- ${withRecord ? "USER_RECORD.md holds your notes about one real user, included because you ticked it." : "No real-user notes are included."}\n`,
   );
   put("receipt.json", JSON.stringify(z.receipt, null, 2));
+  if (withRecord) put("USER_RECORD.md", userRecordMarkdown(p.userRecord!));
   put(
     "README.md",
     `# ${spec.title}\n\nOpen index.html in any browser. It works offline.\n\n- To change design values, edit tokens.json and DESIGN.md, or reopen the project in IntentOS.\n- To hand this to a coding agent, give it this folder and the prompt in NEXT_TASK.md.\n- ${spec.content.sample ? "The content is sample data until you replace it." : "The content is your own."}\n${z.sanitized ? "- This is a sanitized export: no original prompt, preferences, history or detailed logs.\n" : ""}`,
