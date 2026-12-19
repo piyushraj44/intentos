@@ -33,7 +33,19 @@ export const RUNTIME_MESSAGE = "intentos:runtime" as const;
 export type RuntimeMessage =
   | { source: typeof RUNTIME_MESSAGE; nonce: string; kind: "event"; event: TaskEvent }
   | { source: typeof RUNTIME_MESSAGE; nonce: string; kind: "pointed"; componentId: string; label: string }
-  | { source: typeof RUNTIME_MESSAGE; nonce: string; kind: "ready"; revision: number };
+  | { source: typeof RUNTIME_MESSAGE; nonce: string; kind: "ready"; revision: number }
+  | {
+      source: typeof RUNTIME_MESSAGE;
+      nonce: string;
+      kind: "layout";
+      anchors: LayoutAnchor[];
+      viewportW: number;
+      scrollH: number;
+    };
+
+export const MAX_LAYOUT_ANCHORS = 80;
+
+export type LayoutAnchor = { componentId: string; x: number; y: number; w: number; h: number };
 
 export type ComponentKind = "action" | "row" | "card" | "filter" | "section" | "heading" | "nav";
 
@@ -43,7 +55,12 @@ export function componentId(kind: ComponentKind, ...parts: string[]): string {
 
 export const HOST_MESSAGE = "intentos:host" as const;
 
-export type HostCommand = { kind: "point_mode"; enabled: boolean } | { kind: "reset" };
+export type HostCommand =
+  | { kind: "point_mode"; enabled: boolean }
+  | { kind: "reset" }
+  | { kind: "highlight"; componentId: string | null };
+
+export const RUNTIME_CONFIG_ID = "intentos-config" as const;
 
 export interface HostMessage {
   source: typeof HOST_MESSAGE;
