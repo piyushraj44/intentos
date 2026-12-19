@@ -114,3 +114,33 @@ export interface Receipt {
   leftDevice: string[];
   limitations: string[];
 }
+
+export type BrokerEvent =
+  | { kind: "planned"; requestId: string; decision: RoutingDecision; at: string }
+  | { kind: "started"; requestId: string; adapterId: string; at: string }
+  | { kind: "finished"; requestId: string; receipt: Receipt; at: string }
+  | { kind: "consent_needed"; requestId: string; adapterId: string; leavesDevice: string[]; why: string; ceilingInr: number | null; at: string };
+
+export interface RunOptions {
+  signal: AbortSignal;
+  onEvent: (e: BrokerEvent) => void;
+  consented: string[];
+}
+
+export interface SkillSelection {
+  mandatory: { id: string; reason: string }[];
+  optional: { id: string; reason: string; estimatedTokens: number }[];
+  rejected: { id: string; reason: string }[];
+  estimatedTokens: number;
+  budgetTokens: number;
+}
+
+export interface Broker {
+  adapters(): AdapterManifest[];
+  probeAll(signal: AbortSignal): Promise<Record<string, ProbeResult>>;
+  plan(requests: CapabilityRequest[]): Promise<RoutingDecision[]>;
+  run(requests: CapabilityRequest[], opts: RunOptions): Promise<{ receipts: Receipt[]; artifacts: Artifact[] }>;
+  artifactBytes(artifactId: string): Promise<Uint8Array | null>;
+  selectSkills(input: { domain: string; tags: string[]; budgetTokens: number }): SkillSelection;
+  dispose(): Promise<void>;
+}
