@@ -1,12 +1,32 @@
 {
-  "name": "intentos-os",
+  "name": "intentos",
   "private": true,
   "type": "module",
-  "workspaces": ["packages/*", "apps/*"],
-  "engines": { "node": ">=22.12" },
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "engines": {
+    "node": ">=22.12"
+  },
   "scripts": {
+    "doctor": "npm run doctor -w apps/studio",
+    "dev": "npm run dev -w apps/studio",
+    "build": "npm run build -w apps/studio && npm run build -w apps/edge",
+    "start": "npm run start -w apps/studio",
     "typecheck": "npm run typecheck --workspaces --if-present",
-    "test": "npm run test --workspaces --if-present"
+    "test": "npm run test --workspaces --if-present",
+    "test:e2e": "npm run test:e2e -w packages/renderer && npm run test:e2e -w packages/practice && npm run test:e2e -w apps/studio",
+    "bench": "npm run bench -w apps/bench",
+    "edge:dev": "npm run dev -w apps/edge",
+    "edge:test": "npm run test -w apps/edge",
+    "edge:types": "npm run types -w apps/edge",
+    "edge:build": "npm run build -w apps/edge",
+    "edge:dry-run": "npm --prefix worker run dry-run",
+    "edge:smoke": "npm run smoke -w apps/edge",
+    "edge:e2e": "npm run e2e -w apps/edge",
+    "edge:deploy": "npm --prefix worker run deploy",
+    "notices": "node scripts/merge-third-party.mjs"
   },
   "devDependencies": {
     "typescript": "7.1.2",
