@@ -8,10 +8,11 @@ Legend: DONE (verified by a check that ran), PARTIAL, BLOCKED (named external de
 | Unit | Path | Owner | Status |
 |---|---|---|---|
 | Shared contracts (SiteSpec, reducer, events, patches, brief) | `packages/contracts` | orchestrator | DONE: 10 tests pass |
-| Renderer (3 layouts per domain, runtime, court SVG, export HTML) | `packages/renderer` | renderer agent | TODO |
-| Playtest on Cloudflare (Worker, Durable Object, bge-m3, patch search) | `apps/edge` | edge agent | TODO |
-| Local studio (Fastify, Ollama Qwen, registry, MCP, export ZIP, UI) | `apps/studio` | studio agent | TODO |
-| Quality, benchmark, Three.js, slides, WAV, FFmpeg | various | later wave | TODO |
+| Renderer (3 layouts per domain, runtime, court SVG, export HTML) | `packages/renderer` | renderer agent | IN PROGRESS |
+| Playtest on Cloudflare (Worker, Durable Object, bge-m3, patch search) | `apps/edge` | edge agent | IN PROGRESS |
+| Local studio (Fastify, Ollama Qwen, directions, tweaks, export ZIP, UI) | `apps/studio` | studio agent | IN PROGRESS |
+| Capability broker (planner, DAG, MCP stdio, WAV, slides, FFmpeg, design.md, impeccable, skills) | `packages/broker` | broker agent | IN PROGRESS |
+| Paired benchmark, Three.js practice scene, docs merge, deploy | various | later wave | TODO |
 
 ## Environment facts (checked 2026-12-19)
 - macOS on Apple M5, 16 GB. Node 26.13.0, npm 11.20.0.
@@ -26,3 +27,4 @@ Legend: DONE (verified by a check that ran), PARTIAL, BLOCKED (named external de
 
 ## Log
 - 2026-12-19: contracts written and tested.
+- 2026-12-19: four build agents started in parallel (renderer, edge, studio, broker) against the committed contracts. Each owns one directory; installs are serialised by a lock.
