@@ -189,3 +189,34 @@ export async function digestSpec(spec: SiteSpec): Promise<string> {
   const hash = await crypto.subtle.digest("SHA-256", bytes);
   return [...new Uint8Array(hash)].map((b) => b.toString(16).padStart(2, "0")).join("");
 }
+
+export const PLAYTEST_FILE_FORMAT = "intentos.playtest.v1" as const;
+
+const PlaytestFileSchema = z.strictObject({ format: z.literal(PLAYTEST_FILE_FORMAT), spec: z.unknown(), goal: GoalSchema });
+export type PlaytestFile = { format: typeof PLAYTEST_FILE_FORMAT; spec: SiteSpec; goal: Goal };
+
+export function goalFitsSpec(spec: SiteSpec, goal: Goal): boolean {
+  switch (goal.kind) {
+    case "saved":
+      return spec.domain === "tournament" && targetIds(spec).includes(goal.targetId);
+    case "shortlisted":
+      return spec.domain === "shop" && targetIds(spec).includes(goal.targetId);
+    case "filtered":
+      return spec.domain === "shop" && filterIds(spec).includes(goal.filterId);
+    case "rsvp":
+      return spec.domain === "content";
+  }
+}
+
+export function parsePlaytestFile(raw: unknown): { ok: true; spec: SiteSpec; goal: Goal | null } | { ok: false; issues: string[] } {
+  if (raw && typeof raw === "object" && "format" in raw) {
+    const file = PlaytestFileSchema.safeParse(raw);
+    if (!file.success) return { ok: false, issues: file.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`) };
+    const spec = parseSiteSpec(file.data.spec);
+    if (!spec.ok) return { ok: false, issues: spec.issues.map((i) => `spec.${i}`) };
+    if (!goalFitsSpec(spec.spec, file.data.goal)) return { ok: false, issues: ["goal: the task does not match anything on this page"] };
+    return { ok: true, spec: spec.spec, goal: file.data.goal };
+  }
+  const spec = parseSiteSpec(raw);
+  return spec.ok ? { ok: true, spec: spec.spec, goal: null } : spec;
+}

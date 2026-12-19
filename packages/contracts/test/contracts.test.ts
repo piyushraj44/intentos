@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
   applyPatch,
+  parsePlaytestFile,
+  PLAYTEST_FILE_FORMAT,
   digestSpec,
   goalMet,
   INITIAL_STATE,
@@ -90,5 +92,18 @@ describe("events", () => {
     expect(TaskEventSchema.safeParse({ type: "action", seq: 1, t: 10, revision: 0, viewport: "narrow", componentId: "save-match:m4", action: "save", targetId: "m4" }).success).toBe(true);
     expect(TaskEventSchema.safeParse({ type: "cursor_trail", seq: 1, t: 10, revision: 0, viewport: "narrow" }).success).toBe(false);
     expect(TaskEventSchema.safeParse({ type: "feedback", seq: 1, t: 10, revision: 0, viewport: "narrow", componentId: "x", note: "a".repeat(400) }).success).toBe(false);
+  });
+});
+
+describe("playtest file", () => {
+  it("accepts the studio wrapper, a bare spec, and rejects a goal that does not fit", () => {
+    const wrapped = parsePlaytestFile({ format: PLAYTEST_FILE_FORMAT, spec: SAMPLE_TOURNAMENT, goal: SAMPLE_GOAL });
+    expect(wrapped.ok && wrapped.goal).toEqual(SAMPLE_GOAL);
+    const bare = parsePlaytestFile(SAMPLE_TOURNAMENT);
+    expect(bare.ok && bare.goal).toBe(null);
+    expect(parsePlaytestFile({ format: PLAYTEST_FILE_FORMAT, spec: SAMPLE_TOURNAMENT, goal: { ...SAMPLE_GOAL, targetId: "nope" } })).toEqual({ ok: false, issues: ["goal: the task does not match anything on this page"] });
+    expect(parsePlaytestFile({ format: PLAYTEST_FILE_FORMAT, spec: SAMPLE_SHOP, goal: SAMPLE_GOAL })).toEqual({ ok: false, issues: ["goal: the task does not match anything on this page"] });
+    const bad = parsePlaytestFile({ format: "other", spec: SAMPLE_TOURNAMENT, goal: SAMPLE_GOAL });
+    expect(bad.ok).toBe(false);
   });
 });
