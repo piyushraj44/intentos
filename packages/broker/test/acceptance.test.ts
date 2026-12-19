@@ -165,10 +165,12 @@ describe("routing acceptance 5: scoped routing", () => {
     expect(deck.receipts[0]!.decision.considered.map((c) => c.adapterId)).toEqual(["slides-html.local"]);
     expect(new TextDecoder().decode((await b.artifactBytes(deck.receipts[0]!.artifacts[0]!))!)).toContain("Georgia");
     const game = await b.run(
-      [req("court", "image.court_svg", "image/svg+xml", { constraints: { mcpTool: "generate_court_svg", orientation: "portrait" } }), req("hit", "audio.sfx_wav", "audio/wav", { constraints: { sound: "bogus" } }), req("whistle", "audio.sfx_wav", "audio/wav", { constraints: { sound: "whistle" } })],
+      [req("court", "image.court_svg", "image/svg+xml", { constraints: { mcpTool: "generate_court_svg", orientation: "portrait" } }), req("hit", "audio.sfx_wav", "audio/wav", { constraints: { sound: "bogus" } }), req("whistle", "audio.sfx_wav", "audio/wav", { constraints: { sound: "whistle" } }), req("physics", "game.physics", "application/vnd.intentos.physics+json", { constraints: { seed: 7 } })],
       { signal: sig(), onEvent: () => undefined, consented: [] },
     );
-    expect(game.receipts.map((r) => r.outcome)).toEqual(["ok", "failed", "ok"]);
+    expect(game.receipts.map((r) => r.outcome)).toEqual(["ok", "failed", "ok", "ok"]);
+    expect(game.receipts.map((r) => r.decision.chosen)).toEqual(["court-svg.library", "sfx-wav.procedural", "sfx-wav.procedural", "game-physics.practice-sim"]);
+    expect(JSON.parse(new TextDecoder().decode((await b.artifactBytes(game.receipts[3]!.artifacts[0]!))!)).seed).toBe(7);
     expect(Object.values(probes).every((p) => p.calls.probe === 0 && p.calls.execute === 0)).toBe(true);
   });
 });
