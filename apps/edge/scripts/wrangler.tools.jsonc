@@ -1,0 +1,5 @@
+{
+  "name": "intentos-playtest-tools",
+  "compatibility_date": "2026-12-16",
+  "ai": { "binding": "AI", "remote": true }
+}
