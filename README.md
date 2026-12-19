@@ -1,15 +1,130 @@
 # Intentos
 
-Intentos turns a rambling spoken or typed request into a prompt a coding agent can act on. It also shows you what it understood, with an exact quote for every requirement.
+**Creativity shouldn't be pay-to-win.** Intentos turns how people actually talk into things that work, and checks the result with real people. It runs on free tiers and on your own laptop.
 
-**Live app:** https://intentos.piyushnitagartala.workers.dev
+It has two parts that share one repo and one Cloudflare Worker:
+
+1. **IntentOS studio and Playtest.** Describe a site in your own words, in English, Hinglish, typos or voice. The studio shows three genuinely different designs with your content. You mix and tweak them with zero model calls and download a working site that runs offline. Then you hand it to a stranger's phone on Cloudflare to see whether they can actually use it.
+2. **Voice prompt refiner.** It turns a rambling spoken request into a prompt a coding agent can act on, with an exact quote behind every requirement.
+
+| What | Where |
+|---|---|
+| Playtest, live on Cloudflare | https://intentos.piyushnitagartala.workers.dev/playtest/ |
+| Voice prompt refiner, live | https://intentos.piyushnitagartala.workers.dev |
+| Studio | Runs on your machine at http://127.0.0.1:5310 (see below) |
+| 90-second demo guide | [docs/DEMO.md](docs/DEMO.md) |
+| What is done, partial or blocked | [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md) |
+| Spec it was built from | [docs/spec/IntentOS_Fable.md](docs/spec/IntentOS_Fable.md) |
+
+## IntentOS in one minute
+
+![Three directions from one sentence](docs/screenshots/studio-1440-directions.png)
+
+1. **Say what you want.** "bro make a night site for our campus badminton tournament, loud but clean, show fixtures and let me save a match, no purple." A local Qwen model (`qwen3.5:4b` through Ollama) turns that into an editable two-line brief. With no model installed, keyword rules do it, and the brief is labelled manual.
+2. **Pick from three directions.** For a tournament these are a fixture poster, a newspaper sports section and a stadium scoreboard. They differ in structure, not just colour. "No purple" is enforced with a hue check on every colour token.
+3. **Tweak without a model.** Sliders for type size, spacing, motion, colours and button size redraw on the device. A counter shows the actual number of model requests. "You ruined the spacing, undo just that" undoes only spacing and keeps later title edits.
+4. **Test it.** The preview reports the real interaction through the shared reducer. Download a ZIP that contains:
+   - a standalone `index.html` that works offline
+   - `DESIGN.md`, `tokens.json`, `AGENTS.md`, `TASKS.md` and `BAN.md`
+   - `checks.json`, with real results from impeccable and Google's design.md linter
+   - a receipt of what ran, what it cost and what left the device
+5. **Ask a stranger.** "Can someone try this?" exports a reviewed file. Upload it to Playtest and scan the QR code with a phone. The tester tries one task and can say what confused them in any language. Then:
+   - Workers AI (`bge-m3`) sorts the note, or abstains and asks the host.
+   - Playtest proposes the smallest safe change and shows the evidence.
+   - The host approves it, and the phone updates live. Undo is one click.
+
+![Playtest host diagnosis](docs/screenshots/live-08-host-diagnosis.png)
+
+## Measured, not claimed
+
+Every number here comes from a saved run. The file is named next to each one.
+
+| What | Result | Source |
+|---|---|---|
+| Local Qwen brief, 5 requests (tournament, Hinglish, Mira Tea, pottery club, video) | All 5 valid first try, with no repair. Total time 4.6 to 6.3 s each. | `apps/studio/results/qwen-live-2026-12-19T11-38-33-699Z.json` |
+| The same 3 edits by controls vs by model | Controls: 0 model requests, 11 ms. Model: 3 requests, 1930 ms. Both ₹0, so the percentage saving is N/A. | `apps/studio/results/9b-live-edit-2026-12-19T11-35-41-357Z.json` |
+| Playtest note classifier, 52 held-out notes (English, Bengali, Hinglish) | bge-m3: 12 correct, 2 wrong, 38 abstained. Keyword baseline: 13 correct, 7 wrong, 32 abstained. | `apps/edge/docs/EVAL.md` |
+| Live Playtest journey on workers.dev | Passed in 26 s. 1 Workers AI call for 2 notes, 0.0258 neurons reported. | `apps/edge/docs/LIVE_RECEIPT.md` |
+| Paired benchmark (spec section 9A) | Not run yet. `npm run bench` runs it and saves raw results. | `apps/bench/docs/RESULTS.md` |
+
+The classifier is cautious. It is rarely wrong, but it abstains often and is weak on negations. When it abstains, it shows the host its two best guesses as a plain question.
+
+## Run the studio
+
+You need Node 22.12 or newer. For the model, install [Ollama](https://ollama.com) and run `ollama pull qwen3.5:4b`. That is optional, because without it the studio works in manual mode.
+
+```sh
+npm install
+npm run doctor        # checks Node, Ollama, the model, ffmpeg and Chrome; installs nothing
+npm run build
+npm run start         # http://127.0.0.1:5310
+```
+
+The studio listens on 127.0.0.1 only. It checks Host and Origin, protects every change with a per-launch cookie, and previews sites in a sandboxed iframe with a strict CSP. Nothing leaves the machine unless you press "Speak instead" and agree. That one action sends the recording to the refiner's Whisper endpoint on Workers AI.
+
+## Run and deploy Playtest
+
+Playtest lives in `apps/edge` and is mounted in the refiner's Worker (`worker/src/index.ts`). It is one Worker with these parts:
+- static assets
+- the Worker API
+- a SQLite-backed Durable Object per room, using hibernating WebSockets and a 30-minute expiry alarm
+- Workers AI
+
+See [apps/edge/SPONSOR.md](apps/edge/SPONSOR.md) for where each Cloudflare piece lives.
+
+```sh
+npm run edge:test                                   # 40 Worker integration tests, isolated storage
+(cd worker && npx wrangler secret put OPERATOR_CODE)
+npm run edge:deploy
+PLAYTEST_URL=https://intentos.<you>.workers.dev npm run edge:e2e
+```
+
+## What is inside
+
+| Path | What |
+|---|---|
+| `packages/contracts` | Shared typed contracts: SiteSpec, the interaction reducer, runtime events, typed patches, the Playtest file format |
+| `packages/renderer` | Nine layouts (3 tournament, 3 shop, 3 content), with embedded OFL fonts, a procedural court SVG and a byte-stable runtime |
+| `packages/broker` | Capability planner and executor. Adapters: a first-party MCP stdio server, WAV synthesis, HTML slides, FFmpeg, design.md, impeccable, and Stitch (blocked without a key). It also holds the Agent Skills registry and context budgeting. |
+| `packages/practice` | Three.js badminton practice scene with GLB export and a 2D fallback |
+| `apps/studio` | Fastify on loopback with a React UI: the Qwen brief, directions, tweaks, export and voice |
+| `apps/edge` | Playtest: host and guest UI, the Durable Object, bge-m3 classification, patch search |
+| `apps/bench` | Paired benchmark and the "Where did the resources go?" report |
+| `worker/`, `web/`, `finetune/` | The voice prompt refiner |
+
+Tests across the workspace:
+
+| Package | Unit or integration tests | Browser tests |
+|---|---|---|
+| contracts | 11 | |
+| renderer | 43 | 31 |
+| broker | 75 (1 opt-in live Stitch test skipped) | |
+| practice | 17 | 10 |
+| studio | 68 | 11 |
+| edge | 40 | real-Chrome journey script |
+| worker | 93 | |
+
+Run them with `npm test` and `npm run test:e2e`.
+
+## Limits
+
+- The studio has been tested on macOS with Apple Silicon only, in Chrome. It has not been tried in Firefox, Safari or Windows.
+- The renderer covers three domains. Other requests become a flexible content page, or "Plan and files only" for video and games.
+- Stitch is blocked without an API key, and its price is unknown, so it never runs under the ₹0 budget.
+- Playtest events are reported by testers' browsers. The server recomputes the goal but cannot prove that a tap happened. Results from one or two testers are labelled anecdotal.
+- Everything here was built before HackDay TIU as preparation. See [DISCLOSURE.md](DISCLOSURE.md).
+
+Open-source components and licences are in [THIRD_PARTY.md](THIRD_PARTY.md).
+
+## Voice prompt refiner
+
 **Demo video:** [demo/intentos-demo.mp4](demo/intentos-demo.mp4)
 
-## Who it is for
+### Who it is for
 
 People who direct coding agents by talking instead of writing specs. That includes non-technical builders, people who think out loud, and people who think in Hindi or Hinglish but want an English prompt. The running example is the streamer xQc, whose voice prompts ("swarm it", "do the git thing", "we want Optimus Prime") are famous for burning tokens.
 
-## What it does
+### What it does
 
 1. You enter your name.
 2. You hold the mic button and talk, or you type. English, Hindi and Hinglish all work.
@@ -25,7 +140,7 @@ People who direct coding agents by talking instead of writing specs. That includ
 
 Transcripts and prompts are not stored. Only counts are logged.
 
-## Measured results
+### Measured results
 
 Measured on 36 held-out test cases: 18 English, 12 Hinglish and 6 Hindi. Full method and caveats are in [finetune/RESULTS.md](finetune/RESULTS.md).
 
@@ -45,7 +160,7 @@ Measured on 36 held-out test cases: 18 English, 12 Hinglish and 6 Hindi. Full me
 
 See [docs/NOVELTY.md](docs/NOVELTY.md) for an honest comparison with existing tools. The part we found nowhere else is the quote-grounded intent report.
 
-## How it works
+### How it works
 
 ```
 Browser (React)                    Cloudflare Worker                       Models and data
@@ -68,18 +183,19 @@ One Worker serves the API and the built web app from the same origin. The browse
 | Path | What |
 |---|---|
 | `web/` | Vite + React + TypeScript app, built to `web/dist` |
-| `worker/` | Cloudflare Worker: routes, engine, guards, 89 tests |
+| `worker/` | Cloudflare Worker: refiner routes, engine and guards, plus the mounted Playtest; 93 tests |
 | `shared/contract.ts` | API types used by both sides |
 | `supabase/schema.sql` | `runs` table with row level security |
 | `finetune/` | Training data, dataset builder, LoRA config, comparison script, results |
 | `fixtures/` | Sample transcripts: two original xQc-style rants and one Hinglish request |
 | `docs/` | Spec, novelty check, first engine evaluation |
 
-## Run it locally
+### Run it locally
 
 You need Node 22 or newer and a free Cloudflare account. Workers AI runs remotely even in local dev.
 
 ```sh
+npm install          # at the repo root: the Worker imports Playtest from apps/edge
 cd web && npm install && npm run build
 cd ../worker && npm install && npx wrangler login
 npm run dev          # http://localhost:8787
@@ -87,7 +203,7 @@ npm run dev          # http://localhost:8787
 
 To work on the UI with no backend, run `npm run dev:mock` in `web/`. The mock is never part of the production build.
 
-## Deploy on free tiers
+### Deploy on free tiers
 
 1. **Supabase.** Create a project and run [supabase/schema.sql](supabase/schema.sql) in the SQL editor. It is safe to run twice.
 2. **Cloudflare.** From `worker/`:
@@ -101,7 +217,7 @@ To work on the UI with no backend, run `npm run dev:mock` in `web/`. The mock is
 
 The Workers AI free allowance is 10,000 neurons a day. A Cloud refine costs about 170 neurons, so the free plan covers about 59 refines a day. Local refines cost no neurons.
 
-## Built with
+### Built with
 
 **Libraries and tools:** React 19, Vite, TypeScript, Wrangler, Vitest, `gpt-tokenizer` (cl100k), `mlx-lm` 0.32.2, `cloudflared`, Playwright (used to test the UI and record the demo; not an app dependency), ffmpeg (video conversion).
 
@@ -116,7 +232,7 @@ The Workers AI free allowance is 10,000 neurons a day. A Cloud refine costs abou
 
 **AI coding tools:** Claude Code with Claude Fable 5.2 and Claude Opus 5.5. They wrote the code, the training data and the docs, under review.
 
-## Limits
+### Limits
 
 - Token counts are estimates from a general-purpose tokenizer. Your agent may count differently.
 - The question is read aloud in English only.
@@ -124,6 +240,6 @@ The Workers AI free allowance is 10,000 neurons a day. A Cloud refine costs abou
 - The Local engine needs the laptop to be on and online.
 - The test set has 36 cases. It shows large gaps between models, not small ones.
 
-## Credits
+### Credits
 
 The xQc material is affectionate parody. The samples are original rants in his style, not transcripts. The sticker in `web/public/xqc.png` uses a photo of xQc shared with his permission, captioned "Your job is to execute the code. My job is to write slop prompts."
