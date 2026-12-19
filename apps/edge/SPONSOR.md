@@ -2,7 +2,7 @@
 
 Playtest lets someone who built a website watch a real person try one task on a phone, hear what confused them in English, Bengali or Hinglish, and test the smallest fix. It runs on one Worker with static assets, a SQLite-backed Durable Object per room and Workers AI (`@cf/baai/bge-m3`).
 
-Deployment pending. No public URL exists yet; nothing below claims one.
+**Live:** https://intentos.piyushnitagartala.workers.dev/playtest/. It is mounted in the same Worker as the voice refiner, `worker/src/index.ts`. The receipt from a live run is in [docs/LIVE_RECEIPT.md](docs/LIVE_RECEIPT.md).
 
 ## Where each Cloudflare piece lives
 
@@ -49,18 +49,20 @@ All Workers AI use during development is in `fixtures/ai-ledger.jsonl`: about 2.
 | `npm run smoke [url]` | Creates a room, joins three guests, sends notes, analyses, prints a receipt, deletes the room. |
 | `npm run e2e` | Real Chrome journey with screenshots into `/tmp/intentos-shots/edge/`. |
 | `npm run eval` | Rebuilds `docs/EVAL.md` from recorded vectors; set `INTENTOS_ALLOW_REMOTE_AI=1` to record missing ones. |
-| `npm run deploy` | Build and deploy. Not run. |
+| `npm run deploy` | Deploys the standalone `intentos-playtest` Worker. Not used; production deploys go through `npm run edge:deploy` at the root. |
 
-## Deploy when authorised
+## Deploy
+
+Playtest is deployed as part of the `intentos` Worker. From the repo root:
 
 ```
-cd apps/edge
-npx wrangler login                      # operator's free-plan account
-npx wrangler secret put OPERATOR_CODE   # long random code, shared only with hosts
-npm run deploy                          # creates intentos-playtest on workers.dev with the v1 SQLite migration
-npm run smoke https://intentos-playtest.<subdomain>.workers.dev
-npx wrangler rollback                   # if needed
+npx wrangler login                          # operator's free-plan account
+(cd worker && npx wrangler secret put OPERATOR_CODE)
+npm run edge:deploy                         # builds web/ and Playtest pages, deploys with the v1 SQLite migration
+PLAYTEST_URL=https://intentos.<subdomain>.workers.dev npm run edge:e2e
 ```
+
+The standalone `apps/edge` Worker (`intentos-playtest`) still works for isolated testing, with `npm run dev`, `npm test` and `npm run dry-run`.
 
 SQLite-backed Durable Objects are available on the Workers Free plan (Cloudflare pricing page: "Workers Free plan: Only Durable Objects with SQLite storage backend are available"). Free-plan Workers AI is 10,000 neurons per day shared with other apps on the account; each room is capped at 12 inference calls and stops gracefully when either limit is hit.
 
