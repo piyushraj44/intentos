@@ -49,12 +49,46 @@ export function newProject(raw = ""): Project {
   };
 }
 
+export const DAMAGED = "This project file is damaged, so it was not opened. Nothing was changed on disk.";
+
+function shapeProblem(p: Project): string | null {
+  if (!p || typeof p !== "object" || Array.isArray(p)) return "not a JSON object";
+  if (p.schema !== 1) return "unknown schema version";
+  if (typeof p.id !== "string" || !UUID.test(p.id)) return "bad id";
+  if (typeof p.version !== "number" || !Number.isInteger(p.version)) return "bad version";
+  if (typeof p.name !== "string" || typeof p.raw !== "string" || typeof p.state !== "string") return "missing name, text or state";
+  if (!Array.isArray(p.directions) || !Array.isArray(p.questions) || !Array.isArray(p.snapshots) || !Array.isArray(p.checks) || !Array.isArray(p.assets)) return "missing lists";
+  if (!p.history || !Array.isArray(p.history.past) || !Array.isArray(p.history.future)) return "missing edit history";
+  if (!p.ledger || !Array.isArray(p.ledger.attempts) || !Array.isArray(p.ledger.receipts) || typeof p.ledger.modelRequests !== "number") return "missing run ledger";
+  if (!p.preference || typeof p.preference.updates !== "number" || !p.preference.weights) return "missing preferences";
+  if (p.brief && !BriefSchema.safeParse(p.brief).success) return "brief does not match the schema";
+  if (p.spec && !SiteSpecSchema.safeParse(p.spec).success) return "site does not match the schema";
+  if (p.directions.some((c) => !c || !SiteSpecSchema.safeParse(c.spec).success)) return "a direction does not match the schema";
+  return null;
+}
+
 function validate(p: Project): Project {
-  if (p.schema !== 1 || !UUID.test(p.id) || typeof p.version !== "number") throw new StoreError("project file is not a valid IntentOS project", 422);
-  if (p.brief) BriefSchema.parse(p.brief);
-  if (p.spec) SiteSpecSchema.parse(p.spec);
-  for (const c of p.directions) SiteSpecSchema.parse(c.spec);
+  const problem = shapeProblem(p);
+  if (problem) throw new StoreError(`${DAMAGED} (${problem})`, 422);
   return p;
+}
+
+function parseProject(text: string, id: string): Project {
+  let parsed: Project;
+  try {
+    parsed = JSON.parse(text) as Project;
+  } catch {
+    throw new StoreError(`${DAMAGED} (not valid JSON)`, 422);
+  }
+  const p = validate(parsed);
+  if (p.id !== id) throw new StoreError(`${DAMAGED} (id does not match its folder)`, 422);
+  return p;
+}
+
+export interface BrokenProject {
+  id: string;
+  problem: string;
+  recoverable: boolean;
 }
 
 export class ProjectStore {
@@ -93,17 +127,22 @@ export class ProjectStore {
   }
 
   async list(): Promise<{ id: string; name: string; state: string; updatedAt: string }[]> {
-    const out: { id: string; name: string; state: string; updatedAt: string }[] = [];
+    return (await this.scan()).projects;
+  }
+
+  async scan(): Promise<{ projects: { id: string; name: string; state: string; updatedAt: string }[]; broken: BrokenProject[] }> {
+    const projects: { id: string; name: string; state: string; updatedAt: string }[] = [];
+    const broken: BrokenProject[] = [];
     for (const e of await readdir(this.root, { withFileTypes: true })) {
       if (!e.isDirectory() || !UUID.test(e.name)) continue;
       try {
         const p = await this.get(e.name);
-        out.push({ id: p.id, name: p.name, state: p.state, updatedAt: p.updatedAt });
-      } catch {
-        continue;
+        projects.push({ id: p.id, name: p.name, state: p.state, updatedAt: p.updatedAt });
+      } catch (err) {
+        if (err instanceof StoreError && err.status === 422) broken.push({ id: e.name, problem: /\(([^)]+)\)$/.exec(err.message)?.[1] ?? err.message, recoverable: (await this.lastGoodVersion(e.name)) !== null });
       }
     }
-    return out.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+    return { projects: projects.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)), broken };
   }
 
   async get(id: string): Promise<Project> {
@@ -114,7 +153,38 @@ export class ProjectStore {
     } catch {
       throw new StoreError("unknown project", 404);
     }
-    return validate(JSON.parse(text) as Project);
+    return parseProject(text, id);
+  }
+
+  private async lastGoodVersion(id: string): Promise<Project | null> {
+    const d = this.dir(id);
+    const names = await readdir(d).catch(() => [] as string[]);
+    const versions = names.filter((n) => /^project\.v\d+\.json$/.test(n)).map((n) => Number(n.slice(9, -5))).sort((a, b) => b - a);
+    for (const v of versions) {
+      try {
+        const st = await lstat(join(d, `project.v${v}.json`));
+        if (st.isSymbolicLink()) continue;
+        return parseProject(await readFile(join(d, `project.v${v}.json`), "utf8"), id);
+      } catch {
+        continue;
+      }
+    }
+    return null;
+  }
+
+  async recover(id: string): Promise<Project> {
+    const f = await this.safeFile(id, "project.json");
+    try {
+      await this.get(id);
+      throw new StoreError("This project is not damaged.", 409);
+    } catch (e) {
+      if (!(e instanceof StoreError) || e.status !== 422) throw e;
+    }
+    const good = await this.lastGoodVersion(id);
+    if (!good) throw new StoreError("No earlier saved version of this project could be read. The damaged file was left as it is.", 422);
+    await rename(f, join(this.dir(id), `project.damaged-${Date.now()}.json`));
+    await this.write(good);
+    return good;
   }
 
   async create(p: Project): Promise<Project> {
