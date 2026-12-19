@@ -1,3 +1,4 @@
+import { gamePhysicsAdapter } from "@intentos/practice";
 import type { AdapterContext, RegisteredAdapter } from "../types";
 import { assetsSearchAdapter } from "./assets-search";
 import { courtSvgLibraryAdapter } from "./court-svg-library";
@@ -27,6 +28,7 @@ export function defaultAdapters(ctx: AdapterContext, opts: DefaultAdapterOptions
     nativeTokenLintAdapter(ctx),
     impeccableAdapter(ctx, opts.impeccable),
     assetsSearchAdapter(ctx),
+    { adapter: gamePhysicsAdapter(ctx.store), lane: "tool" },
     ...(opts.stitch === false ? [] : [stitchAdapter(ctx, opts.stitch ?? {})]),
   ];
 }

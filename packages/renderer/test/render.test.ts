@@ -213,10 +213,10 @@ describe("court svg", () => {
   it("is deterministic and uses court proportions", () => {
     const a = courtSvg(SAMPLE_TOURNAMENT.tokens.palette);
     expect(a).toBe(courtSvg(SAMPLE_TOURNAMENT.tokens.palette));
-    expect(a.startsWith(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1460 726"`)).toBe(true);
-    expect(a).toContain(`<rect x="60" y="60" width="1340" height="606"`);
-    expect(a).toContain(`<rect x="530" y="58" width="4" height="610"/>`);
-    expect(courtSvg(SAMPLE_TOURNAMENT.tokens.palette, { orientation: "portrait" })).toContain(`viewBox="0 0 726 1460"`);
+    expect(a.startsWith(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1460 730"`)).toBe(true);
+    expect(a).toContain(`<rect x="60" y="60" width="1340" height="610"`);
+    expect(a).toContain(`<rect x="530" y="58" width="4" height="614"/>`);
+    expect(courtSvg(SAMPLE_TOURNAMENT.tokens.palette, { orientation: "portrait" })).toContain(`viewBox="0 0 730 1460"`);
     expect(() => courtSvg({ ...SAMPLE_TOURNAMENT.tokens.palette, ink: "red" })).toThrow("palette.ink");
   });
 
