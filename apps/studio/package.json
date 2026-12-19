@@ -12,7 +12,8 @@
     "test:e2e": "playwright test",
     "doctor": "tsx scripts/doctor.ts",
     "challenge:9b": "tsx scripts/challenge-9b.ts",
-    "qwen:live": "tsx scripts/live-qwen.ts"
+    "qwen:live": "tsx scripts/live-qwen.ts",
+    "contrast:sweep": "tsx scripts/contrast-sweep.ts"
   },
   "dependencies": {
     "@fastify/static": "11.0.0",
