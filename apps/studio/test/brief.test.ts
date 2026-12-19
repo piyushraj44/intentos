@@ -41,6 +41,11 @@ describe("manual mode", () => {
     expect(f.brief.outsideRenderer).toBe(false);
     expect(f.sections).toEqual(["schedule", "what to bring", "directions"]);
   });
+  it("does not read a March date as a match", () => {
+    const f = manualFacts("Make a site for the Riverbend Pottery Club open studio on Saturday 21 March, 2 to 5 PM, at 12 Mill Lane. Include a schedule, what to bring, and directions. People should RSVP. Playful, no blue.", opts);
+    expect(f.brief.domain).toBe("content");
+    expect(f.brief.mustHave.join(" ")).not.toMatch(/save a match|fixtures/i);
+  });
   it("labels video and game requests as outside the renderer", () => {
     expect(manualFacts("make a 30 second reel video for my band", opts).brief.outsideRenderer).toBe(true);
     expect(manualFacts("build a badminton practice game", opts).kind).toBe("game");

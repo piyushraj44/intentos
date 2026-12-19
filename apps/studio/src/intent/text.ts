@@ -35,10 +35,16 @@ export function editDistance(a: string, b: string, max: number): number {
   return prev[b.length]!;
 }
 
+const REAL_WORDS = new Set([
+  "january", "february", "march", "april", "june", "july", "august", "september", "october", "november", "december",
+  "monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday",
+  "watch", "catch", "batch", "patch", "latch", "much", "such", "mother", "matter", "shape", "shot", "short", "start", "store",
+]);
+
 export function fuzzyHas(tokens: string[], keyword: string): boolean {
   if (keyword.includes(" ")) return tokens.join(" ").includes(keyword);
   const tol = keyword.length >= 9 ? 2 : keyword.length >= 5 ? 1 : 0;
-  return tokens.some((t) => t === keyword || (tol > 0 && t.length >= 4 && t[0] === keyword[0] && editDistance(t, keyword, tol) <= tol));
+  return tokens.some((t) => t === keyword || (tol > 0 && t.length >= 4 && !REAL_WORDS.has(t) && t[0] === keyword[0] && editDistance(t, keyword, tol) <= tol));
 }
 
 export function countHits(tokens: string[], keywords: readonly string[]): number {
