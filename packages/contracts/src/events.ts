@@ -8,7 +8,7 @@ export function viewportClass(widthPx: number): ViewportClass {
   return widthPx < 600 ? "narrow" : widthPx < 1024 ? "medium" : "wide";
 }
 
-const componentId = z.string().regex(/^[a-z0-9][a-z0-9:-]{0,95}$/);
+const componentIdSchema = z.string().regex(/^[a-z0-9][a-z0-9:-]{0,95}$/);
 
 const base = {
   seq: z.number().int().nonnegative().max(10_000),
@@ -19,21 +19,26 @@ const base = {
 
 export const TaskEventSchema = z.discriminatedUnion("type", [
   z.strictObject({ ...base, type: z.literal("task_start") }),
-  z.strictObject({ ...base, type: z.literal("target_selected"), componentId, outcome: z.enum(["hit", "miss"]) }),
-  z.strictObject({ ...base, type: z.literal("action"), componentId, action: ActionTypeSchema, targetId: z.string().max(48).nullable() }),
+  z.strictObject({ ...base, type: z.literal("target_selected"), componentId: componentIdSchema, outcome: z.enum(["hit", "miss"]) }),
+  z.strictObject({ ...base, type: z.literal("action"), componentId: componentIdSchema, action: ActionTypeSchema, targetId: z.string().max(48).nullable() }),
   z.strictObject({ ...base, type: z.literal("goal_reached") }),
   z.strictObject({ ...base, type: z.literal("give_up") }),
-  z.strictObject({ ...base, type: z.literal("feedback"), componentId, note: z.string().trim().max(280) }),
+  z.strictObject({ ...base, type: z.literal("feedback"), componentId: componentIdSchema, note: z.string().trim().max(280) }),
 ]);
 export type TaskEvent = z.infer<typeof TaskEventSchema>;
 export type TaskEventType = TaskEvent["type"];
 
 export const RUNTIME_MESSAGE = "intentos:runtime" as const;
 
-export interface RuntimeMessage {
-  source: typeof RUNTIME_MESSAGE;
-  nonce: string;
-  event: TaskEvent;
+export type RuntimeMessage =
+  | { source: typeof RUNTIME_MESSAGE; nonce: string; kind: "event"; event: TaskEvent }
+  | { source: typeof RUNTIME_MESSAGE; nonce: string; kind: "pointed"; componentId: string; label: string }
+  | { source: typeof RUNTIME_MESSAGE; nonce: string; kind: "ready"; revision: number };
+
+export type ComponentKind = "action" | "row" | "card" | "filter" | "section" | "heading" | "nav";
+
+export function componentId(kind: ComponentKind, ...parts: string[]): string {
+  return [kind, ...parts].join(":");
 }
 
 export const HOST_MESSAGE = "intentos:host" as const;
