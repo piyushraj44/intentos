@@ -1,44 +1,5 @@
-/* Sign-to-type: camera panel above the dock, and its button beside the orb.
-   Colours come only from the design tokens in styles.css. */
+/* Sign-to-type camera panel, loaded with the panel. Colours come only from the design tokens in styles.css. */
 
-.sign-toggle {
-  position: relative;
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 46px;
-  height: 46px;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: color-mix(in srgb, var(--paper) 7%, transparent);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--paper) 14%, transparent);
-  color: var(--paper);
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-  touch-action: manipulation;
-  transition:
-    background-color 180ms ease,
-    box-shadow 180ms ease,
-    color 180ms ease,
-    transform 160ms var(--ease);
-}
-
-.sign-toggle:hover {
-  background: color-mix(in srgb, var(--paper) 12%, transparent);
-}
-
-.sign-toggle:active {
-  transform: scale(0.94);
-}
-
-.sign-toggle[aria-expanded="true"] {
-  background: var(--signal);
-  box-shadow: 0 0 0 4px color-mix(in srgb, var(--signal) 18%, transparent);
-  color: var(--signal-ink);
-}
-
-.sign-toggle:focus-visible,
 .sign-panel :focus-visible {
   outline: 2px solid var(--signal);
   outline-offset: 2px;
@@ -542,20 +503,7 @@
   white-space: nowrap;
 }
 
-/* On phones the canvas zoom controls and the privacy button float where the panel opens; the panel carries its own privacy note. */
-@media (max-width: 719px) {
-  body:has(.sign-panel) .canvas-controls,
-  body:has(.sign-panel) .shell-dock-meta {
-    visibility: hidden;
-  }
-}
-
 @media (max-width: 480px) {
-  .sign-toggle {
-    width: 42px;
-    height: 42px;
-  }
-
   .sign-panel {
     padding: 10px;
     border-radius: 20px;
@@ -582,14 +530,12 @@
     display: none;
   }
 
-  .sign-toggle,
   .sign-btn,
   .sign-ring-conf,
   .sign-mirror video {
     transition: none;
   }
 
-  .sign-toggle:active,
   .sign-btn:active:not(:disabled) {
     transform: none;
   }

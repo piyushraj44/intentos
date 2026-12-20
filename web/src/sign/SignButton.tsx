@@ -1,18 +1,10 @@
 import { forwardRef, lazy } from "react";
 import { SignLanguageCIcon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
-import "./sign.css";
+import "./sign-toggle.css";
 
 /** The panel, MediaPipe and the classifier load only when someone opens sign input. */
 export const SignPanel = lazy(() => import("./SignPanel"));
-
-export function SignPanelSkeleton() {
-  return (
-    <section className="sign-panel" aria-busy="true" aria-label="Loading sign input">
-      <div className="sign-stage" data-loading="" />
-    </section>
-  );
-}
 
 interface Props {
   open: boolean;

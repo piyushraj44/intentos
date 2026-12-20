@@ -348,7 +348,7 @@ export default function SignPanel({ onUse, onClose }: Props) {
               <button type="button" className="sign-link" onClick={loadModel}>Retry</button>
             </div>
           )}
-          {model.state === "loading" && !live && <p className="sign-note">Preparing the hand tracker (about 20 MB the first time)…</p>}
+          {model.state === "loading" && !live && <p className="sign-note">Preparing the hand tracker (up to about 20 MB, first time only)…</p>}
           <p className="sign-note">
             Hold each sign about {HOLD_MS / 1000} s. It can misread: check the text before using it. Model:{" "}
             <a href="https://github.com/irfansipai/isl-sign-recognition" target="_blank" rel="noreferrer">isl-sign-recognition</a>.

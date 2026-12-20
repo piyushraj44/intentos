@@ -9,7 +9,7 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import PromptBar, { type PromptBarCommand, type PromptBarSource } from "../vendor/reactbits/PromptBar";
 import { ENGINE_OPTIONS, ENGINE_STATE_LABEL, engineNote, type EngineStatus } from "./EngineSwitch";
 import { MicButton } from "./MicButton";
-import { SignButton, SignPanel, SignPanelSkeleton } from "../sign/SignButton";
+import { SignButton, SignPanel } from "../sign/SignButton";
 import { Thinking } from "./Thinking";
 import { LANGUAGE_NAMES } from "./labels";
 import "./composer.css";
@@ -136,7 +136,7 @@ export function Composer({ value, onChange, busy, engine, engineStatus, voiceAva
       <label htmlFor="transcript" className="dock-sr">Transcript (edit before refining)</label>
 
       {signOpen && (
-        <Suspense fallback={<SignPanelSkeleton />}>
+        <Suspense fallback={null}>
           <SignPanel
             onClose={closeSign}
             onUse={(text) => {
