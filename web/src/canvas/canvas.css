@@ -16,7 +16,7 @@
 /* Dot grid: its own layer, moved by transform only, so panning never repaints it. */
 .canvas-grid {
   position: absolute; inset: -64px; pointer-events: none;
-  background-image: radial-gradient(circle at 1px 1px, rgb(239 232 218 / 0.15) 1px, transparent 1.6px);
+  background-image: radial-gradient(circle at 1px 1px, rgb(246 248 255 / 0.15) 1px, transparent 1.6px);
   background-size: var(--grid, 28px) var(--grid, 28px);
   -webkit-mask-image: radial-gradient(120% 90% at 50% 45%, #000 55%, transparent 100%);
   mask-image: radial-gradient(120% 90% at 50% 45%, #000 55%, transparent 100%);
@@ -72,7 +72,7 @@
 .canvas-controls {
   position: fixed; z-index: 31; left: max(16px, env(safe-area-inset-left)); bottom: max(16px, env(safe-area-inset-bottom));
   display: flex; align-items: center; padding: 3px;
-  background: rgb(21 19 16 / 0.86); border: 1px solid var(--rule); border-radius: 10px;
+  background: rgb(12 17 32 / 0.86); border: 1px solid var(--rule); border-radius: 10px;
   box-shadow: 0 1px 0 rgb(255 255 255 / 0.04) inset, 0 12px 32px -12px rgb(0 0 0 / 0.7);
   -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
 }
@@ -84,7 +84,7 @@
 }
 .canvas-btn svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 .canvas-zoom { min-width: 58px; color: var(--paper); }
-@media (hover: hover) { .canvas-btn:hover { color: var(--paper); background: rgb(239 232 218 / 0.07); } }
+@media (hover: hover) { .canvas-btn:hover { color: var(--paper); background: rgb(246 248 255 / 0.07); } }
 .canvas-btn:active { transform: scale(0.94); }
 .canvas-btn:focus-visible { outline-offset: -2px; }
 .canvas-sep { width: 1px; height: 20px; background: var(--rule-2); margin: 0 3px; }
@@ -101,3 +101,26 @@
   .cnode-frame { isolation: isolate; animation: none; }
   .cnode.is-placed { transition: none; }
 }
+
+/* ---------- Premium pass: readable labels, depth and focus ---------- */
+/* Title chips: glass, so labels stay legible wherever the frame sits on the backdrop. */
+.cnode-bar { width: max-content; max-width: 100%; height: 28px; padding: 0 12px 0 9px; margin-bottom: 8px; border-radius: 999px;
+  background: rgb(7 10 20 / 0.62); box-shadow: inset 0 0 0 1px rgb(246 248 255 / 0.1);
+  -webkit-backdrop-filter: blur(10px) saturate(1.3); backdrop-filter: blur(10px) saturate(1.3); color: var(--dim); }
+/* Frames arrive out of soft focus and float on a deep shadow. */
+@keyframes cnode-in {
+  from { opacity: 0; transform: translate3d(0, 22px, 0) scale(0.97); filter: blur(10px); }
+  to { opacity: 1; transform: none; filter: none; }
+}
+.cnode-body { filter: drop-shadow(0 30px 40px rgb(2 6 23 / 0.45)); }
+/* Focus: the frame under the pointer (or holding keyboard focus) stays lit, the rest step back. */
+.cnode { transition: opacity 260ms ease-out; }
+@media (hover: hover) {
+  .canvas-world:has(.cnode:hover) .cnode:not(:hover):not(:focus-within):not(.is-dragging) { opacity: 0.62; }
+}
+.canvas.is-panning .cnode, .canvas.is-moving .cnode { opacity: 1 !important; }
+.cnode.is-placed { transition: transform 280ms var(--ease), opacity 260ms ease-out; }
+/* Finer, quieter dot grid. */
+.canvas-grid { background-image: radial-gradient(circle at 1px 1px, rgb(246 248 255 / 0.22) 0.8px, transparent 1.4px); }
+.canvas-controls { border-radius: 999px; padding: 4px 6px; background: rgb(7 10 20 / 0.6); -webkit-backdrop-filter: blur(16px) saturate(1.3); backdrop-filter: blur(16px) saturate(1.3); }
+@media (prefers-reduced-motion: reduce) { .cnode-frame { animation: none; } .cnode { transition: none; } }

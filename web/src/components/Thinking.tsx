@@ -18,7 +18,7 @@ interface Props {
   className?: string;
 }
 
-const SIGNAL = "#ff5b1f";
+const SIGNAL = "#38bdf8";
 const SAID = "#8ec5a4";
 const DANGER = "#ff7a66";
 

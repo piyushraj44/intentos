@@ -347,6 +347,12 @@ export class CanvasEngine {
     if (!world) return;
     const { x, y, z } = this.cam;
     world.style.transform = `translate3d(${x}px, ${y}px, 0) scale(${z})`;
+    // Parallax: the fixed backdrop drifts a few percent of the camera move and breathes with zoom, so frames read as floating above it.
+    const root = document.documentElement.style;
+    const clamp = (v: number) => Math.max(-56, Math.min(56, v));
+    root.setProperty("--par-x", `${clamp(x * 0.045).toFixed(1)}px`);
+    root.setProperty("--par-y", `${clamp(y * 0.045).toFixed(1)}px`);
+    root.setProperty("--par-z", (1 + Math.max(-0.04, Math.min(0.06, (z - 1) * 0.06))).toFixed(4));
     if (grid) {
       let s = GRID * z;
       while (s < 20) s *= 2;
