@@ -48,7 +48,7 @@ export async function logRun(cfg: StoreConfig | null, row: RunRow): Promise<void
   const f = cfg.fetch ?? fetch;
   const res = await f(`${cfg.url}/rest/v1/runs`, {
     method: "POST",
-    redirect: "error",
+    redirect: "manual",
     headers: { ...headers(cfg), prefer: "return=minimal" },
     body: JSON.stringify(row),
   });
@@ -76,7 +76,7 @@ export async function leaderboard(cfg: StoreConfig | null): Promise<LeaderboardR
   if (!cfg) return [];
   const f = cfg.fetch ?? fetch;
   const qs = `select=name,xqc_total,tokens_raw,tokens_refined&order=created_at.desc&limit=${LEADERBOARD_SCAN}`;
-  const res = await f(`${cfg.url}/rest/v1/runs?${qs}`, { headers: headers(cfg), redirect: "error" });
+  const res = await f(`${cfg.url}/rest/v1/runs?${qs}`, { headers: headers(cfg), redirect: "manual" });
   if (!res.ok) {
     console.error("supabase leaderboard failed", res.status);
     return [];

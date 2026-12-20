@@ -96,7 +96,7 @@ export function intentRunner(env: IntentBackendEnv, ai: AiRun, engine: EngineId,
       if (!url) throw new Error("Endpoint unavailable");
       const res = await fetchImpl(url, {
         method: "POST",
-        redirect: "error",
+        redirect: "manual",
         headers,
         body: JSON.stringify(endpointModel ? { ...body, model: endpointModel } : body),
         signal: AbortSignal.timeout(timeoutMs),
@@ -129,7 +129,7 @@ export function createEngineProbe({ ttlMs = 15000, timeoutMs = 2000, now = Date.
 
   async function check(url: string, env: IntentBackendEnv, fetchImpl: typeof fetch): Promise<boolean> {
     try {
-      const res = await fetchImpl(modelsUrl(url), { redirect: "error", headers: endpointHeaders(env), signal: AbortSignal.timeout(timeoutMs) });
+      const res = await fetchImpl(modelsUrl(url), { redirect: "manual", headers: endpointHeaders(env), signal: AbortSignal.timeout(timeoutMs) });
       await res.body?.cancel();
       return res.ok;
     } catch {
