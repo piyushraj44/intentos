@@ -1,10 +1,174 @@
 # IntentOS paired benchmark: results
 
+There are two runs on this page. The 2026-12-20 run is the current one. It was made after three defects found by the first run were fixed (see "Defects found" in the earlier run). The 2026-12-19 run is kept below, unchanged.
+
+## Run 2026-12-20 (current)
+
+Every number in this section comes from `results/bench-2026-12-20T05-04-04-623Z.json`. The tables are printed verbatim by `npx tsx src/cli/tables.ts results/bench-2026-12-20T05-04-04-623Z.json`. Per-run and per-call rows are in `results/bench-2026-12-20T05-04-04-623Z-runs.csv` and `results/bench-2026-12-20T05-04-04-623Z-calls.csv`, screenshots are in `results/bench-2026-12-20T05-04-04-623Z-shots/`, and the interactive report is `results/bench-2026-12-20T05-04-04-623Z-report.html`. Same model (`qwen3.5:4b`), same fixtures, same predeclared gates as the earlier run.
+
+### Summary
+
+- **Pass rate.** Warm: baseline 11 of 15, IntentOS 12 of 15. Cold: baseline 6 of 10, IntentOS 9 of 10. In the earlier run the baseline led in both blocks (warm 12 vs 10).
+- **Time per pass, warm.** 77.0 s for the baseline and 51.1 s for IntentOS, failed runs included. The baseline figure is inflated by run 046, which was stopped by the laptop sleeping (see "Interrupted run"). Without run 046 the baseline is 44.3 s per pass over 14 runs (computed from the same JSON), so IntentOS is slower per pass when the interruption is removed.
+- **Paired difference.** Over the 11 comparable warm pairs, the median wall-time difference (IntentOS minus baseline) was +7.3 s, range -6.4 to +13.7 s. IntentOS took longer in 8 of the 11. It used a median of 1 more model call and 520 more prompt tokens. Speed is still a negative result for IntentOS.
+- **Research-poster.** IntentOS passed 3 of 3 warm and 2 of 2 cold, up from 1 of 3 warm. Every IntentOS first attempt still missed the 3 PM time and the `cta` section; the repair now fixes it every time. The likely cause is the context-masking fix, which now passes the failing observation to the repair whole (inferred, not isolated: the `no-masking` ablation passed too).
+- **Club-event.** The "March" fix worked: no IntentOS run dropped the schedule section. IntentOS passed 1 of 5 club-event runs (cold repetition 1). Every other club-event run in both arms failed only the "no blue" gate, because the model chose `#2c3e50` (a dark slate navy) for `ink` or `accentInk`.
+- **Correction-locks.** IntentOS passed first time in every pair and was faster in every pair. The baseline needed a repair every time (it left `typeScale` at 1.5).
+- **Fees.** ₹0 in each arm. Saving N/A.
+- **Ablations.** Turning off policies, the detector or masking moved median wall time by under 1 s and changed no outcome. One repetition each, so these are demos, not estimates.
+
+### Interrupted run
+
+Run 046 (warm, research-poster, baseline, repetition 3) failed with "model call failed: The operation was aborted due to timeout" after 359.6 s. The macOS power log shows the laptop lid was closed: "Entering Sleep state due to 'Clamshell Sleep'" at 11:02:51 IST, full wake at 11:08:11 IST. Ollama logged no activity between 11:02:35 and 11:08:09. The run started at 11:02:10 IST. The runner's contamination check only watches the other model server, so it reported 0 contaminated runs; this run is contaminated anyway. It is left in the JSON and the tables as recorded, and called out here instead of being deleted.
+
+Separately, an unrelated Next.js project was installed and served on this machine during part of the run. Its effect on timing was not measured.
+
+### Tables
+
+
+#### cold
+
+| Arm | Runs | Passes | Total wall s | Wall s per pass | Model calls | Output tokens | Fee | Fee per pass |
+|---|---|---|---|---|---|---|---|---|
+| Baseline | 10 | 6 | 347.6 | 57.9 | 16 | 10390 | ₹0 | ₹0 |
+| IntentOS | 10 | 9 | 375.5 | 41.7 | 21 | 11008 | ₹0 | ₹0 |
+
+Fee saving: N/A.
+
+| Paired difference (IntentOS minus baseline) | Comparable pairs | Median (range), comparable | Median (range), all pairs | Pairs where IntentOS used more |
+|---|---|---|---|---|
+| wallMs (s) | 6 of 10 | 6.1 (-5.0 to 10.3) | 6.1 (-19.4 to 10.3) | 4 |
+| modelCalls | 6 of 10 | 1 (-1 to 1) | 1 (-1 to 1) | 4 |
+| promptTokens | 6 of 10 | 520 (-838 to 650) | 585 (-838 to 942) | 4 |
+| outputTokens | 6 of 10 | 230 (-110 to 250) | 229 (-679 to 250) | 4 |
+
+| Fixture | Baseline passes | IntentOS passes | Baseline wall s per pass | IntentOS wall s per pass |
+|---|---|---|---|---|
+| tournament | 2 of 2 | 2 of 2 | 20.7 | 30.3 |
+| tea-shop | 2 of 2 | 2 of 2 | 24.3 | 30.4 |
+| research-poster | 0 of 2 | 2 of 2 | undefined | 57.0 |
+| club-event | 0 of 2 | 1 of 2 | undefined | 91.7 |
+| correction-locks | 2 of 2 | 2 of 2 | 28.3 | 24.2 |
+
+#### warm
+
+| Arm | Runs | Passes | Total wall s | Wall s per pass | Model calls | Output tokens | Fee | Fee per pass |
+|---|---|---|---|---|---|---|---|---|
+| Baseline | 15 | 11 | 847.0 | 77.0 | 24 | 14912 | ₹0 | ₹0 |
+| IntentOS | 15 | 12 | 612.9 | 51.1 | 33 | 17551 | ₹0 | ₹0 |
+
+Fee saving: N/A.
+
+| Paired difference (IntentOS minus baseline) | Comparable pairs | Median (range), comparable | Median (range), all pairs | Pairs where IntentOS used more |
+|---|---|---|---|---|
+| wallMs (s) | 11 of 15 | 7.3 (-6.4 to 13.7) | 7.1 (-299.8 to 13.7) | 8 |
+| modelCalls | 11 of 15 | 1 (-1 to 1) | 1 (-1 to 1) | 8 |
+| promptTokens | 11 of 15 | 520 (-838 to 863) | 650 (-838 to 942) | 8 |
+| outputTokens | 11 of 15 | 230 (-110 to 250) | 168 (-110 to 250) | 8 |
+
+| Fixture | Baseline passes | IntentOS passes | Baseline wall s per pass | IntentOS wall s per pass |
+|---|---|---|---|---|
+| tournament | 3 of 3 | 3 of 3 | 22.5 | 31.3 |
+| tea-shop | 3 of 3 | 3 of 3 | 25.3 | 32.7 |
+| research-poster | 2 of 3 | 3 of 3 | 229.1 | 60.0 |
+| club-event | 0 of 3 | 0 of 3 | undefined | undefined |
+| correction-locks | 3 of 3 | 3 of 3 | 27.6 | 22.8 |
+
+#### ablations
+
+| Toggle | Passes | Full passes | Wall s, toggle minus full (comparable) | Output tokens, toggle minus full (comparable) | Repairs seen |
+|---|---|---|---|---|---|
+| no-policies | 4 of 5 | 4 of 5 | -0.3 (-5.5 to 1.6) | 0 (0 to 39) | 4 |
+| no-detector | 4 of 5 | 4 of 5 | -0.1 (-6.1 to 4.1) | 0 (-21 to 102) | 4 |
+| no-masking | 4 of 5 | 4 of 5 | 0.7 (-4.5 to 3.0) | 4.5 (0 to 101) | 4 |
+
+#### failures (all runs that failed, and first-attempt failures that were repaired)
+
+| Run | Result | Repairs | First attempt failures | Final failures |
+|---|---|---|---|---|
+| 005-cold-research-poster-intentos-r1 | pass | 1 | content: missing text "3 PM" or "3:00 PM" or "15:00"; action: no cta section for the RSVP control |  |
+| 006-cold-research-poster-baseline-r1 | fail | 1 | content: missing text "3 PM" or "3:00 PM" or "15:00"; action: no cta section for the RSVP control | content: missing text "3 PM" or "3:00 PM" or "15:00"; action: no cta section for the RSVP control |
+| 007-cold-club-event-baseline-r1 | fail | 1 | content: tokens.palette.ink #2c3e50 is blue, which the user excluded | content: tokens.palette.accentInk #2c3e50 is blue, which the user excluded |
+| 010-cold-correction-locks-baseline-r1 | pass | 1 | content: tokens.typeScale should be smaller than 1.5, got 1.5 |  |
+| 015-cold-research-poster-baseline-r2 | fail | 1 | content: missing text "3 PM" or "3:00 PM" or "15:00"; action: no cta section for the RSVP control | content: missing text "3 PM" or "3:00 PM" or "15:00"; action: no cta section for the RSVP control |
+| 016-cold-research-poster-intentos-r2 | pass | 1 | content: missing text "3 PM" or "3:00 PM" or "15:00"; action: no cta section for the RSVP control |  |
+| 017-cold-club-event-intentos-r2 | fail | 1 | content: tokens.palette.ink #2c3e50 is blue, which the user excluded | content: tokens.palette.ink #2c3e50 is blue, which the user excluded |
+| 018-cold-club-event-baseline-r2 | fail | 1 | content: tokens.palette.ink #2c3e50 is blue, which the user excluded | content: tokens.palette.accentInk #2c3e50 is blue, which the user excluded |
+| 019-cold-correction-locks-baseline-r2 | pass | 1 | content: tokens.typeScale should be smaller than 1.5, got 1.5 |  |
+| 025-warm-research-poster-intentos-r1 | pass | 1 | content: missing text "3 PM" or "3:00 PM" or "15:00"; action: no cta section for the RSVP control |  |
+| 026-warm-research-poster-baseline-r1 | pass | 1 | content: missing text "3 PM" or "3:00 PM" or "15:00"; action: no cta section for the RSVP control |  |
+| 027-warm-club-event-baseline-r1 | fail | 1 | content: tokens.palette.ink #2c3e50 is blue, which the user excluded | content: tokens.palette.accentInk #2c3e50 is blue, which the user excluded |
+| 028-warm-club-event-intentos-r1 | fail | 1 | content: tokens.palette.ink #2c3e50 is blue, which the user excluded | content: tokens.palette.ink #2c3e50 is blue, which the user excluded |
+| 030-warm-correction-locks-baseline-r1 | pass | 1 | content: tokens.typeScale should be smaller than 1.5, got 1.5 |  |
+| 035-warm-research-poster-baseline-r2 | pass | 1 | content: missing text "3 PM" or "3:00 PM" or "15:00"; action: no cta section for the RSVP control |  |
+| 036-warm-research-poster-intentos-r2 | pass | 1 | content: missing text "3 PM" or "3:00 PM" or "15:00"; action: no cta section for the RSVP control |  |
+| 037-warm-club-event-intentos-r2 | fail | 1 | content: tokens.palette.ink #2c3e50 is blue, which the user excluded | content: tokens.palette.ink #2c3e50 is blue, which the user excluded |
+| 038-warm-club-event-baseline-r2 | fail | 1 | content: tokens.palette.ink #2c3e50 is blue, which the user excluded | content: tokens.palette.accentInk #2c3e50 is blue, which the user excluded |
+| 039-warm-correction-locks-baseline-r2 | pass | 1 | content: tokens.typeScale should be smaller than 1.5, got 1.5 |  |
+| 045-warm-research-poster-intentos-r3 | pass | 1 | content: missing text "3 PM" or "3:00 PM" or "15:00"; action: no cta section for the RSVP control |  |
+| 046-warm-research-poster-baseline-r3 | fail | 1 | content: missing text "3 PM" or "3:00 PM" or "15:00"; action: no cta section for the RSVP control | validates: model call failed: The operation was aborted due to timeout; browser: not run: nothing rendered |
+| 047-warm-club-event-baseline-r3 | fail | 1 | content: tokens.palette.ink #2c3e50 is blue, which the user excluded | content: tokens.palette.accentInk #2c3e50 is blue, which the user excluded |
+| 048-warm-club-event-intentos-r3 | fail | 1 | content: tokens.palette.ink #2c3e50 is blue, which the user excluded | content: tokens.palette.ink #2c3e50 is blue, which the user excluded |
+| 050-warm-correction-locks-baseline-r3 | pass | 1 | content: tokens.typeScale should be smaller than 1.5, got 1.5 |  |
+| 057-ablation-research-poster-intentos-no-policies-r1 | pass | 1 | content: missing text "3 PM" or "3:00 PM" or "15:00"; action: no cta section for the RSVP control |  |
+| 058-ablation-research-poster-intentos-no-detector-r1 | pass | 1 | content: missing text "3 PM" or "3:00 PM" or "15:00"; action: no cta section for the RSVP control |  |
+| 059-ablation-research-poster-intentos-no-masking-r1 | pass | 1 | content: missing text "3 PM" or "3:00 PM" or "15:00"; action: no cta section for the RSVP control |  |
+| 060-ablation-club-event-intentos-no-policies-r1 | fail | 1 | content: tokens.palette.ink #2c3e50 is blue, which the user excluded | content: tokens.palette.ink #2c3e50 is blue, which the user excluded |
+| 061-ablation-club-event-intentos-no-detector-r1 | fail | 1 | content: tokens.palette.ink #2c3e50 is blue, which the user excluded | content: tokens.palette.ink #2c3e50 is blue, which the user excluded |
+| 062-ablation-club-event-intentos-no-masking-r1 | fail | 1 | content: tokens.palette.ink #2c3e50 is blue, which the user excluded | content: tokens.palette.ink #2c3e50 is blue, which the user excluded |
+
+#### IntentOS planning and detector
+
+| Run | Brief calls | Skills | Context est. tokens (first attempt) | Detector |
+|---|---|---|---|---|
+| 001-cold-tournament-intentos-r1 | 1 | browser-accessibility, design-direction, asset-prep | 635 | clean, 226 ms |
+| 004-cold-tea-shop-intentos-r1 | 1 | browser-accessibility, design-direction | 509 | findings (1), 194 ms |
+| 005-cold-research-poster-intentos-r1 | 1 | browser-accessibility, design-direction | 546 | clean, 205 ms |
+| 008-cold-club-event-intentos-r1 | 1 | browser-accessibility, prototype | 522 | findings (1), 229 ms |
+| 009-cold-correction-locks-intentos-r1 | 0 | browser-accessibility, context-trimming | 680 | clean, 112 ms |
+| 012-cold-tournament-intentos-r2 | 1 | browser-accessibility, design-direction, asset-prep | 635 | clean, 110 ms |
+| 013-cold-tea-shop-intentos-r2 | 1 | browser-accessibility, design-direction | 509 | findings (1), 89 ms |
+| 016-cold-research-poster-intentos-r2 | 1 | browser-accessibility, design-direction | 546 | clean, 278 ms |
+| 017-cold-club-event-intentos-r2 | 1 | browser-accessibility, prototype | 522 | findings (1), 383 ms |
+| 020-cold-correction-locks-intentos-r2 | 0 | browser-accessibility, context-trimming | 680 | clean, 118 ms |
+| 021-warm-tournament-intentos-r1 | 1 | browser-accessibility, design-direction, asset-prep | 635 | clean, 96 ms |
+| 024-warm-tea-shop-intentos-r1 | 1 | browser-accessibility, design-direction | 509 | findings (1), 125 ms |
+| 025-warm-research-poster-intentos-r1 | 1 | browser-accessibility, design-direction | 512 | clean, 247 ms |
+| 028-warm-club-event-intentos-r1 | 1 | browser-accessibility, prototype | 522 | findings (1), 96 ms |
+| 029-warm-correction-locks-intentos-r1 | 0 | browser-accessibility, context-trimming | 680 | clean, 1 ms |
+| 032-warm-tournament-intentos-r2 | 1 | browser-accessibility, design-direction, asset-prep | 635 | clean, 119 ms |
+| 033-warm-tea-shop-intentos-r2 | 1 | browser-accessibility, design-direction | 509 | findings (1), 99 ms |
+| 036-warm-research-poster-intentos-r2 | 1 | browser-accessibility, design-direction | 512 | clean, 115 ms |
+| 037-warm-club-event-intentos-r2 | 1 | browser-accessibility, prototype | 522 | findings (1), 106 ms |
+| 040-warm-correction-locks-intentos-r2 | 0 | browser-accessibility, context-trimming | 680 | clean, 120 ms |
+| 041-warm-tournament-intentos-r3 | 1 | browser-accessibility, design-direction, asset-prep | 635 | clean, 116 ms |
+| 044-warm-tea-shop-intentos-r3 | 1 | browser-accessibility, design-direction | 509 | findings (1), 129 ms |
+| 045-warm-research-poster-intentos-r3 | 1 | browser-accessibility, design-direction | 516 | clean, 267 ms |
+| 048-warm-club-event-intentos-r3 | 1 | browser-accessibility, prototype | 522 | findings (1), 103 ms |
+| 049-warm-correction-locks-intentos-r3 | 0 | browser-accessibility, context-trimming | 680 | clean, 1 ms |
+| 051-ablation-tournament-intentos-no-policies-r1 | 1 | browser-accessibility, design-direction, asset-prep | 635 | clean, 93 ms |
+| 052-ablation-tournament-intentos-no-detector-r1 | 1 | browser-accessibility, design-direction, asset-prep | 635 | skipped |
+| 053-ablation-tournament-intentos-no-masking-r1 | 1 | browser-accessibility, design-direction, asset-prep | 635 | clean, 107 ms |
+| 054-ablation-tea-shop-intentos-no-policies-r1 | 1 | browser-accessibility, design-direction | 509 | findings (1), 108 ms |
+| 055-ablation-tea-shop-intentos-no-detector-r1 | 1 | browser-accessibility, design-direction | 541 | skipped |
+| 056-ablation-tea-shop-intentos-no-masking-r1 | 1 | browser-accessibility, design-direction | 541 | clean, 197 ms |
+| 057-ablation-research-poster-intentos-no-policies-r1 | 1 | browser-accessibility, design-direction | 516 | clean, 210 ms |
+| 058-ablation-research-poster-intentos-no-detector-r1 | 1 | browser-accessibility, design-direction | 512 | skipped |
+| 059-ablation-research-poster-intentos-no-masking-r1 | 1 | browser-accessibility, design-direction | 516 | clean, 227 ms |
+| 060-ablation-club-event-intentos-no-policies-r1 | 1 | browser-accessibility, prototype | 522 | findings (1), 138 ms |
+| 061-ablation-club-event-intentos-no-detector-r1 | 1 | browser-accessibility, prototype | 522 | skipped |
+| 062-ablation-club-event-intentos-no-masking-r1 | 1 | browser-accessibility, prototype | 522 | findings (1), 254 ms |
+| 063-ablation-correction-locks-intentos-no-policies-r1 | 0 | browser-accessibility, context-trimming | 680 | clean, 2 ms |
+| 064-ablation-correction-locks-intentos-no-detector-r1 | 0 | browser-accessibility, context-trimming | 680 | skipped |
+| 065-ablation-correction-locks-intentos-no-masking-r1 | 0 | browser-accessibility, context-trimming | 680 | clean, 134 ms |
+
+## Run 2026-12-19 (earlier)
+
 Every number on this page comes from `results/bench-2026-12-19T12-13-41-706Z.json`. Each table below is printed verbatim by `npx tsx src/cli/tables.ts results/bench-2026-12-19T12-13-41-706Z.json`. The per-run and per-call rows are in `results/bench-2026-12-19T12-13-41-706Z-runs.csv` and `results/bench-2026-12-19T12-13-41-706Z-calls.csv`, final-artifact screenshots are in `results/bench-2026-12-19T12-13-41-706Z-shots/`, and the interactive report is `results/bench-2026-12-19T12-13-41-706Z-report.html`.
 
 This compares two workflows on one renderer with one local 4B model (`qwen3.5:4b` on Ollama 0.40.24). It does not measure unrestricted coding agents, other models or hosted services. The method and the predeclared gates are in `METHODOLOGY.md`.
 
-## Summary
+### Summary
 
 Source for everything in this section: `bench-2026-12-19T12-13-41-706Z.json`.
 
@@ -27,11 +191,11 @@ Source for everything in this section: `bench-2026-12-19T12-13-41-706Z.json`.
 
 The negative results above are kept on purpose: in this setup the IntentOS planning steps cost more time than they saved on most fixtures, and they lowered the pass rate on research-poster and club-event.
 
-## Tables
+### Tables
 
 Source: `bench-2026-12-19T12-13-41-706Z.json`. Total compute 35.2 min. Plan {"cold":1,"warm":3,"ablation":1,"pilotArmRunMs":51856}. Contaminated runs: 0.
 
-### cold
+#### cold
 
 | Arm | Runs | Passes | Total wall s | Wall s per pass | Model calls | Output tokens | Fee | Fee per pass |
 |---|---|---|---|---|---|---|---|---|
@@ -55,7 +219,7 @@ Fee saving: N/A.
 | club-event | 1 of 1 | 0 of 1 | 27.3 | undefined |
 | correction-locks | 1 of 1 | 1 of 1 | 26.8 | 24.0 |
 
-### warm
+#### warm
 
 | Arm | Runs | Passes | Total wall s | Wall s per pass | Model calls | Output tokens | Fee | Fee per pass |
 |---|---|---|---|---|---|---|---|---|
@@ -79,7 +243,7 @@ Fee saving: N/A.
 | club-event | 0 of 3 | 0 of 3 | undefined | undefined |
 | correction-locks | 3 of 3 | 3 of 3 | 26.6 | 23.0 |
 
-### ablations
+#### ablations
 
 | Toggle | Passes | Full passes | Wall s, toggle minus full (comparable) | Output tokens, toggle minus full (comparable) | Repairs seen |
 |---|---|---|---|---|---|
@@ -87,7 +251,7 @@ Fee saving: N/A.
 | no-detector | 4 of 5 | 3 of 5 | 0.8 (0.2 to 0.8) | -12 (-51 to 0) | 4 |
 | no-masking | 4 of 5 | 3 of 5 | 0.9 (-0.5 to 1.6) | 0 (-53 to 0) | 4 |
 
-### failures (all runs that failed, and first-attempt failures that were repaired)
+#### failures (all runs that failed, and first-attempt failures that were repaired)
 
 | Run | Result | Repairs | First attempt failures | Final failures |
 |---|---|---|---|---|
@@ -119,7 +283,7 @@ Fee saving: N/A.
 | 051-ablation-club-event-intentos-no-detector-r1 | fail | 1 | content: missing text "schedule" (any case) | content: missing text "schedule" (any case) |
 | 052-ablation-club-event-intentos-no-masking-r1 | fail | 1 | content: missing text "schedule" (any case) | content: missing text "schedule" (any case) |
 
-### IntentOS planning and detector
+#### IntentOS planning and detector
 
 | Run | Brief calls | Skills | Context est. tokens (first attempt) | Detector |
 |---|---|---|---|---|
@@ -159,17 +323,17 @@ Fee saving: N/A.
 | 054-ablation-correction-locks-intentos-no-detector-r1 | 0 | browser-accessibility, context-trimming | 675 | skipped |
 | 055-ablation-correction-locks-intentos-no-masking-r1 | 0 | browser-accessibility, context-trimming | 675 | clean, 106 ms |
 
-## Experiment B (referenced, not re-run)
+### Experiment B (referenced, not re-run)
 
 `bench-2026-12-19T12-13-41-706Z.json` references `apps/studio/results/9b-live-edit-2026-12-19T11-35-41-357Z.json` (sha256 prefix 0ad70a7c1d6b05cf), produced by `apps/studio/scripts/challenge-9b.ts`. It is one run, so it is a demo. The controls arm made 0 model requests in 11 ms. The model-edit arm made 3 requests in 1930 ms. Both changed the same three fields, with different values. User decision time was not measured.
 
-## Defects found (outside this package, not fixed here)
+### Defects found (outside this package, not fixed here)
 
 1. **Brief domain bug.** In `apps/studio/src/intent/text.ts`, `fuzzyHas` treats "March" as a match for the tournament keyword "match" (edit distance 1). So `manualFacts` classifies "Riverbend Pottery Club open studio on Saturday 21 March ..." as a tournament, and adds "Show the fixtures" and "Let visitors save a match". The IntentOS arm passed that brief to the builder, which is why its club-event runs dropped the schedule section.
 2. **Detector failure.** In run 015, the impeccable adapter returned "detector reported findings with a clean exit code" (`packages/broker/src/adapters/impeccable.ts`). The run is recorded with detector status `failed`.
 3. **Detector cache hits.** Several detector calls took 1 ms. Those are broker cache hits on byte-identical artifacts from an earlier repetition, not new scans.
 
-## Limitations
+### Limitations
 
 - **Small sample.** 5 fixtures, with 1 cold, 3 warm and 1 ablation repetition. All repetitions share one seed, and `temperature:0` does not make outputs identical, so medians from 3 to 10 pairs are fragile. Ablations are single samples.
 - **Narrow scope.** One model, one machine and one renderer. The result cannot be generalised to other models, to hosted APIs or to coding agents.
