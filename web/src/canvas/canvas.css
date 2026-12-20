@@ -1,0 +1,103 @@
+/* ==========================================================================
+   Infinite canvas. The viewport is fixed and never scrolls; the world inside
+   it is moved by one transform written from requestAnimationFrame.
+   ========================================================================== */
+.canvas {
+  position: fixed; inset: 0; z-index: 0; margin: 0; padding: 0; max-width: none;
+  overflow: hidden; overflow: clip;
+  touch-action: none; overscroll-behavior: none; cursor: grab;
+  -webkit-tap-highlight-color: transparent;
+}
+.canvas:focus { outline: none; }
+.canvas.is-panning, .canvas.is-space.is-panning { cursor: grabbing; }
+.canvas.is-space, .canvas.is-space * { cursor: grab !important; }
+.canvas.is-panning *, .canvas.is-dragging-node * { cursor: grabbing !important; user-select: none; -webkit-user-select: none; }
+
+/* Dot grid: its own layer, moved by transform only, so panning never repaints it. */
+.canvas-grid {
+  position: absolute; inset: -64px; pointer-events: none;
+  background-image: radial-gradient(circle at 1px 1px, rgb(239 232 218 / 0.15) 1px, transparent 1.6px);
+  background-size: var(--grid, 28px) var(--grid, 28px);
+  -webkit-mask-image: radial-gradient(120% 90% at 50% 45%, #000 55%, transparent 100%);
+  mask-image: radial-gradient(120% 90% at 50% 45%, #000 55%, transparent 100%);
+}
+
+.canvas-world { position: absolute; left: 0; top: 0; width: 0; height: 0; transform-origin: 0 0; }
+/* Only while the camera moves: at rest the hint is dropped so text re-rasters sharp at the new zoom. */
+.canvas.is-moving .canvas-world { will-change: transform; }
+
+/* ---------- Nodes ---------- */
+.cnode {
+  position: absolute; left: 0; top: 0; width: var(--node-w, 560px);
+  cursor: auto; touch-action: none;
+}
+.canvas.is-compact .cnode { width: var(--canvas-compact-w, 100%); }
+.cnode.is-placed { transition: transform 280ms var(--ease); }
+.cnode.is-dragging { transition: none; }
+.cnode:focus { outline: none; }
+
+.cnode-frame { isolation: isolate; animation: cnode-in 460ms var(--ease) both; animation-delay: calc(var(--node-i, 0) * 70ms); }
+@keyframes cnode-in {
+  from { opacity: 0; transform: translate3d(0, 16px, 0) scale(0.985); }
+  to { opacity: 1; transform: none; }
+}
+
+.cnode-bar {
+  display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 2px; margin-bottom: 4px;
+  cursor: grab; user-select: none; -webkit-user-select: none; touch-action: none;
+  color: var(--faint); transition: color 160ms ease-out;
+}
+.cnode-title { font: 600 0.7rem/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cnode-grip {
+  width: 10px; height: 14px; flex: none; opacity: 0.55;
+  background-image: radial-gradient(circle, currentColor 1px, transparent 1.4px); background-size: 5px 5px;
+  transition: opacity 160ms ease-out;
+}
+@media (hover: hover) { .cnode-bar:hover { color: var(--paper); } .cnode-bar:hover .cnode-grip { opacity: 1; } }
+.cnode.is-dragging .cnode-bar { color: var(--signal); cursor: grabbing; }
+.cnode.is-dragging .cnode-grip { opacity: 1; }
+
+.cnode-body { display: grid; gap: 16px; min-width: 0; transition: opacity 200ms ease-out; }
+.cnode-body > * { min-width: 0; }
+.cnode.is-dim .cnode-body { opacity: 0.5; }
+/* A lifted frame casts a deeper shadow. Opacity only, on a pseudo element, so the drag stays on the compositor. */
+.cnode-body { position: relative; }
+.cnode-body::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; border-radius: var(--r-lg); pointer-events: none;
+  box-shadow: 0 30px 70px -20px rgb(0 0 0 / 0.75); opacity: 0; transition: opacity 200ms ease-out;
+}
+.cnode.is-dragging .cnode-body::before { opacity: 1; }
+
+/* ---------- Floating view controls ---------- */
+.canvas-controls {
+  position: fixed; z-index: 31; left: max(16px, env(safe-area-inset-left)); bottom: max(16px, env(safe-area-inset-bottom));
+  display: flex; align-items: center; padding: 3px;
+  background: rgb(21 19 16 / 0.86); border: 1px solid var(--rule); border-radius: 10px;
+  box-shadow: 0 1px 0 rgb(255 255 255 / 0.04) inset, 0 12px 32px -12px rgb(0 0 0 / 0.7);
+  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+}
+.canvas-btn {
+  min-width: 44px; height: 44px; padding: 0 10px; border: 0; background: none; border-radius: 7px; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  color: var(--dim); font: 600 0.74rem/1 var(--mono); letter-spacing: 0.02em; font-variant-numeric: tabular-nums;
+  transition: color 160ms ease-out, background-color 160ms ease-out, transform 140ms var(--ease);
+}
+.canvas-btn svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.canvas-zoom { min-width: 58px; color: var(--paper); }
+@media (hover: hover) { .canvas-btn:hover { color: var(--paper); background: rgb(239 232 218 / 0.07); } }
+.canvas-btn:active { transform: scale(0.94); }
+.canvas-btn:focus-visible { outline-offset: -2px; }
+.canvas-sep { width: 1px; height: 20px; background: var(--rule-2); margin: 0 3px; }
+
+/* Below this width the dock reaches the corner, so the controls move up under the top bar. */
+@media (max-width: 1239px) {
+  .canvas-controls { left: auto; bottom: auto; right: max(12px, env(safe-area-inset-right)); top: calc(var(--topbar) + 8px); }
+}
+@media (max-width: 719px) {
+  .canvas-controls { right: max(8px, env(safe-area-inset-right)); }
+  .canvas-fit span { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cnode-frame { isolation: isolate; animation: none; }
+  .cnode.is-placed { transition: none; }
+}

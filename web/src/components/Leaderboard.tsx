@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import type { LeaderboardRow } from "../../../shared/contract";
 import { leaderboard } from "../api";
+import { Thinking } from "./Thinking";
 
 export function Leaderboard({ me }: { me: string }) {
   const [rows, setRows] = useState<LeaderboardRow[] | null>(null);
@@ -33,11 +34,11 @@ export function Leaderboard({ me }: { me: string }) {
       </div>
       {error ? (
         <div className="alert" role="alert">
-          <strong>Could not load the leaderboard.</strong> {error}
+          <p><strong>Could not load the leaderboard.</strong> {error}</p>
           <button type="button" className="btn small" onClick={load}>Try again</button>
         </div>
       ) : rows === null ? (
-        <p className="muted" role="status">Loading…</p>
+        <p className="board-loading"><Thinking label="Loading the leaderboard" /></p>
       ) : rows.length === 0 ? (
         <div className="empty">
           <p>No runs yet.</p>

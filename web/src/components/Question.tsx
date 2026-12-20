@@ -4,6 +4,7 @@ import { speak, transcribe } from "../api";
 import { useRecorder } from "../useRecorder";
 import { meterLevel } from "../audioLevel";
 import SignalOrb from "../vendor/reactbits/SignalOrb";
+import { Thinking } from "./Thinking";
 
 interface Props {
   question: ClarifyQuestion;
@@ -152,11 +153,14 @@ export function Question({ question, busy, onAnswer }: Props) {
           </button>
         )}
       </div>
-      <p className="q-status" role="status" aria-live="polite">
-        {(voiceBusy || busy) && voice !== "recording" && <span className="spinner" aria-hidden="true" />}
-        {voice === "recording" && <span className="rec-dot" aria-hidden="true" />}
-        {voiceStatus}
-      </p>
+      {(voiceBusy || busy) && voice !== "recording" ? (
+        <p className="q-status"><Thinking compact label={voiceStatus} /></p>
+      ) : (
+        <p className="q-status" role="status" aria-live="polite">
+          {voice === "recording" && <span className="rec-dot" aria-hidden="true" />}
+          {voiceStatus}
+        </p>
+      )}
       {note && <p className="inline-error" role="alert">{note}</p>}
     </section>
   );

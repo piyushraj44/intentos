@@ -31,7 +31,6 @@ export function ReportGroups({ report }: { report: IntentReport }) {
   if (!report.said.length && !report.inferred.length && !report.suggested.length && !report.unknowns.length) {
     return (
       <section className="report card" aria-labelledby="report-h">
-        <p className="kicker">Intent report</p>
         <h3 id="report-h" className="sub-title">What it understood</h3>
         <p className="muted">
           No model ran for this request, so nothing was extracted or guessed. Your words go to the agent verbatim.
@@ -41,8 +40,7 @@ export function ReportGroups({ report }: { report: IntentReport }) {
     );
   }
   return (
-    <section className="report" aria-labelledby="report-h">
-      <p className="kicker">Intent report</p>
+    <section className="report card" aria-labelledby="report-h">
       <h3 id="report-h" className="sub-title">What it understood</h3>
       <div className="groups">
         <article className="group g-said" aria-labelledby="g-said">

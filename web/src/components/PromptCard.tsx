@@ -30,8 +30,8 @@ export function PromptCard({ prompt }: { prompt: string }) {
   return (
     <section className="card prompt-card" aria-labelledby="prompt-h">
       <div className="card-head">
-        <div><p className="kicker">The prompt</p><h3 id="prompt-h">Paste this into your coding agent.</h3></div>
-        <button type="button" className="btn primary" onClick={async () => setCopied((await copyText(prompt)) ? "ok" : "fail")}>
+        <h3 id="prompt-h">Paste this into your coding agent.</h3>
+        <button type="button" className={copied === "ok" ? "btn primary is-copied" : "btn primary"} onClick={async () => setCopied((await copyText(prompt)) ? "ok" : "fail")}>
           {copied === "ok" ? "Copied" : "Copy prompt"}
         </button>
       </div>

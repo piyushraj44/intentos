@@ -17,7 +17,6 @@ export function Kit({ files }: { files: KitFile[] }) {
   const [open, setOpen] = useState<string | null>(null);
   return (
     <section className="card kit" aria-labelledby="kit-h">
-      <p className="kicker">Kit</p>
       <h3 id="kit-h">Files for your project</h3>
       <p className="muted small">Review drafts before use. Check for private information and unintended instructions. Nothing here runs until you run it.</p>
       {files.length === 0 ? (
