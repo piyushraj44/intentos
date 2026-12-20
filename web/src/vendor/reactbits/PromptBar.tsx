@@ -475,26 +475,55 @@ const PromptBar: React.FC<PromptBarProps> = ({
     return () => document.removeEventListener('pointerdown', onDown);
   }, [open, closeMenus]);
 
+  const fitInput = useCallback(
+    (animate: boolean) => {
+      const el = inputRef.current;
+      if (!el) return;
+      // Measure by collapsing with transitions off, then put the old height back and commit it
+      // (forced reflow) before re-enabling the transition. Without that commit the browser sees a
+      // change from 0px and replays the grow animation on every keystroke, so the box flickers.
+      const from = el.offsetHeight;
+      const scroll = el.scrollTop;
+      el.style.transition = 'none';
+      el.style.height = '0px';
+      const max = LINE * maxRows;
+      const full = el.scrollHeight;
+      const to = Math.min(full, max);
+      el.style.overflowY = full > max ? 'auto' : 'hidden';
+      el.style.height = `${!animate || reduce || !from ? to : from}px`;
+      void el.offsetHeight;
+      el.scrollTop = scroll;
+      el.style.transition = '';
+      if (from !== to) el.style.height = `${to}px`;
+    },
+    [maxRows, reduce]
+  );
+
   useLayoutEffect(() => {
+    fitInput(true);
+  }, [draft, fitInput]);
+
+  // Text can rewrap without a keystroke: when the web font finishes loading, or when the bar's
+  // width changes. Re-measure then too, without animating.
+  useEffect(() => {
     const el = inputRef.current;
-    if (!el) return;
-    // Measure by collapsing with transitions off, then put the old height back and commit it
-    // (forced reflow) before re-enabling the transition. Without that commit the browser sees a
-    // change from 0px and replays the grow animation on every keystroke, so the box flickers.
-    const from = el.offsetHeight;
-    const scroll = el.scrollTop;
-    el.style.transition = 'none';
-    el.style.height = '0px';
-    const max = LINE * maxRows;
-    const full = el.scrollHeight;
-    const to = Math.min(full, max);
-    el.style.overflowY = full > max ? 'auto' : 'hidden';
-    el.style.height = `${reduce || !from ? to : from}px`;
-    void el.offsetHeight;
-    el.scrollTop = scroll;
-    el.style.transition = '';
-    if (from !== to) el.style.height = `${to}px`;
-  }, [draft, maxRows, reduce]);
+    if (!el) return undefined;
+    let width = el.clientWidth;
+    const ro = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(() => {
+      if (el.clientWidth === width) return;
+      width = el.clientWidth;
+      fitInput(false);
+    });
+    ro?.observe(el);
+    const fonts = document.fonts;
+    const onFonts = () => fitInput(false);
+    fonts?.addEventListener?.('loadingdone', onFonts);
+    void fonts?.ready.then(onFonts);
+    return () => {
+      ro?.disconnect();
+      fonts?.removeEventListener?.('loadingdone', onFonts);
+    };
+  }, [fitInput]);
 
   useEffect(
     () => () => {
