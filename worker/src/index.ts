@@ -5,8 +5,9 @@ import { speak, transcribe } from "./audio";
 import type { AiRun } from "./intent";
 import { createEngineProbe, intentRunner } from "./intent-backend";
 import { refine } from "./refine";
+import { readSign } from "./sign";
 import { leaderboard, logRun, runRow, storeConfig } from "./store";
-import { audioContentType, LIMITS, parseRefineRequest, parseSpeakRequest } from "./validate";
+import { audioContentType, LIMITS, parseRefineRequest, parseSignRequest, parseSpeakRequest } from "./validate";
 
 type Handler = (req: Request, env: Env, ctx: ExecutionContext) => Promise<Response>;
 
@@ -27,18 +28,22 @@ const routes: Record<string, { method: string; handler: Handler }> = {
   "/api/transcribe": {
     method: "POST",
     handler: async (req, env) => {
-      audioContentType(req);
+      const type = audioContentType(req);
       const audio = await readBody(req, LIMITS.audioBytes);
-      return json(await transcribe(aiRun(env), audio));
+      return json(await transcribe(aiRun(env), audio, type, { env }));
     },
   },
   "/api/speak": {
     method: "POST",
     handler: async (req, env) => {
       const { text } = parseSpeakRequest(await readJson(req, LIMITS.speakBodyBytes));
-      const audio = await speak(aiRun(env), text);
-      return new Response(audio, { headers: { "content-type": "audio/mpeg", "cache-control": "no-store" } });
+      const speech = await speak(aiRun(env), text, { env });
+      return new Response(speech.audio, { headers: { "content-type": speech.contentType, "cache-control": "no-store", "x-intentos-voice": speech.provider } });
     },
+  },
+  "/api/sign": {
+    method: "POST",
+    handler: async (req, env) => json(await readSign(env, parseSignRequest(await readJson(req, LIMITS.signBodyBytes)))),
   },
   "/api/engines": {
     method: "GET",

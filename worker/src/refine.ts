@@ -78,7 +78,7 @@ export async function refine(run: ChatRun, req: RefineRequest, runId: string = c
     xqc: lexicon,
     tokens: tokenReport(transcript, final.prompt, engineIn, engineOut),
     kit: buildKit({ draft: final, hits: lexicon.hits, answers }),
-    engine: { id: answeredBy, label: ENGINE_LABELS[answeredBy], fellBack: req.engine === "local" && answeredBy !== "local" },
+    engine: { id: answeredBy, label: ENGINE_LABELS[answeredBy], fellBack: (req.engine === "local" || req.engine === "gemini") && answeredBy !== req.engine },
   };
   return { report, diagnostics: { attempts, sources, neurons, droppedQuotes, fallback, failures } };
 }

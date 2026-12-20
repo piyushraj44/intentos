@@ -1,6 +1,6 @@
 export type Language = "en" | "hi" | "hinglish";
 
-export type EngineId = "cloud" | "local";
+export type EngineId = "cloud" | "local" | "gemini";
 
 export interface EngineReport {
   id: EngineId;
@@ -72,9 +72,12 @@ export interface RefineRequest {
   engine?: EngineId;
 }
 
+export type VoiceProvider = "elevenlabs" | "workers-ai";
+
 export interface TranscribeResponse {
   text: string;
   language: Language;
+  provider?: VoiceProvider;
 }
 
 export interface SpeakRequest {
@@ -84,6 +87,7 @@ export interface SpeakRequest {
 export interface EnginesResponse {
   cloud: { available: true; label: string };
   local: { available: boolean; label: string };
+  gemini: { available: boolean; label: string; via: "ai-gateway" | "direct" | null };
 }
 
 export interface LeaderboardRow {
@@ -95,4 +99,20 @@ export interface LeaderboardRow {
 
 export interface ApiError {
   error: string;
+}
+
+export interface SignRequest {
+  /** Base64 JPEG webcam frames, oldest first. */
+  frames: string[];
+}
+
+export type SignConfidence = "low" | "medium" | "high";
+
+export interface SignReading {
+  reading: string;
+  alternatives: string[];
+  confidence: SignConfidence;
+  handsVisible: boolean;
+  model: string;
+  via: "ai-gateway" | "direct";
 }

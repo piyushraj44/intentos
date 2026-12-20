@@ -1,8 +1,10 @@
 import type { EngineId, EnginesResponse } from "../../shared/contract";
 import type { AiRun, ChatRun } from "./intent";
 import { DEFAULT_INTENT_MODEL } from "./intent";
+import { geminiGenerate, geminiKey } from "./gemini";
+import { gatewayConfigured, type ProviderEnv } from "./providers";
 
-export interface IntentBackendEnv {
+export interface IntentBackendEnv extends ProviderEnv {
   INTENT_MODEL?: string;
   INTENT_ENDPOINT_URL?: string;
   INTENT_ENDPOINT_MODEL?: string;
@@ -13,7 +15,33 @@ export interface IntentBackendEnv {
 export const ENGINE_LABELS: Record<EngineId, string> = {
   cloud: "Cloud: Qwen 3.8 27B on Workers AI",
   local: "Local: fine-tuned Qwen3-4B (via Cloudflare Tunnel)",
+  gemini: "Gemini on Google AI Studio",
 };
+
+interface ChatMessage {
+  role: string;
+  content: string;
+}
+
+function geminiChat(env: IntentBackendEnv, fetchImpl: typeof fetch): ChatRun {
+  return async (body) => {
+    const messages = (body.messages ?? []) as ChatMessage[];
+    const system = messages.filter((m) => m.role === "system").map((m) => m.content).join("\n\n");
+    const user = messages.filter((m) => m.role !== "system").map((m) => m.content).join("\n\n");
+    const format = body.response_format as { json_schema?: { schema?: Record<string, unknown> } } | undefined;
+    const r = await geminiGenerate(
+      env,
+      { system, parts: [{ text: user }], schema: format?.json_schema?.schema, maxOutputTokens: Number(body.max_tokens) || 1200, temperature: Number(body.temperature ?? 0.2) },
+      undefined,
+      fetchImpl,
+    );
+    return {
+      out: { choices: [{ message: { content: r.text } }], usage: { prompt_tokens: r.promptTokens, completion_tokens: r.completionTokens } },
+      source: `gemini:${r.model} via ${r.via}${r.schemaDropped ? " (schema dropped)" : ""}`,
+      engine: "gemini",
+    };
+  };
+}
 
 const DEFAULT_TIMEOUT_MS = 15000;
 
@@ -26,6 +54,18 @@ function endpointHeaders(env: IntentBackendEnv): Record<string, string> {
 export function intentRunner(env: IntentBackendEnv, ai: AiRun, engine: EngineId, fetchImpl: typeof fetch = fetch): ChatRun {
   const model = env.INTENT_MODEL?.trim() || DEFAULT_INTENT_MODEL;
   const workersAi: ChatRun = async (body) => ({ out: await ai(model, body), source: `workers-ai:${model}`, engine: "cloud" });
+  if (engine === "gemini") {
+    if (!geminiKey(env)) return workersAi;
+    const gemini = geminiChat(env, fetchImpl);
+    return async (body) => {
+      try {
+        return await gemini(body);
+      } catch (e) {
+        console.warn("Gemini failed, using Workers AI", e instanceof Error ? e.message : e);
+        return workersAi(body);
+      }
+    };
+  }
   const url = env.INTENT_ENDPOINT_URL?.trim();
   if (engine === "cloud" || !url) return workersAi;
 
@@ -93,6 +133,7 @@ export function createEngineProbe({ ttlMs = 15000, timeoutMs = 2000, now = Date.
     return {
       cloud: { available: true, label: ENGINE_LABELS.cloud },
       local: { available, label: ENGINE_LABELS.local },
+      gemini: { available: Boolean(geminiKey(env)), label: ENGINE_LABELS.gemini, via: geminiKey(env) ? (gatewayConfigured(env) ? "ai-gateway" : "direct") : null },
     };
   };
 }
