@@ -32,15 +32,14 @@ Use this to pick the work up again. The overall state is in `IMPLEMENTATION_STAT
 - **Hackathon rules.** HackDay TIU requires event work from 12:00 to 16:00 on 20 Dec, in a repo created after 12:00. This repo is preparation (see DISCLOSURE.md). The user said they will rebuild at the event themselves.
 
 ## Do next, in order
-1. **Re-run the benchmark** after today's fixes: `npm run bench`, about 35 min. Do not run other Ollama work at the same time.
-   - Three fixes landed after the saved run: "March" fuzzy-matched "match", advisory impeccable findings read as a failure, and masking grew JSON.
-   - Keep the old results file. Add the new one, and update `apps/bench/docs/RESULTS.md` and the README row from the files only.
+1. **Done 2026-12-20: benchmark re-run** (`bench-2026-12-20T05-04-04-623Z.json`). IntentOS now passes more (warm 12 vs 11 of 15) but is still slower per pair (median +7.3 s). Close the lid only after a run ends; clamshell sleep cut off run 046. Note: `npm run bench -- --fixtures x` does not forward flags through the root script; run `npm run bench -w apps/bench -- --fixtures x` instead.
+   - New lead: club-event fails in both arms because qwen picks `#2c3e50` for ink, which the "no blue" gate rejects. A palette constraint in the brief (IntentOS only) is the obvious thing to try. Measure it.
 2. **Look at why IntentOS loses the benchmark** on tea-shop and research-poster pairs. The brief step adds a model call and about 550 prompt tokens. Options:
    - skip the Qwen brief when the request is already specific
    - make the Studio actually send the selected context (the inspector shows it, but the brief call does not use it yet; status PARTIAL)
    Measure before claiming any improvement.
 3. **Unexplained 1800 output tokens.** One baseline call reported 1800 output tokens with 413 bytes of content. It has not been diagnosed. The likely suspect is hidden thinking despite `think:false`. Reproduce it with the saved prompt in the results JSON.
-4. **Run the full browser suites once more:** `npm run test:e2e`, plus `PLAYTEST_URL=https://intentos.piyushnitagartala.workers.dev npm run edge:e2e`. Then redeploy if anything changed.
+4. **Done 2026-12-20: full browser suites and live Playtest journey passed.** To repeat: `npm run test:e2e`, plus `PLAYTEST_URL=https://intentos.piyushnitagartala.workers.dev npm run edge:e2e`. Then redeploy if anything changed.
 5. **Not done, by choice or because blocked:**
    - no `lint` script
    - rtk and caveman are not built (see `packages/broker/ROADMAP.md`)

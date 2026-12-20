@@ -45,10 +45,10 @@ Legend:
 | 7 | Studio sends selected context to Qwen | PARTIAL | The inspector shows what would be supplied; the brief call does not use it yet |
 | 7 | Handoff ZIP file list | DONE | Studio e2e extracts the ZIP and opens it offline |
 | 8 | Loopback only, Host and Origin checks, CSRF cookie, sandboxed preview, CSP | DONE | Studio security tests; no token in the ZIP, logs or `dist/ui` |
-| 9A | Paired benchmark | DONE (result negative for IntentOS) | `apps/bench/docs/RESULTS.md`, `apps/bench/results/bench-2026-12-19T12-13-41-706Z.json` |
+| 9A | Paired benchmark | DONE (re-run: IntentOS passes more, still slower per pair) | `apps/bench/docs/RESULTS.md`, `apps/bench/results/bench-2026-12-20T05-04-04-623Z.json` (earlier: `bench-2026-12-19T12-13-41-706Z.json`) |
 | 9B | Live edit challenge | DONE | `apps/studio/results/9b-live-edit-*.json` (one run, a demo only) |
 | 9 | Energy, carbon and water readings | BLOCKED | No sensor without sudo (`powermetrics`). The report shows "Unavailable". |
-| 10 | Release tests | DONE except the benchmark | See each package's test suite |
+| 10 | Release tests | DONE | See each package's test suite |
 | 11 | Handoff files: README, THIRD_PARTY, DISCLOSURE, .env.example, demo guide, recorded run | DONE | Repo root, `docs/DEMO.md`, `apps/studio/examples/recorded-run/` |
 
 ## Not verified
@@ -73,3 +73,4 @@ Legend:
 - 2026-12-19: merged into the existing `intentos` repo with full history. Playtest is mounted via `handlePlaytest()` in `worker/src/index.ts`, and `PlaytestRoom` is a SQLite Durable Object (migration v1). The old refiner routes are unchanged (89 + 4 worker tests). Deployed version b07bd2d9. The live journey against workers.dev passed in 26 s; bge-m3 reported 0.0258 neurons for 2 notes. The operator code is a Cloudflare secret, kept locally in the gitignored `.env`.
 - 2026-12-19: the studio's release items landed: user record, context inspector, preference order, recorded run, a Playtest link, and release tests (68 unit, 11 browser). The share-file mismatch between the studio and Playtest was fixed and deployed. Poster word splitting and tiny text were fixed; impeccable findings on a test export went from 22 to 0.
 - 2026-12-19: benchmark ran live (55 runs, 35.2 min). IntentOS passed fewer warm runs (10 vs 12 of 15) and was slower in 6 of 10 comparable pairs. Defects it found are fixed: 'March' fuzzy-matched 'match' (studio), advisory impeccable findings at exit 0 read as a detector failure (broker), and masking grew JSON observations (broker). The benchmark has not been re-run since these fixes.
+- 2026-12-20: benchmark re-run after the fixes (65 runs, 46.6 min). Warm passes baseline 11, IntentOS 12 of 15; cold 6 vs 9 of 10. Median paired wall difference +7.3 s for IntentOS (11 comparable pairs). No IntentOS run dropped the club-event schedule. Run 046 was cut off by clamshell sleep and is flagged in RESULTS.md. Browser suites green (31 renderer, 10 practice, 11 studio) and the live Playtest journey passed against workers.dev in 32.6 s.
