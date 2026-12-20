@@ -4,11 +4,21 @@ import { transcribe } from "../api";
 import { earcon } from "../earcons";
 import { SILENCE_MS, useRecorder } from "../useRecorder";
 import { SAMPLES } from "../samples";
-import { EngineSwitch, type EngineStatus } from "./EngineSwitch";
+import { Cancel01Icon, File02Icon } from "@hugeicons/core-free-icons";
+import { HugeiconsIcon } from "@hugeicons/react";
+import PromptBar, { type PromptBarCommand, type PromptBarSource } from "../vendor/reactbits/PromptBar";
+import { ENGINE_OPTIONS, ENGINE_STATE_LABEL, engineNote, type EngineStatus } from "./EngineSwitch";
 import { MicButton } from "./MicButton";
+import { Thinking } from "./Thinking";
 import { LANGUAGE_NAMES } from "./labels";
+import "./composer.css";
 
 const AUTO_STOP_KEY = "intentos.autostop";
+
+const preview = (text: string) => text.replace(/\s+/g, " ").slice(0, 90);
+// The samples are offered three ways: chips in the bar (wide screens), the plus menu, and "/" at the start of the text.
+const SAMPLE_SOURCES: PromptBarSource[] = SAMPLES.map((s) => ({ key: s.id, name: s.label, description: preview(s.text), icon: File02Icon }));
+const SAMPLE_COMMANDS: PromptBarCommand[] = SAMPLES.map((s) => ({ key: s.id, name: `/${s.id}`, description: s.label }));
 
 interface Props {
   value: string;
@@ -92,95 +102,142 @@ export function Composer({ value, onChange, busy, engine, engineStatus, voiceAva
           : lastHeard
             ? `Heard: ${lastHeard}`
           : rec.state === "denied"
-            ? "Microphone access was blocked. Allow it in your browser's site settings, or type below."
+            ? "Microphone access was blocked. Allow it in your browser's site settings, or type instead."
             : rec.state === "unsupported"
-              ? "This browser cannot record audio here. Type below instead."
+              ? "This browser cannot record audio here. Type instead."
               : rec.state === "error"
-                ? "No microphone was found. Type below instead."
+                ? "No microphone was found. Type instead."
                 : "Hold to talk, tap to start, or press Control M from anywhere. English, Hindi or Hinglish.";
 
   // No silent fallback: an engine that is not up cannot be used, and the Refine button says so by being disabled.
   const canRefine = engineStatus[engine] === "up" && value.trim().length > 0 && !busy && !transcribing && rec.state !== "recording";
 
+  const recording = rec.state === "recording";
+  const capturing = recording || rec.state === "requesting";
+  const thinking = transcribing || busy;
+  const note = engineNote(engineStatus);
+  const loadSample = (id: string) => {
+    const sample = SAMPLES.find((s) => s.id === id);
+    if (!sample) return;
+    onChange(sample.text);
+    setHeard(null);
+  };
+
   return (
-    <section className="card composer" aria-labelledby="compose-h">
-      <p className="kicker">Say it</p>
-      <h2 id="compose-h" className="section-title">What do you want built?</h2>
-      <div className="mic-row">
+    <section className="dock" aria-labelledby="compose-h" data-recording={recording ? "" : undefined} data-busy={thinking ? "" : undefined}>
+      <h2 id="compose-h" className="dock-sr">What do you want built?</h2>
+      <label htmlFor="transcript" className="dock-sr">Transcript (edit before refining)</label>
+
+      <div className="dock-row">
         <MicButton
           state={rec.state}
-          busy={transcribing || !voiceAvailable}
+          busy={transcribing}
+          unavailable={!voiceAvailable}
           onStart={rec.start}
           onStop={rec.stop}
           levelRef={rec.levelRef}
-          phase={rec.state === "recording" ? "listening" : rec.state === "requesting" || transcribing || busy ? "thinking" : "idle"}
+          phase={recording ? "listening" : rec.state === "requesting" || thinking ? "thinking" : "idle"}
         />
-        <p className={`mic-status ${rec.state === "recording" ? "live" : ""}`} role="status" aria-live="polite">
-          {rec.state === "recording" && <span className="rec-dot" aria-hidden="true" />}
-          {voiceAvailable ? status : "Voice is not set up on this server. Type below."}
-        </p>
-      </div>
-      <label className="check small">
-        <input
-          type="checkbox"
-          checked={autoStop}
-          onChange={(e) => {
-            setAutoStop(e.target.checked);
-            localStorage.setItem(AUTO_STOP_KEY, e.target.checked ? "on" : "off");
+        <PromptBar
+          className="dock-bar"
+          width="100%"
+          radius={20}
+          maxRows={5}
+          background="#1b1815"
+          color="#efe8da"
+          menuBackground="#1b1815"
+          sparkColor="#ff5b1f"
+          placeholder={recording ? "Listening…" : "Speak, or type here. Ramble. That is the point."}
+          value={value}
+          onValueChange={onChange}
+          inputProps={{ id: "transcript", dir: "auto" }}
+          canSend={canRefine}
+          onSend={onRefine}
+          sendLabel="Refine"
+          working={busy}
+          busy={capturing}
+          onStop={rec.stop}
+          stopLabel="Finish recording"
+          lit={recording || thinking}
+          sparkLevelRef={recording ? rec.levelRef : undefined}
+          efforts={[]}
+          sources={SAMPLE_SOURCES}
+          commands={SAMPLE_COMMANDS}
+          atTrigger={false}
+          slashAtStart
+          onPick={(_kind, row) => {
+            loadSample(row.key);
+            return true;
           }}
-        />{" "}
-        Stop recording when I stop talking
-      </label>
-      {micError && <p className="inline-error" role="alert">{micError}</p>}
-
-
-      <label htmlFor="transcript" className="label">
-        Transcript <span className="muted">(edit before refining)</span>
-        {heard && <span className="badge">Heard: {LANGUAGE_NAMES[heard]}</span>}
-      </label>
-      <textarea
-        id="transcript"
-        className="textarea"
-        dir="auto"
-        rows={5}
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        onKeyDown={(e) => {
-          if (e.key === "Enter" && (e.metaKey || e.ctrlKey) && canRefine) onRefine();
-        }}
-        placeholder="Speak, or type here. Ramble. That is the point."
-      />
-
-      <div className="samples" role="group" aria-label="Sample transcripts">
-        <span className="samples-label">Or try</span>
-        {SAMPLES.map((s) => (
-          <button
-            key={s.id}
-            type="button"
-            className="chip"
-            onClick={() => {
-              onChange(s.text);
-              setHeard(null);
-            }}
-          >
-            {s.label}
-          </button>
-        ))}
+          addLabel="Try a sample transcript"
+          sourcesLabel="Sample transcripts"
+          commandsLabel="Sample transcripts"
+          models={ENGINE_OPTIONS.map((o) => ({
+            key: o.id,
+            name: o.label,
+            tag: ENGINE_STATE_LABEL[engineStatus[o.id]],
+            disabled: engineStatus[o.id] !== "up",
+          }))}
+          model={engine}
+          onModelChange={(key) => {
+            const picked = ENGINE_OPTIONS.find((o) => o.id === key);
+            if (picked && engineStatus[picked.id] === "up") onEngineChange(picked.id);
+          }}
+          modelsLocked={busy}
+          modelLabel="Choose engine"
+          modelsLabel="Engine"
+          modelNote={note}
+          tools={
+            <>
+              {!value && (
+                <div className="dock-samples" role="group" aria-label="Sample transcripts">
+                  <span className="dock-samples-label" aria-hidden="true">Or try</span>
+                  {SAMPLES.map((s) => (
+                    <button key={s.id} type="button" className="dock-chip" onClick={() => loadSample(s.id)}>
+                      {s.label}
+                    </button>
+                  ))}
+                </div>
+              )}
+              {value && !busy && (
+                <button
+                  type="button"
+                  className="prompt-bar__tool dock-clear"
+                  aria-label="Clear"
+                  title="Clear"
+                  onClick={() => { onChange(""); setHeard(null); setLastHeard(null); }}
+                >
+                  <HugeiconsIcon icon={Cancel01Icon} size={17} strokeWidth={2} />
+                </button>
+              )}
+            </>
+          }
+        />
       </div>
 
-      <div className="actions">
-        <div className="actions-row">
-          <button type="button" className="btn primary big" disabled={!canRefine} onClick={onRefine} aria-busy={busy}>
-            {busy ? <><span className="spinner" aria-hidden="true" /> Refining…</> : "Refine"}
-          </button>
-          {value && !busy && (
-            <button type="button" className="btn ghost" onClick={() => { onChange(""); setHeard(null); setLastHeard(null); }}>
-              Clear
-            </button>
-          )}
+      <div className="dock-foot">
+        <div className="dock-status-wrap">
+          {thinking && <Thinking compact label={transcribing ? "Transcribing your recording" : "Refining your transcript"} />}
+          <p className="dock-status" data-live={recording ? "" : undefined} role="status" aria-live="polite">
+            {recording && <span className="dock-rec-dot" aria-hidden="true" />}
+            {thinking ? "" : voiceAvailable ? status : "Voice is not set up on this server. Type instead."}
+          </p>
         </div>
-        <EngineSwitch value={engine} status={engineStatus} disabled={busy} onChange={onEngineChange} />
+        {heard && <span className="dock-badge">Heard: {LANGUAGE_NAMES[heard]}</span>}
+        <label className="dock-check" title="Stop recording when I stop talking">
+          <input
+            type="checkbox"
+            checked={autoStop}
+            onChange={(e) => {
+              setAutoStop(e.target.checked);
+              localStorage.setItem(AUTO_STOP_KEY, e.target.checked ? "on" : "off");
+            }}
+          />
+          Stop when I stop talking
+        </label>
       </div>
+      {note && engineStatus[engine] !== "up" && <p className="dock-note">{note}</p>}
+      {micError && <p className="dock-error" role="alert">{micError}</p>}
     </section>
   );
 }

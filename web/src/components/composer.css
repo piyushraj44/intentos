@@ -1,0 +1,498 @@
+/* The prompt dock: assistant orb + React Bits PromptBar on one floating glass surface. */
+.dock {
+  --dock-paper: #efe8da;
+  --dock-dim: #b5ac9c;
+  --dock-signal: #ff5b1f;
+  --dock-signal-ink: #140803;
+  --dock-rec: #ff4436;
+  --dock-ease: cubic-bezier(0.23, 1, 0.32, 1);
+
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 10px;
+  border-radius: 28px;
+  background: rgb(19 17 14 / 0.94);
+  -webkit-backdrop-filter: blur(20px) saturate(1.25);
+  backdrop-filter: blur(20px) saturate(1.25);
+  box-shadow:
+    inset 0 0 0 1px rgb(239 232 218 / 0.1),
+    inset 0 1px 0 rgb(255 255 255 / 0.06),
+    0 2px 6px rgb(0 0 0 / 0.35),
+    0 28px 64px -20px rgb(0 0 0 / 0.75);
+  color: var(--dock-paper);
+  text-align: left;
+}
+
+/* Focus ring for the whole surface, faded in with opacity only. */
+.dock::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow:
+    inset 0 0 0 1px rgb(255 91 31 / 0.6),
+    0 0 0 4px rgb(255 91 31 / 0.13);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 200ms ease;
+}
+
+.dock:has(.prompt-bar__input:focus-visible)::after {
+  opacity: 1;
+}
+
+.dock[data-recording]::after {
+  box-shadow:
+    inset 0 0 0 1px rgb(255 68 54 / 0.65),
+    0 0 0 4px rgb(255 68 54 / 0.14);
+  opacity: 1;
+}
+
+.dock-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.dock-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* ---- The orb (voice button) ---- */
+.dock-orb {
+  position: relative;
+  flex: none;
+  width: 68px;
+  height: 68px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  outline: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition: transform 180ms var(--dock-ease);
+}
+
+.dock-orb:active:not(:disabled) {
+  transform: scale(0.94);
+}
+
+.dock-orb:disabled {
+  cursor: default;
+}
+
+.dock-orb[data-off] {
+  cursor: not-allowed;
+}
+
+.dock-orb:focus-visible {
+  outline: 2px solid var(--dock-signal);
+  outline-offset: 3px;
+}
+
+.dock-orb-body {
+  position: absolute;
+  inset: 0;
+  display: block;
+  transition: opacity 200ms ease;
+}
+
+.dock-orb[data-off][data-phase="idle"] .dock-orb-body {
+  opacity: 0.55;
+}
+
+.dock-orb-badge {
+  position: absolute;
+  right: -1px;
+  bottom: -1px;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #1b1815;
+  box-shadow: 0 0 0 1px rgb(239 232 218 / 0.18), 0 2px 6px rgb(0 0 0 / 0.5);
+  color: var(--dock-paper);
+  transition:
+    background-color 180ms ease,
+    color 180ms ease,
+    transform 180ms var(--dock-ease);
+}
+
+.dock-orb-badge svg {
+  display: block;
+  width: 13px;
+  height: 13px;
+}
+
+.dock-orb[data-on] .dock-orb-badge {
+  background: var(--dock-rec);
+  color: var(--dock-signal-ink);
+  transform: scale(1.08);
+}
+
+.dock-orb[data-off] .dock-orb-badge {
+  color: #8c8476;
+}
+
+/* ---- PromptBar, fitted to the dock ---- */
+.dock .dock-bar {
+  flex: 1 1 auto;
+  min-width: 0;
+  width: auto;
+  --pb-muted: color-mix(in srgb, var(--pb-ink) 70%, transparent);
+}
+
+.dock .prompt-bar__field {
+  gap: 10px;
+  padding: 13px 8px 8px;
+  background: rgb(239 232 218 / 0.045);
+  box-shadow: inset 0 0 0 1px rgb(239 232 218 / 0.07);
+}
+
+.dock .prompt-bar__field:has(.prompt-bar__input:focus-visible) {
+  outline: none;
+}
+
+.dock .prompt-bar__input::placeholder {
+  color: color-mix(in srgb, var(--pb-ink) 62%, transparent);
+}
+
+.dock .prompt-bar__pick {
+  flex: none;
+}
+
+/* Keep the spark under the toolbar, clear of the text. */
+.dock .prompt-bar__light {
+  height: 72px;
+}
+
+.dock .prompt-bar__menu {
+  box-shadow:
+    inset 0 0 0 1px rgb(239 232 218 / 0.11),
+    inset 0 1px 0 rgb(255 255 255 / 0.05),
+    0 20px 44px -14px rgb(0 0 0 / 0.8);
+}
+
+.dock .prompt-bar__menu[data-kind="model"] {
+  width: min(272px, 100%);
+}
+
+.dock .prompt-bar__row-tag {
+  font-family: var(--mono, ui-monospace, monospace);
+  font-size: 10.5px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.dock .prompt-bar__row:not([data-disabled]) .prompt-bar__row-tag {
+  color: #8ec5a4;
+}
+
+.dock .prompt-bar__send {
+  transition:
+    background-color 200ms ease,
+    color 200ms ease,
+    transform 160ms var(--pb-ease-out);
+}
+
+.dock .prompt-bar__send[data-armed] {
+  background: var(--dock-signal);
+  color: var(--dock-signal-ink);
+}
+
+.dock .prompt-bar[data-busy] .prompt-bar__send[data-armed] {
+  background: var(--dock-rec);
+}
+
+.dock .prompt-bar__tool:focus-visible,
+.dock .prompt-bar__pick:focus-visible,
+.dock .prompt-bar__send:focus-visible,
+.dock-chip:focus-visible {
+  outline: 2px solid var(--dock-signal);
+  outline-offset: 2px;
+}
+
+/* Sample chips, in the bar's toolbar. Scrolls sideways rather than wrapping; hidden on narrow bars. */
+.dock-samples {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  padding: 4px 28px 4px 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 32px), transparent);
+  mask-image: linear-gradient(90deg, #000 calc(100% - 32px), transparent);
+  animation: dock-in 220ms var(--dock-ease) both;
+}
+
+.dock-samples::-webkit-scrollbar {
+  display: none;
+}
+
+.dock-samples-label {
+  flex: none;
+  margin-right: 2px;
+  color: var(--dock-dim);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.dock-chip {
+  flex: none;
+  height: 28px;
+  padding: 0 11px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  box-shadow: inset 0 0 0 1px rgb(239 232 218 / 0.16);
+  color: #d9d1c2;
+  font: inherit;
+  font-size: 12px;
+  line-height: 28px;
+  white-space: nowrap;
+  cursor: pointer;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease,
+    transform 160ms var(--dock-ease);
+}
+
+.dock-chip:active {
+  transform: scale(0.96);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .dock-chip:hover {
+    background: rgb(239 232 218 / 0.09);
+    color: var(--dock-paper);
+  }
+}
+
+.dock-clear {
+  margin-left: auto;
+  animation: dock-in 180ms var(--dock-ease) both;
+}
+
+@container (width < 540px) {
+  .dock-samples {
+    display: none;
+  }
+}
+
+@keyframes dock-in {
+  from {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+}
+
+/* ---- Quiet row under the bar ---- */
+.dock-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 14px;
+  padding: 8px 8px 0;
+  color: var(--dock-dim);
+  font-size: 12.5px;
+  line-height: 18px;
+}
+
+.dock-status-wrap {
+  display: flex;
+  flex: 1 1 250px;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: 20px;
+}
+
+.dock-status {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.dock-status[data-live] {
+  color: var(--dock-paper);
+}
+
+.dock-rec-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 7px;
+  border-radius: 50%;
+  background: var(--dock-rec);
+  vertical-align: 1px;
+  animation: dock-pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes dock-pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+.dock-badge {
+  flex: none;
+  padding: 1px 9px;
+  border-radius: 999px;
+  background: rgb(255 91 31 / 0.14);
+  color: #ffb596;
+  font-size: 11.5px;
+  white-space: nowrap;
+}
+
+.dock-check {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.dock-check input {
+  position: relative;
+  flex: none;
+  width: 28px;
+  height: 16px;
+  margin: 0;
+  border-radius: 999px;
+  background: rgb(239 232 218 / 0.2);
+  -webkit-appearance: none;
+  appearance: none;
+  cursor: pointer;
+  outline: none;
+  transition: background-color 180ms ease;
+}
+
+.dock-check input::before {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--dock-paper);
+  transition:
+    transform 180ms var(--dock-ease),
+    background-color 180ms ease;
+}
+
+.dock-check input:checked {
+  background: var(--dock-signal);
+}
+
+.dock-check input:checked::before {
+  background: var(--dock-signal-ink);
+  transform: translateX(12px);
+}
+
+.dock-check input:focus-visible {
+  outline: 2px solid var(--dock-signal);
+  outline-offset: 2px;
+}
+
+.dock-note,
+.dock-error {
+  margin: 6px 8px 0;
+  font-size: 12.5px;
+  line-height: 18px;
+}
+
+.dock-note {
+  color: #e0b25c;
+}
+
+.dock-error {
+  color: #ff9a8a;
+}
+
+@media (max-width: 480px) {
+  /* The idle hint is three lines on a phone; keep it to one so the dock stays short. Live states still wrap. */
+  .dock-status:not([data-live]) {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .dock-status-wrap {
+    flex-basis: 100%;
+  }
+
+  .dock {
+    padding: 8px;
+    border-radius: 24px;
+  }
+
+  .dock-row {
+    gap: 8px;
+  }
+
+  .dock-orb {
+    width: 56px;
+    height: 56px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dock::after,
+  .dock-orb,
+  .dock-orb-body,
+  .dock-orb-badge,
+  .dock-chip,
+  .dock-check input,
+  .dock-check input::before {
+    transition: none;
+  }
+
+  .dock-samples,
+  .dock-clear,
+  .dock-rec-dot {
+    animation: none;
+  }
+
+  .dock-orb:active:not(:disabled),
+  .dock-chip:active {
+    transform: none;
+  }
+}
+
+/* The field and the dock carry the focus ring; the global outline on the textarea itself would double it. */
+.dock .prompt-bar__input:focus-visible {
+  outline: none;
+}
+
+/* One-line placeholder: a wrapped placeholder made the empty bar two lines tall, so it shrank on the first key and grew again. */
+.dock .prompt-bar__input::placeholder {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

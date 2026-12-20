@@ -27,24 +27,34 @@ try {
   await page.getByLabel("Your name").fill("Tester");
   await page.getByRole("button", { name: /start|continue|enter|go/i }).first().click();
 
-  const gemini = page.getByRole("radio", { name: "Gemini" });
+  // The engines live in the prompt bar's menu: a listbox of options, where an engine that is not up is aria-disabled.
+  const enginePicker = page.getByRole("button", { name: "Choose engine" });
+  const gemini = page.getByRole("option", { name: /^Gemini/ });
+  await enginePicker.click();
   await gemini.waitFor();
-  await page.waitForFunction(() => !document.querySelector('input[value="gemini"]')?.disabled, null, { timeout: 10000 });
-  assert(await gemini.isEnabled(), "Gemini engine is selectable when the server reports it");
+  await page.waitForFunction(
+    () => [...document.querySelectorAll('[role="option"]')].some((o) => /^Gemini/.test(o.textContent ?? "") && o.getAttribute("aria-disabled") !== "true"),
+    null,
+    { timeout: 10000 },
+  );
+  assert((await gemini.getAttribute("aria-disabled")) !== "true", "Gemini engine is selectable when the server reports it");
+  await page.keyboard.press("Escape");
 
   const transcript = page.locator("#transcript");
   await transcript.fill("thank you");
 
   await page.keyboard.press("Control+m");
-  await page.locator(".mic-status").getByText(/^Recording/).waitFor({ timeout: 8000 });
+  await page.locator(".dock-status").getByText(/^Recording/).waitFor({ timeout: 8000 });
   assert(true, "Control+M starts recording");
   await page.waitForTimeout(1500);
   await page.keyboard.press("Control+m");
-  await page.locator(".mic-status").getByText(/^Heard:/).waitFor({ timeout: 15000 });
+  await page.locator(".dock-status").getByText(/^Heard:/).waitFor({ timeout: 15000 });
   const afterMic = await transcript.inputValue();
   assert(afterMic.startsWith("thank you ") && afterMic.length > "thank you ".length, "Control+M stops, and the transcription is appended and announced");
 
-  await gemini.check();
+  await enginePicker.click();
+  await gemini.click();
+  assert((await enginePicker.getAttribute("title")) === "Gemini", "Gemini is the picked engine");
   await page.getByRole("button", { name: "Refine", exact: true }).click();
   await page.locator(".engine-used").getByText(/Answered by Gemini on Google AI Studio/).waitFor({ timeout: 15000 });
   assert(true, "refining with Gemini reports Gemini as the engine");
