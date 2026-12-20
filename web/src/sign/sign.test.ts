@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { createClassifier, topSign, type Manifest } from "./classifier.ts";
 import { landmarkFeatures } from "./features.ts";
-import { HOLD_MS, initialHold, stepHold, type HoldState } from "./hold.ts";
+import { GRACE_MS, HOLD_MS, initialHold, stepHold, type HoldState } from "./hold.ts";
 
 const here = new URL(".", import.meta.url);
 const read = (rel: string) => readFileSync(new URL(rel, here));
@@ -47,22 +47,42 @@ test("sign set filter keeps only letters or numbers", () => {
   assert.equal(topSign(classifier.labels, probs, "numbers").label, "2");
 });
 
-test("hold commits once after HOLD_MS and needs a release to repeat", () => {
+test("hold commits once after HOLD_MS, rides out short gaps, and needs a release to repeat", () => {
   let s: HoldState = initialHold();
   const commits: string[] = [];
-  const feed = (label: string | null, t: number) => {
-    const step = stepHold(s, label, 0.9, t);
+  const feed = (label: string | null, t: number, conf = 0.9) => {
+    const step = stepHold(s, label, conf, t);
     s = step.state;
     if (step.commit) commits.push(step.commit);
     return step;
   };
   for (let t = 0; t <= HOLD_MS + 400; t += 33) feed("A", t);
   assert.deepEqual(commits, ["A"]);
-  feed("B", 1300); // a one-frame flicker does not reset or release
-  feed("A", 1333);
+  for (let t = 1300; t < 1500; t += 33) feed(null, t); // a gap shorter than GRACE_MS: still latched
+  for (let t = 1500; t < 2600; t += 33) feed("A", t);
   assert.deepEqual(commits, ["A"]);
-  for (let t = 1400; t < 1500; t += 33) feed(null, t); // hand lowered: released
-  for (let t = 1500; t <= 1500 + HOLD_MS + 100; t += 33) feed("A", t);
+  for (let t = 2600; t < 2600 + GRACE_MS + 100; t += 33) feed(null, t); // hand lowered: released
+  for (let t = 3200; t <= 3200 + HOLD_MS + 100; t += 33) feed("A", t);
   assert.deepEqual(commits, ["A", "A"]);
+
+  // Flicker, dropped frames and a confidence dip pause the hold rather than reset it.
+  s = initialHold();
+  commits.length = 0;
+  let t = 10000;
+  for (let i = 0; i < 70; i++, t += 33) {
+    if (i % 5 === 1) feed("B", t);
+    else if (i % 5 === 3) feed(null, t);
+    else if (i % 7 === 0) feed("C", t, 0.4);
+    else feed("C", t);
+  }
+  assert.deepEqual(commits, ["C"]);
+
+  // A stray first frame does not block the real sign.
+  s = initialHold();
+  commits.length = 0;
+  feed("X", 20000);
+  for (let t = 20033; t <= 20033 + HOLD_MS + 50; t += 33) feed("D", t);
+  assert.deepEqual(commits, ["D"]);
+
   assert.equal(stepHold(initialHold(), "C", 0.3, 0).progress, 0, "low confidence never holds");
 });
