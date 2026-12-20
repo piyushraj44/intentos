@@ -1,5 +1,5 @@
 The components in this folder are adapted from React Bits (https://reactbits.dev,
-https://github.com/DavidHDev/react-bits): GradientASCII, SignalOrb and RefineFrame.
+https://github.com/DavidHDev/react-bits): GradientASCII, SignalOrb, FlexCarousel, PromptBar and LatticeLoader.
 Each file notes what Intentos changed.
 
 Copyright (c) 2026 David Haz

@@ -1,7 +1,8 @@
 // Adapted from React Bits SignalOrb (https://reactbits.dev/micro/signal-orb). See ./LICENSE.
-// Intentos changes: `levelRef` feeds a real audio level without re-rendering, and
-// `maxFps` caps redraws (the idle orb barely moves, so it need not paint 60 times a second), and
-// `decorative` hides the orb from assistive tech when it sits inside a labelled control.
+// The shader, the drawing loop, the defaults and the colours are the original's. Intentos adds three props, each
+// a no-op unless passed: `levelRef` feeds a real audio level without re-rendering, `decorative` hides the orb from
+// assistive tech when it sits inside a labelled control, and `maxFps` can cap redraws (uncapped by default, so the
+// orb paints on every animation frame exactly as upstream does). `size` also takes a CSS length.
 import { useEffect, useRef, type CSSProperties } from 'react';
 import './SignalOrb.css';
 
@@ -13,7 +14,7 @@ export interface SignalOrbProps {
   levelRef?: { current: number };
   /** Render as a hidden decoration (the parent control carries the label). */
   decorative?: boolean;
-  /** Maximum redraws per second. Default 60. */
+  /** Maximum redraws per second. Default: every animation frame, as upstream. */
   maxFps?: number;
   size?: number | string;
   color?: string;
@@ -180,7 +181,7 @@ export default function SignalOrb({
   level,
   levelRef,
   decorative = false,
-  maxFps = 60,
+  maxFps = Infinity,
   size = 204,
   color = '#2852f5',
   highlight = '#7ec9ff',
