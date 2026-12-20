@@ -1,36 +1,38 @@
 import type { EngineId } from "../../../shared/contract";
 
-export type LocalStatus = "checking" | "up" | "down";
+export type EngineState = "checking" | "up" | "down";
+export type EngineStatus = Record<EngineId, EngineState>;
 
 interface Props {
   value: EngineId;
-  cloudAvailable: boolean;
-  localStatus: LocalStatus;
+  status: EngineStatus;
   disabled: boolean;
   onChange: (e: EngineId) => void;
 }
 
-const OPTIONS: { id: EngineId; label: string }[] = [
-  { id: "rules", label: "Rules only" },
-  { id: "cloud", label: "Cloud" },
-  { id: "local", label: "Operator tunnel" },
+const OPTIONS: { id: EngineId; label: string; name: string }[] = [
+  { id: "rules", label: "Rules only", name: "Rules" },
+  { id: "cloud", label: "Cloud", name: "Cloud" },
+  { id: "gemini", label: "Gemini", name: "Gemini" },
+  { id: "local", label: "Operator tunnel", name: "Operator tunnel" },
 ];
 
-const LOCAL_NOTE: Record<LocalStatus, string | null> = {
-  checking: "Checking the operator tunnel.",
-  up: null,
-  down: "Operator tunnel unavailable.",
-};
+function note(status: EngineStatus): string | null {
+  const off = OPTIONS.filter((o) => status[o.id] !== "up");
+  if (off.some((o) => status[o.id] === "checking")) return "Checking which engines are online.";
+  if (off.length === 0) return null;
+  return `${off.map((o) => o.name).join(", ").replace(/, ([^,]*)$/, " and $1")} ${off.length > 1 ? "are" : "is"} not available on this server.`;
+}
 
-export function EngineSwitch({ cloudAvailable, value, localStatus, disabled, onChange }: Props) {
-  const note = [LOCAL_NOTE[localStatus], !cloudAvailable && "Cloud inference unavailable."].filter(Boolean).join(" ");
+export function EngineSwitch({ value, status, disabled, onChange }: Props) {
+  const text = note(status);
   return (
     <div className="engine-wrap">
       <fieldset className="engine" disabled={disabled}>
         <legend className="engine-legend">Engine</legend>
         <div className="engine-options">
           {OPTIONS.map((o) => {
-            const off = o.id === "local" ? localStatus !== "up" : o.id === "cloud" && !cloudAvailable;
+            const off = status[o.id] !== "up";
             return (
               <label key={o.id} className={`engine-option${value === o.id ? " on" : ""}${off ? " off" : ""}`}>
                 <input
@@ -39,7 +41,7 @@ export function EngineSwitch({ cloudAvailable, value, localStatus, disabled, onC
                   value={o.id}
                   checked={value === o.id}
                   disabled={off}
-                  aria-describedby={off && note ? "engine-note" : undefined}
+                  aria-describedby={off && text ? "engine-note" : undefined}
                   onChange={() => onChange(o.id)}
                 />
                 {o.label}
@@ -48,7 +50,7 @@ export function EngineSwitch({ cloudAvailable, value, localStatus, disabled, onC
           })}
         </div>
       </fieldset>
-      {note && <p id="engine-note" className="engine-note muted small">{note}</p>}
+      {text && <p id="engine-note" className="engine-note muted small">{text}</p>}
     </div>
   );
 }

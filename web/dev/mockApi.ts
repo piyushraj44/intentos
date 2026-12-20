@@ -29,6 +29,7 @@ const ENGINE_LABELS: Record<EngineId, string> = {
   rules: "Mock rules",
   cloud: "Cloud: Qwen 3.8 27B on Workers AI",
   local: "Local: fine-tuned Qwen3-4B (via Cloudflare Tunnel)",
+  gemini: "Gemini on Google AI Studio",
 };
 
 const tokens = (s: string) => Math.max(1, Math.round(s.trim().split(/\s+/).length * 1.3));
@@ -50,8 +51,8 @@ function quoteAt(transcript: string, n: number): string {
   return p.replace(/[.,!?]$/, "").slice(0, 70);
 }
 
-function buildReport(req: RefineRequest, localUp: boolean): IntentReport {
-  const answeredBy: EngineId = req.engine === "rules" ? "rules" : req.engine === "local" && localUp ? "local" : "cloud";
+function buildReport(req: RefineRequest, localUp: boolean, geminiUp: boolean): IntentReport {
+  const answeredBy: EngineId = req.engine === "rules" ? "rules" : req.engine === "local" && localUp ? "local" : req.engine === "gemini" && geminiUp ? "gemini" : "cloud";
   const t = req.transcript;
   const hits: XqcHit[] = [];
   for (const l of LEXICON) {
@@ -125,7 +126,7 @@ function buildReport(req: RefineRequest, localUp: boolean): IntentReport {
       { path: "skills.md", content: "# Suggested skills\n\n- verification-loop\n- parallel-subagents\n" },
       { path: "mcp.example.json", content: JSON.stringify({ mcpServers: { github: { command: "npx", args: ["-y", "@modelcontextprotocol/server-github"], env: { GITHUB_TOKEN: "${GITHUB_TOKEN}" } } } }, null, 2) },
     ],
-    engine: { id: answeredBy, label: ENGINE_LABELS[answeredBy], fellBack: req.engine === "local" && answeredBy !== "local" },
+    engine: { id: answeredBy, label: ENGINE_LABELS[answeredBy], fellBack: (req.engine === "local" || req.engine === "gemini") && answeredBy !== req.engine },
   };
 }
 
@@ -180,6 +181,7 @@ export function mockApi(): Plugin {
         if (!url.pathname.startsWith("/api/")) return next();
         const fail = url.searchParams.get("fail") ?? req.headers["x-mock-fail"];
         const localUp = process.env.MOCK_LOCAL !== "down";
+        const geminiUp = process.env.MOCK_GEMINI !== "down";
         if (fail) return json(res, 500, { error: "Mock failure for testing" });
         const body = await readBody(req);
         await sleep(500);
@@ -187,8 +189,8 @@ export function mockApi(): Plugin {
           case "POST /api/refine": {
             const r = JSON.parse(body.toString() || "{}") as RefineRequest;
             if (!r.transcript?.trim()) return json(res, 400, { error: "Transcript is empty" });
-            if (r.engine !== undefined && r.engine !== "cloud" && r.engine !== "local" && r.engine !== "rules") return json(res, 400, { error: 'engine must be "cloud", "local" or "rules"' });
-            const report = buildReport(r, localUp);
+            if (r.engine !== undefined && !["cloud", "local", "rules", "gemini"].includes(r.engine)) return json(res, 400, { error: 'engine must be "cloud", "local", "rules" or "gemini"' });
+            const report = buildReport(r, localUp, geminiUp);
             const row = board.find((b) => b.name === r.name);
             if (row) {
               row.runs++;
@@ -216,10 +218,16 @@ export function mockApi(): Plugin {
             res.setHeader("content-type", "audio/wav");
             return res.end(silentWav(1));
           }
+          case "POST /api/sign": {
+            if (!geminiUp) return json(res, 503, { error: "Sign reading needs Gemini. Set the GEMINI_API_KEY secret on the Worker." });
+            return json(res, 200, { reading: "thank you", alternatives: ["good"], confidence: "low", handsVisible: true, model: "mock", via: "ai-gateway" });
+          }
           case "GET /api/engines": {
             const out: EnginesResponse = {
               cloud: { available: true, label: ENGINE_LABELS.cloud },
               local: { available: localUp, label: ENGINE_LABELS.local },
+              gemini: { available: geminiUp, label: ENGINE_LABELS.gemini, via: geminiUp ? "ai-gateway" : null },
+              voice: { available: true, provider: "workers-ai" },
             };
             return json(res, 200, out);
           }

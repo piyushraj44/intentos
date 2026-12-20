@@ -102,7 +102,7 @@ export async function refine(run: ChatRun, req: RefineRequest, runId: string = c
     tokens: web ? { ...tokenReport(transcript, final.prompt, engineIn, engineOut), plan: countTokens(final.prompt.slice(web.basePrompt.length)) } : tokenReport(transcript, final.prompt, engineIn, engineOut),
     kit: web ? mergeKit(buildKit({ draft: final, hits: lexicon.hits, answers }), tailorKit({ directionId: web.chosen, transcript })) : buildKit({ draft: final, hits: lexicon.hits, answers }),
     web,
-    engine: { id: answeredBy, label: fallback ? "Rules only (model unavailable or invalid)" : ENGINE_LABELS[answeredBy], fellBack: req.engine === "local" && answeredBy !== "local" },
+    engine: { id: answeredBy, label: fallback ? "Rules only (model unavailable or invalid)" : ENGINE_LABELS[answeredBy], fellBack: (req.engine === "local" || req.engine === "gemini") && answeredBy !== req.engine },
   };
   return { report, diagnostics: { attempts, sources, neurons, droppedQuotes, fallback, failures } };
 }

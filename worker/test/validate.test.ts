@@ -47,9 +47,9 @@ describe("parseRefineRequest", () => {
     expect(parseRefineRequest({ name: "a", transcript: "x", engine: "local" })).toEqual({ name: "a", transcript: "x", engine: "local" });
     expect(parseRefineRequest({ name: "a", transcript: "x", engine: "cloud" })).toEqual({ name: "a", transcript: "x", engine: "cloud" });
     expect(parseRefineRequest({ name: "a", transcript: "x" })).toEqual({ name: "a", transcript: "x" });
-    expect(fail(() => parseRefineRequest({ name: "a", transcript: "x", engine: "gpu" }))).toEqual([400, 'engine must be "cloud", "local" or "rules"']);
-    expect(fail(() => parseRefineRequest({ name: "a", transcript: "x", engine: null }))).toEqual([400, 'engine must be "cloud", "local" or "rules"']);
-    expect(fail(() => parseRefineRequest({ name: "a", transcript: "x", engine: 1 }))).toEqual([400, 'engine must be "cloud", "local" or "rules"']);
+    expect(fail(() => parseRefineRequest({ name: "a", transcript: "x", engine: "gpu" }))).toEqual([400, 'engine must be "cloud", "local", "rules" or "gemini"']);
+    expect(fail(() => parseRefineRequest({ name: "a", transcript: "x", engine: null }))).toEqual([400, 'engine must be "cloud", "local", "rules" or "gemini"']);
+    expect(fail(() => parseRefineRequest({ name: "a", transcript: "x", engine: 1 }))).toEqual([400, 'engine must be "cloud", "local", "rules" or "gemini"']);
   });
 
   it("counts characters, not UTF-16 units, for Devanagari and emoji", () => {

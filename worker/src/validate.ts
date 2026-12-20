@@ -1,4 +1,4 @@
-import type { ClarifyAnswer, EngineId, RefineRequest, SpeakRequest } from "../../shared/contract";
+import type { ClarifyAnswer, EngineId, RefineRequest, SignRequest, SpeakRequest } from "../../shared/contract";
 import { HttpError } from "./http";
 
 export const LIMITS = {
@@ -10,9 +10,12 @@ export const LIMITS = {
   answers: 3,
   answerChars: 300,
   speakChars: 300,
+  signBodyBytes: 1536 * 1024,
+  signFrames: 6,
+  signFrameChars: 300 * 1024,
 } as const;
 
-const ENGINES: readonly EngineId[] = ["cloud", "local", "rules"];
+const ENGINES: readonly EngineId[] = ["cloud", "local", "rules", "gemini"];
 
 const CONTROL = /[\u0000-\u001F\u007F]/g;
 
@@ -47,7 +50,7 @@ export function parseRefineRequest(body: unknown): RefineRequest {
     });
   }
   if (b.engine !== undefined) {
-    if (!ENGINES.includes(b.engine as EngineId)) throw new HttpError(400, 'engine must be "cloud", "local" or "rules"');
+    if (!ENGINES.includes(b.engine as EngineId)) throw new HttpError(400, 'engine must be "cloud", "local", "rules" or "gemini"');
     req.engine = b.engine as EngineId;
   }
   return req;
@@ -63,4 +66,20 @@ export function audioContentType(req: Request): "audio/webm" | "audio/wav" {
   if (type === "audio/webm") return "audio/webm";
   if (type === "audio/wav" || type === "audio/wave" || type === "audio/x-wav") return "audio/wav";
   throw new HttpError(415, "Content-Type must be audio/webm or audio/wav");
+}
+
+const BASE64 = /^[A-Za-z0-9+/]+={0,2}$/;
+
+export function parseSignRequest(body: unknown): SignRequest {
+  const b = obj(body);
+  if (!Array.isArray(b.frames) || b.frames.length === 0 || b.frames.length > LIMITS.signFrames) {
+    throw new HttpError(400, `frames must be an array of 1 to ${LIMITS.signFrames} base64 JPEG images`);
+  }
+  const frames = b.frames.map((f, i) => {
+    if (typeof f !== "string" || f.length === 0 || f.length > LIMITS.signFrameChars || !BASE64.test(f)) {
+      throw new HttpError(400, `frames[${i}] must be base64 JPEG data under ${LIMITS.signFrameChars} characters, without a data: prefix`);
+    }
+    return f;
+  });
+  return { frames };
 }

@@ -1,8 +1,10 @@
 import type { EngineId, EnginesResponse } from "../../shared/contract";
 import type { AiRun, ChatRun } from "./intent";
 import { DEFAULT_INTENT_MODEL } from "./intent";
+import { geminiGenerate, geminiKey } from "./gemini";
+import { gatewayConfigured, type ProviderEnv } from "./providers";
 
-export interface IntentBackendEnv {
+export interface IntentBackendEnv extends ProviderEnv {
   ALLOW_WORKERS_AI?: string;
   INTENT_MODEL?: string;
   INTENT_ENDPOINT_URL?: string;
@@ -15,7 +17,33 @@ export const ENGINE_LABELS: Record<EngineId, string> = {
   rules: "Worker rules (no model)",
   cloud: "Cloud: Qwen 3.8 27B on Workers AI",
   local: "Local: fine-tuned Qwen3-4B (via Cloudflare Tunnel)",
+  gemini: "Gemini on Google AI Studio",
 };
+
+interface ChatMessage {
+  role: string;
+  content: string;
+}
+
+function geminiChat(env: IntentBackendEnv, fetchImpl: typeof fetch): ChatRun {
+  return async (body) => {
+    const messages = (body.messages ?? []) as ChatMessage[];
+    const system = messages.filter((m) => m.role === "system").map((m) => m.content).join("\n\n");
+    const user = messages.filter((m) => m.role !== "system").map((m) => m.content).join("\n\n");
+    const format = body.response_format as { json_schema?: { schema?: Record<string, unknown> } } | undefined;
+    const r = await geminiGenerate(
+      env,
+      { system, parts: [{ text: user }], schema: format?.json_schema?.schema, maxOutputTokens: Number(body.max_tokens) || 1200, temperature: Number(body.temperature ?? 0.2) },
+      undefined,
+      fetchImpl,
+    );
+    return {
+      out: { choices: [{ message: { content: r.text } }], usage: { prompt_tokens: r.promptTokens, completion_tokens: r.completionTokens } },
+      source: `gemini:${r.model} via ${r.via}${r.schemaDropped ? " (schema dropped)" : ""}`,
+      engine: "gemini",
+    };
+  };
+}
 
 const DEFAULT_TIMEOUT_MS = 15000;
 
@@ -45,6 +73,20 @@ export function intentRunner(env: IntentBackendEnv, ai: AiRun, engine: EngineId,
   const url = configuredEndpoint(env);
   if (engine === "rules") return async () => { throw new Error("No model selected"); };
   if (engine === "cloud") return workersAi;
+  if (engine === "gemini") {
+    // Falls back to Workers AI only when the operator has enabled it; otherwise refine uses rules.
+    const fallback: ChatRun = env.ALLOW_WORKERS_AI === "true" ? workersAi : async () => { throw new Error("Gemini unavailable"); };
+    if (!geminiKey(env)) return fallback;
+    const gemini = geminiChat(env, fetchImpl);
+    return async (body) => {
+      try {
+        return await gemini(body);
+      } catch (e) {
+        console.warn("Gemini failed", e instanceof Error ? e.message : e);
+        return fallback(body);
+      }
+    };
+  }
 
   const timeoutMs = Number(env.INTENT_ENDPOINT_TIMEOUT_MS) > 0 ? Number(env.INTENT_ENDPOINT_TIMEOUT_MS) : DEFAULT_TIMEOUT_MS;
   const headers = endpointHeaders(env);
@@ -107,6 +149,12 @@ export function createEngineProbe({ ttlMs = 15000, timeoutMs = 2000, now = Date.
     return {
       cloud: { available: env.ALLOW_WORKERS_AI === "true", label: ENGINE_LABELS.cloud },
       local: { available, label: ENGINE_LABELS.local },
+      gemini: { available: Boolean(geminiKey(env)), label: ENGINE_LABELS.gemini, via: geminiKey(env) ? (gatewayConfigured(env) ? "ai-gateway" : "direct") : null },
+      voice: env.ELEVENLABS_API_KEY?.trim()
+        ? { available: true, provider: "elevenlabs" }
+        : env.ALLOW_WORKERS_AI === "true"
+          ? { available: true, provider: "workers-ai" }
+          : { available: false, provider: null },
     };
   };
 }

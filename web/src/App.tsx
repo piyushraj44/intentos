@@ -3,7 +3,7 @@ import type { ClarifyAnswer, EngineId, IntentReport } from "../../shared/contrac
 import { engines as fetchEngines, refine } from "./api";
 import { Entry } from "./components/Entry";
 import { Composer } from "./components/Composer";
-import type { LocalStatus } from "./components/EngineSwitch";
+import type { EngineStatus } from "./components/EngineSwitch";
 import { Result } from "./components/Result";
 import { Leaderboard } from "./components/Leaderboard";
 import { applyTailor, detectWebIntent, tailorKit, type TailorChoice } from "../../shared/tailor";
@@ -35,9 +35,13 @@ export function App() {
   const [transcript, setTranscript] = useState("");
   const [report, setReport] = useState<IntentReport | null>(null);
   const [answers, setAnswers] = useState<ClarifyAnswer[]>([]);
-  const [engine, setEngine] = useState<EngineId>(() => (localStorage.getItem(ENGINE_KEY) === "local" ? "local" : "rules"));
-  const [localStatus, setLocalStatus] = useState<LocalStatus>("checking");
-  const [cloudAvailable, setCloudAvailable] = useState(false);
+  const [engine, setEngine] = useState<EngineId>(() => {
+    const saved = localStorage.getItem(ENGINE_KEY);
+    return saved === "local" || saved === "gemini" || saved === "cloud" ? saved : "rules";
+  });
+  // Rules always works; the rest are probed. Nothing falls back silently: an engine that is down cannot be picked.
+  const [engineStatus, setEngineStatus] = useState<EngineStatus>({ rules: "up", cloud: "checking", local: "checking", gemini: "checking" });
+  const [voiceAvailable, setVoiceAvailable] = useState(false);
   const [publish, setPublish] = useState(false);
   const [reportEngine, setReportEngine] = useState<EngineId>("cloud");
   const [busy, setBusy] = useState<"refine" | "answer" | null>(null);
@@ -61,8 +65,11 @@ export function App() {
 
   useEffect(() => {
     fetchEngines().then(
-      (r) => { setCloudAvailable(r.cloud.available); setLocalStatus(r.local.available ? "up" : "down"); },
-      () => setLocalStatus("down"),
+      (r) => {
+        setEngineStatus({ rules: "up", cloud: r.cloud.available ? "up" : "down", local: r.local.available ? "up" : "down", gemini: r.gemini?.available ? "up" : "down" });
+        setVoiceAvailable(Boolean(r.voice?.available));
+      },
+      () => setEngineStatus({ rules: "up", cloud: "down", local: "down", gemini: "down" }),
     );
   }, []);
 
@@ -122,6 +129,7 @@ export function App() {
         <Result
           ref={resultRef}
           report={shown}
+          requested={reportEngine}
           tailor={report.web && tailor ? <TailorPanel key={report.transcript} web={report.web} transcript={report.transcript} state={tailor} rerunning={busy === "answer"} onChange={(update) => setTailor((prev) => (prev ? update(prev) : prev))} /> : undefined}
           answering={busy === "answer"}
           onAnswer={(a) => run(report.transcript, [...answers, a], "answer", reportEngine)}
@@ -187,12 +195,12 @@ export function App() {
           <div className="desk">
             <div className="desk-source">
               <Composer
-                cloudAvailable={cloudAvailable}
                 value={transcript}
                 onChange={setTranscript}
                 busy={refining}
                 engine={chosenEngine}
-                localStatus={localStatus}
+                engineStatus={engineStatus}
+                voiceAvailable={voiceAvailable}
                 onEngineChange={(e) => {
                   localStorage.setItem(ENGINE_KEY, e);
                   setEngine(e);

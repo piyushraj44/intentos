@@ -120,16 +120,18 @@ describe("modelsUrl", () => {
 describe("engine probe", () => {
   const CLOUD = { available: false, label: "Cloud: Qwen 3.8 27B on Workers AI" };
   const local = (available: boolean) => ({ available, label: "Local: fine-tuned Qwen3-4B (via Cloudflare Tunnel)" });
+  const NO_GEMINI = { available: false, label: "Gemini on Google AI Studio", via: null };
+  const NO_VOICE = { available: false, provider: null };
 
   it("reports Local unavailable without fetching when no endpoint is set", async () => {
     const { f, urls } = recordingFetch();
-    expect(await createEngineProbe()({}, f)).toEqual({ cloud: CLOUD, local: local(false) });
+    expect(await createEngineProbe()({}, f)).toEqual({ cloud: CLOUD, local: local(false), gemini: NO_GEMINI, voice: NO_VOICE });
     expect(urls).toEqual([]);
   });
 
   it("reports Local available when the models route answers", async () => {
     const { f, urls } = recordingFetch(async () => Response.json({ data: [{ id: "m" }] }));
-    expect(await createEngineProbe()({ INTENT_ENDPOINT_URL: ENDPOINT }, f)).toEqual({ cloud: CLOUD, local: local(true) });
+    expect(await createEngineProbe()({ INTENT_ENDPOINT_URL: ENDPOINT }, f)).toEqual({ cloud: CLOUD, local: local(true), gemini: NO_GEMINI, voice: NO_VOICE });
     expect(urls).toEqual(["https://tunnel.example/v1/models"]);
   });
 
@@ -140,6 +142,15 @@ describe("engine probe", () => {
       throw new TypeError("connection refused");
     });
     expect((await createEngineProbe()({ INTENT_ENDPOINT_URL: ENDPOINT }, down.f)).local).toEqual(local(false));
+  });
+
+  it("reports Gemini by key presence and names the route it will take", async () => {
+    const { f, urls } = recordingFetch();
+    expect((await createEngineProbe()({ GEMINI_API_KEY: "g" }, f)).gemini).toEqual({ available: true, label: "Gemini on Google AI Studio", via: "direct" });
+    expect((await createEngineProbe()({ GEMINI_API_KEY: "g", CF_ACCOUNT_ID: "a", AI_GATEWAY_ID: "gw" }, f)).gemini.via).toBe("ai-gateway");
+    expect((await createEngineProbe()({ ELEVENLABS_API_KEY: "e" }, f)).voice).toEqual({ available: true, provider: "elevenlabs" });
+    expect((await createEngineProbe()({ ALLOW_WORKERS_AI: "true" }, f)).voice).toEqual({ available: true, provider: "workers-ai" });
+    expect(urls).toEqual([]);
   });
 
   it("gives up after the timeout", async () => {

@@ -46,6 +46,8 @@ describe("router", () => {
     expect(await res.json()).toEqual({
       cloud: { available: true, label: "Cloud: Qwen 3.8 27B on Workers AI" },
       local: { available: false, label: "Local: fine-tuned Qwen3-4B (via Cloudflare Tunnel)" },
+      gemini: { available: false, label: "Gemini on Google AI Studio", via: null },
+      voice: { available: true, provider: "workers-ai" },
     });
   });
 
@@ -65,7 +67,7 @@ describe("router", () => {
       body: JSON.stringify({ name: "a", transcript: "swarm it", engine: "gpu" }),
     });
     expect(res.status).toBe(400);
-    expect(await res.json()).toEqual({ error: 'engine must be "cloud", "local" or "rules"' });
+    expect(await res.json()).toEqual({ error: 'engine must be "cloud", "local", "rules" or "gemini"' });
   });
 
   it("returns a fallback report when the model gives empty output", async () => {

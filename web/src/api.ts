@@ -5,6 +5,8 @@ import type {
   LeaderboardRow,
   RefineRequest,
   ReferenceReport,
+  SignReading,
+  SignRequest,
   SpeakRequest,
   TranscribeResponse,
 } from "../../shared/contract";
@@ -32,7 +34,7 @@ async function call(path: string, init?: RequestInit): Promise<Response> {
 
 export async function refine(req: RefineRequest, publish = false): Promise<IntentReport> {
   const provider = req.engine ?? "cloud";
-  const destination = provider === "local" ? "the operator model via Cloudflare" : "Cloudflare Workers AI";
+  const destination = provider === "local" ? "the operator model via Cloudflare" : provider === "gemini" ? "Google Gemini via the Cloudflare Worker" : "Cloudflare Workers AI";
   if (provider === "rules" ? !window.confirm("Send text and answers to the Cloudflare Worker for rule matching without AI?") : !window.confirm("Send this request and answers to " + destination + " for up to two attempts? Provider charges may apply.")) throw new Error("Request cancelled.");
   const res = await call("/api/refine", {
     method: "POST",
@@ -43,7 +45,7 @@ export async function refine(req: RefineRequest, publish = false): Promise<Inten
 }
 
 export async function transcribe(audio: Blob): Promise<TranscribeResponse> {
-  if (!window.confirm("Send this recording to Cloudflare Workers AI for transcription? Provider charges may apply.")) throw new Error("Upload cancelled.");
+  if (!window.confirm("Send this recording to the voice provider (ElevenLabs or Cloudflare Workers AI, whichever this server uses) for transcription? Provider charges may apply.")) throw new Error("Upload cancelled.");
   const res = await call("/api/transcribe", {
     method: "POST",
     headers: { "x-intentos-provider": "cloud", "content-type": audio.type || "audio/webm" },
@@ -52,8 +54,18 @@ export async function transcribe(audio: Blob): Promise<TranscribeResponse> {
   return res.json();
 }
 
+export async function readSign(req: SignRequest): Promise<SignReading> {
+  // The camera panel explains what is sent and sends only on a deliberate action; the header proves it came from this app.
+  const res = await call("/api/sign", {
+    method: "POST",
+    headers: { "content-type": "application/json", "x-intentos-provider": "gemini" },
+    body: JSON.stringify(req),
+  });
+  return res.json();
+}
+
 export async function speak(req: SpeakRequest): Promise<Blob> {
-  if (!window.confirm("Send this question to Cloudflare Workers AI to read aloud? Provider charges may apply.")) throw new Error("Speech cancelled.");
+  if (!window.confirm("Send this text to the voice provider (ElevenLabs or Cloudflare Workers AI, whichever this server uses) to read aloud? Provider charges may apply.")) throw new Error("Speech cancelled.");
   const res = await call("/api/speak", {
     method: "POST",
     headers: { "content-type": "application/json", "x-intentos-provider": "cloud" },

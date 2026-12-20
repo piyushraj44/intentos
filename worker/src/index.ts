@@ -5,9 +5,12 @@ import { speak, transcribe } from "./audio";
 import type { AiRun } from "./intent";
 import { createEngineProbe, intentRunner } from "./intent-backend";
 import { refine } from "./refine";
+import { geminiKey } from "./gemini";
+import type { EngineId } from "../../shared/contract";
 import { readReference, REFERENCE_LIMITS } from "./reference";
+import { readSign } from "./sign";
 import { leaderboard, logRun, runRow, storeConfig } from "./store";
-import { audioContentType, LIMITS, parseRefineRequest, parseSpeakRequest } from "./validate";
+import { audioContentType, LIMITS, parseRefineRequest, parseSignRequest, parseSpeakRequest } from "./validate";
 
 type Handler = (req: Request, env: Env, ctx: ExecutionContext) => Promise<Response>;
 
@@ -15,10 +18,19 @@ const aiRun = (env: Env): AiRun => (model, input) => (env.AI.run as (m: string, 
 
 const probeEngines = createEngineProbe();
 
-function requireProvider(req: Request, env: Env, provider: "cloud" | "local" | "rules"): void {
+function requireProvider(req: Request, env: Env, provider: EngineId): void {
   if (req.headers.get("x-intentos-provider") !== provider) throw new HttpError(403, "Confirm the selected provider first.");
   if (provider === "cloud" && (env.ALLOW_WORKERS_AI !== "true" || !env.AI)) throw new HttpError(503, "Workers AI disabled by operator.");
   if (provider === "local" && !env.INTENT_ENDPOINT_URL?.trim()) throw new HttpError(503, "Tunnel unavailable. No cloud fallback.");
+  if (provider === "gemini" && !geminiKey(env)) throw new HttpError(503, "Gemini is not set up on this server.");
+}
+
+/** Voice goes to ElevenLabs when its key is set, else Workers AI. Either way the user confirmed first. */
+function requireVoice(req: Request, env: Env): void {
+  if (req.headers.get("x-intentos-provider") !== "cloud") throw new HttpError(403, "Confirm the selected provider first.");
+  const elevenlabs = Boolean(env.ELEVENLABS_API_KEY?.trim());
+  const workersAi = env.ALLOW_WORKERS_AI === "true" && Boolean(env.AI);
+  if (!elevenlabs && !workersAi) throw new HttpError(503, "Voice is disabled by the operator.");
 }
 
 const routes: Record<string, { method: string; handler: Handler }> = {
@@ -38,23 +50,23 @@ const routes: Record<string, { method: string; handler: Handler }> = {
     method: "POST",
     handler: async (req, env) => {
       const format = audioContentType(req);
-      requireProvider(req, env, "cloud");
+      requireVoice(req, env);
       const audio = await readBody(req, LIMITS.audioBytes);
       const header = String.fromCharCode(...audio.subarray(0, 12));
       const valid = format === "audio/wav"
         ? header.startsWith("RIFF") && header.slice(8) === "WAVE"
         : header.startsWith("\x1a\x45\xdf\xa3");
       if (!valid) throw new HttpError(415, "Audio header does not match its type.");
-      return json(await transcribe(aiRun(env), audio));
+      return json(await transcribe(aiRun(env), audio, format, { env }));
     },
   },
   "/api/speak": {
     method: "POST",
     handler: async (req, env) => {
       const { text } = parseSpeakRequest(await readJson(req, LIMITS.speakBodyBytes));
-      requireProvider(req, env, "cloud");
-      const audio = await speak(aiRun(env), text);
-      return new Response(audio, { headers: { "content-type": "audio/mpeg", "cache-control": "no-store" } });
+      requireVoice(req, env);
+      const speech = await speak(aiRun(env), text, { env });
+      return new Response(speech.audio, { headers: { "content-type": speech.contentType, "cache-control": "no-store", "x-intentos-voice": speech.provider } });
     },
   },
   "/api/reference": {
@@ -64,6 +76,13 @@ const routes: Record<string, { method: string; handler: Handler }> = {
       if (!body || typeof body.url !== "string" || !body.url.trim() || body.url.length > 2000) throw new HttpError(400, "url must be a non-empty string");
       if (req.headers.get("x-intentos-reference") !== "consented") throw new HttpError(403, "Confirm reading the link first.");
       return json(await readReference(body.url));
+    },
+  },
+  "/api/sign": {
+    method: "POST",
+    handler: async (req, env) => {
+      if (req.headers.get("x-intentos-provider") !== "gemini") throw new HttpError(403, "Confirm the selected provider first.");
+      return json(await readSign(env, parseSignRequest(await readJson(req, LIMITS.signBodyBytes))));
     },
   },
   "/api/engines": {
