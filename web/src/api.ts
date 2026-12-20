@@ -5,8 +5,6 @@ import type {
   LeaderboardRow,
   RefineRequest,
   ReferenceReport,
-  SignReading,
-  SignRequest,
   SpeakRequest,
   TranscribeResponse,
 } from "../../shared/contract";
@@ -50,16 +48,6 @@ export async function transcribe(audio: Blob): Promise<TranscribeResponse> {
     method: "POST",
     headers: { "x-intentos-provider": "cloud", "content-type": audio.type || "audio/webm" },
     body: audio,
-  });
-  return res.json();
-}
-
-export async function readSign(req: SignRequest): Promise<SignReading> {
-  // The camera panel explains what is sent and sends only on a deliberate action; the header proves it came from this app.
-  const res = await call("/api/sign", {
-    method: "POST",
-    headers: { "content-type": "application/json", "x-intentos-provider": "gemini" },
-    body: JSON.stringify(req),
   });
   return res.json();
 }

@@ -141,19 +141,3 @@ export interface LeaderboardRow {
 export interface ApiError {
   error: string;
 }
-
-export interface SignRequest {
-  /** Base64 JPEG webcam frames, oldest first. */
-  frames: string[];
-}
-
-export type SignConfidence = "low" | "medium" | "high";
-
-export interface SignReading {
-  reading: string;
-  alternatives: string[];
-  confidence: SignConfidence;
-  handsVisible: boolean;
-  model: string;
-  via: "ai-gateway" | "direct";
-}

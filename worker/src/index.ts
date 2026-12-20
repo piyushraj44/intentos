@@ -8,9 +8,8 @@ import { refine } from "./refine";
 import { geminiKey } from "./gemini";
 import type { EngineId } from "../../shared/contract";
 import { readReference, REFERENCE_LIMITS } from "./reference";
-import { readSign } from "./sign";
 import { leaderboard, logRun, runRow, storeConfig } from "./store";
-import { audioContentType, LIMITS, parseRefineRequest, parseSignRequest, parseSpeakRequest } from "./validate";
+import { audioContentType, LIMITS, parseRefineRequest, parseSpeakRequest } from "./validate";
 
 type Handler = (req: Request, env: Env, ctx: ExecutionContext) => Promise<Response>;
 
@@ -76,13 +75,6 @@ const routes: Record<string, { method: string; handler: Handler }> = {
       if (!body || typeof body.url !== "string" || !body.url.trim() || body.url.length > 2000) throw new HttpError(400, "url must be a non-empty string");
       if (req.headers.get("x-intentos-reference") !== "consented") throw new HttpError(403, "Confirm reading the link first.");
       return json(await readReference(body.url));
-    },
-  },
-  "/api/sign": {
-    method: "POST",
-    handler: async (req, env) => {
-      if (req.headers.get("x-intentos-provider") !== "gemini") throw new HttpError(403, "Confirm the selected provider first.");
-      return json(await readSign(env, parseSignRequest(await readJson(req, LIMITS.signBodyBytes))));
     },
   },
   "/api/engines": {

@@ -4,7 +4,6 @@ import { transcribe } from "../api";
 import { earcon } from "../earcons";
 import { SILENCE_MS, useRecorder } from "../useRecorder";
 import { SAMPLES } from "../samples";
-import { CameraPanel } from "./CameraPanel";
 import { EngineSwitch, type EngineStatus } from "./EngineSwitch";
 import { MicButton } from "./MicButton";
 import { LANGUAGE_NAMES } from "./labels";
@@ -28,17 +27,11 @@ export function Composer({ value, onChange, busy, engine, engineStatus, voiceAva
   const [micError, setMicError] = useState<string | null>(null);
   const [heard, setHeard] = useState<Language | null>(null);
   const [lastHeard, setLastHeard] = useState<string | null>(null);
-  const history = useRef<string[]>([]);
   const valueRef = useRef(value);
   valueRef.current = value;
   const addText = (text: string) => {
     const current = valueRef.current.trim();
-    history.current.push(valueRef.current);
     onChange(current ? `${current} ${text}` : text);
-  };
-  const undo = () => {
-    const prev = history.current.pop();
-    if (prev !== undefined) onChange(prev);
   };
   const [autoStop, setAutoStop] = useState(() => localStorage.getItem(AUTO_STOP_KEY) !== "off");
 
@@ -108,10 +101,6 @@ export function Composer({ value, onChange, busy, engine, engineStatus, voiceAva
 
   // No silent fallback: an engine that is not up cannot be used, and the Refine button says so by being disabled.
   const canRefine = engineStatus[engine] === "up" && value.trim().length > 0 && !busy && !transcribing && rec.state !== "recording";
-  const canRefineRef = useRef(canRefine);
-  canRefineRef.current = canRefine;
-  const onRefineRef = useRef(onRefine);
-  onRefineRef.current = onRefine;
 
   return (
     <section className="card composer" aria-labelledby="compose-h">
@@ -192,15 +181,6 @@ export function Composer({ value, onChange, busy, engine, engineStatus, voiceAva
         </div>
         <EngineSwitch value={engine} status={engineStatus} disabled={busy} onChange={onEngineChange} />
       </div>
-
-      <CameraPanel
-        geminiUp={engineStatus.gemini === "up"}
-        onAddText={addText}
-        onAction={(a) => {
-          if (a === "undo") undo();
-          else if (canRefineRef.current) onRefineRef.current();
-        }}
-      />
     </section>
   );
 }

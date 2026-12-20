@@ -10,11 +10,10 @@ INTENT_ENDPOINT_TIMEOUT_MS=15000
 # Operator access code for creating Playtest rooms. Production: npx wrangler secret put OPERATOR_CODE
 OPERATOR_CODE=replace-with-a-long-random-code
 
-# Gemini (Google AI Studio). Enables the Gemini engine and camera sign reading. Production: npx wrangler secret put GEMINI_API_KEY
+# Gemini (Google AI Studio). Enables the Gemini engine. Production: npx wrangler secret put GEMINI_API_KEY
 GEMINI_API_KEY=
-# Optional model overrides. Default: gemini-3.5-flash-lite for both.
+# Optional model override. Default: gemini-3.5-flash-lite.
 GEMINI_MODEL=
-GEMINI_VISION_MODEL=
 
 # ElevenLabs. Replaces Whisper and Aura-2 for speech when set; they stay as the fallback. Production: npx wrangler secret put ELEVENLABS_API_KEY
 ELEVENLABS_API_KEY=

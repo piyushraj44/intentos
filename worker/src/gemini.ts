@@ -35,7 +35,6 @@ export class GeminiError extends Error {
 
 export const geminiKey = (env: ProviderEnv) => env.GEMINI_API_KEY?.trim() || undefined;
 export const geminiModel = (env: ProviderEnv) => env.GEMINI_MODEL?.trim() || GEMINI_DEFAULT_MODEL;
-export const geminiVisionModel = (env: ProviderEnv) => env.GEMINI_VISION_MODEL?.trim() || geminiModel(env);
 
 function generationConfig(req: GeminiRequest, strict: boolean): Record<string, unknown> {
   const config: Record<string, unknown> = { maxOutputTokens: req.maxOutputTokens, temperature: req.temperature, responseMimeType: "application/json" };

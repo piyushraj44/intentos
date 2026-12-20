@@ -7,7 +7,6 @@ export interface ProviderEnv {
   AI_GATEWAY_TOKEN?: string;
   GEMINI_API_KEY?: string;
   GEMINI_MODEL?: string;
-  GEMINI_VISION_MODEL?: string;
   ELEVENLABS_API_KEY?: string;
   ELEVENLABS_VOICE_ID?: string;
   ELEVENLABS_TTS_MODEL?: string;

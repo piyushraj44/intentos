@@ -218,10 +218,6 @@ export function mockApi(): Plugin {
             res.setHeader("content-type", "audio/wav");
             return res.end(silentWav(1));
           }
-          case "POST /api/sign": {
-            if (!geminiUp) return json(res, 503, { error: "Sign reading needs Gemini. Set the GEMINI_API_KEY secret on the Worker." });
-            return json(res, 200, { reading: "thank you", alternatives: ["good"], confidence: "low", handsVisible: true, model: "mock", via: "ai-gateway" });
-          }
           case "GET /api/engines": {
             const out: EnginesResponse = {
               cloud: { available: true, label: ENGINE_LABELS.cloud },
