@@ -9,7 +9,7 @@ Piyush pushes the base to `main`; Srijan and Ujan each open one pull request. Ev
 |---|---|---|---|---|
 | Piyush | `main` (first commits, the repo was empty) | Root config, contracts, broker, refiner Worker, Studio server, docs, deploy | 244 + 2 new | 1st |
 | Srijan | `srijan/models-playtest` | Mathematical models, retrieval, evals, fine-tune, benchmark, Playtest backend | 252 | 2nd |
-| Ujan | `ujan/frontend` | All frontend: refiner web app, Studio UI, Playtest UI, renderer, 3D practice scene | 132 | 3rd |
+| Ujan | `ujan/frontend` | All frontend: Studio UI, Playtest UI, renderer, 3D practice scene | 79 (web/ already pushed) | 3rd |
 
 The repo only installs and builds once all three parts are on `main`, because `package-lock.json` lists every workspace. Run your tests in the full source copy before you push, not in the new repo.
 
@@ -168,7 +168,7 @@ node scripts/retrieval_test.mjs
 
 | Path | What it is |
 |---|---|
-| `web/` | Voice refiner app (React, Vite): `App.tsx`, 15 components, tailor panel, recorder, earcons, styles, vendored reactbits, mock API, favicon and sticker |
+| ~~`web/`~~ | **Already pushed by Piyush** (refiner app with the infinite canvas redesign). Do not copy it again; pull `main` and change it in place. |
 | `apps/studio/src/ui/` | Studio React UI: Composer, Directions, LightStudy, Panels, Preview, Recorded, Workspace, `useStudio.ts`, styles |
 | `apps/studio/e2e/`, `apps/studio/playwright.config.ts`, `apps/studio/vite.config.ts` | Studio browser tests and UI build config |
 | `apps/edge/src/web/`, `apps/edge/vite.config.ts` | Playtest host and guest pages: `index.html`, `join.html`, `host.ts`, `guest.ts`, `common.ts`, styles |
@@ -180,7 +180,7 @@ node scripts/retrieval_test.mjs
 git checkout main && git pull && git checkout -b ujan/frontend
 SRC=../intentos-src
 git -C $SRC ls-files -- \
-  web apps/studio/src/ui apps/studio/e2e apps/studio/playwright.config.ts apps/studio/vite.config.ts \
+  apps/studio/src/ui apps/studio/e2e apps/studio/playwright.config.ts apps/studio/vite.config.ts \
   apps/edge/src/web apps/edge/vite.config.ts \
   packages/renderer \
   packages/practice ':!packages/practice/src/sim.ts' ':!packages/practice/src/physics-adapter.ts' \
@@ -192,7 +192,7 @@ git -C $SRC ls-files -- \
 ### Check before pushing (run in `intentos-src`)
 
 ```bash
-npm --prefix web run build          # refiner app
+npm --prefix web run build          # refiner app (already on main; check it still builds)
 npm run build                       # Studio UI and Playtest pages
 npm test -w packages/renderer
 npm run test:e2e                    # renderer, practice and Studio in Chrome
