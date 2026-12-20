@@ -16,6 +16,21 @@ It has two parts that share one repo and one Cloudflare Worker:
 | What is done, partial or blocked | [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md) |
 | Spec it was built from | [docs/spec/IntentOS_Fable.md](docs/spec/IntentOS_Fable.md) |
 
+## The website
+
+Live at https://intentos.piyushnitagartala.workers.dev. Screenshots taken from the live site on 20 Dec 2026.
+
+![Home: say it badly, hand over a spec](docs/screenshots/site-home.png)
+
+| | |
+|---|---|
+| ![Three live look previews for a tea shop request](docs/screenshots/site-looks.png) | ![The whole result on the infinite canvas](docs/screenshots/site-canvas.png) |
+| Three live look previews, cut for the request | Prompt, intent report and kit on one canvas |
+| ![Sign to type: Indian Sign Language camera input](docs/screenshots/site-sign.png) | ![Leaderboard](docs/screenshots/site-leaderboard.png) |
+| Sign to type, for people who cannot speak | Leaderboard, stored in Supabase |
+
+![Start screen](docs/screenshots/site-entry.png)
+
 ## IntentOS in one minute
 
 ![Three directions from one sentence](docs/screenshots/studio-1440-directions.png)
