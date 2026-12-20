@@ -135,8 +135,10 @@ People who direct coding agents by talking instead of writing specs. That includ
    - **A token meter.** Tokens in your words against tokens in the prompt, plus what Intentos itself spent. All counts are estimates.
    - **An xQc counter.** Code, not the model, detects seven slang phrases and turns each into a real agent instruction. "Swarm" becomes parallel subagents. "Gauntlet loop" becomes iterate and verify against the reference. Each hit smashes a sticker on screen.
    - **A kit.** `AGENTS.md`, `skills.md` and `mcp.example.json` to drop into a project. No keys are generated.
-4. **Two engines.** Cloud is Qwen 3.8 27B on Workers AI. Local is our fine-tuned Qwen3-4B, served from a laptop through a Cloudflare Tunnel. If the laptop is offline, Cloud answers and the result says so.
-5. **A leaderboard** shows runs, xQc phrases and tokens saved per name.
+4. **Three engines.** Cloud is Qwen 3.8 27B on Workers AI. Gemini is Google's `gemini-3.5-flash-lite` by default, called through Cloudflare AI Gateway when one is configured. Local is our fine-tuned Qwen3-4B, served from a laptop through a Cloudflare Tunnel. If Gemini or Local fails, Cloud answers and the result says so. Gemini only appears once a key is set.
+5. **Hands-free voice.** Press Control M from anywhere to start or stop. Recording stops by itself about two seconds after you stop talking (you can turn this off). Short tones mark start, stop and done. The status line announces what it heard, and "Read result aloud" speaks the goal; Escape stops it.
+6. **A camera option (experimental), for people who prefer not to speak.** Gesture shortcuts run on the device with MediaPipe: hold a thumbs up to refine, thumbs down to undo the last addition, or a victory sign to read a sign. "Read my sign with Gemini" sends four still frames and shows Gemini's guess with a confidence label. Nothing is added until you pick it. This is not sign-language translation: published tests put multimodal models far below usable accuracy on sign recognition, so the guess is a suggestion and typing always works.
+7. **A leaderboard** shows runs, xQc phrases and tokens saved per name.
 
 Transcripts and prompts are not stored. Only counts are logged.
 
@@ -215,19 +217,28 @@ To work on the UI with no backend, run `npm run dev:mock` in `web/`. The mock is
    ```
 3. **Local engine (optional).** On an Apple Silicon Mac, set up the model as described in [finetune/RESULTS.md](finetune/RESULTS.md), then run `finetune/serve.sh`. It starts `mlx_lm.server`, opens a Cloudflare Quick Tunnel and points the Worker at it. Press Ctrl-C to stop. The Worker then falls back to Cloud.
 
+4. **Gemini (optional).** Get a key at aistudio.google.com, then from `worker/` run `npx wrangler secret put GEMINI_API_KEY` and deploy. That turns on the Gemini engine and the camera's "Read my sign" button. Without a key, both stay switched off and say why.
+5. **ElevenLabs (optional).** `npx wrangler secret put ELEVENLABS_API_KEY`. Speech then uses Scribe for transcription and ElevenLabs for read-aloud, with Whisper and Aura-2 as the fallback when ElevenLabs fails or runs out of credits. Aura-2 speaks English only, so this is what makes Hindi read-aloud sound right.
+6. **Cloudflare AI Gateway (optional).** Create a gateway in the dashboard (AI > AI Gateway) and an API token with "AI Gateway Run". Then set `CF_ACCOUNT_ID`, `AI_GATEWAY_ID` and `AI_GATEWAY_TOKEN` as secrets. Gemini and ElevenLabs calls then go through the gateway, so they are logged and can be rate limited and cached there. `GET /api/engines` reports `"via": "ai-gateway"` when this is active.
+
+To check the camera and voice features in a real browser against the mock: `MOCK=1 npx vite --port 5341` in `web/`, then `node web/scripts/check-voice-camera.mjs` from the repo root.
+
 The Workers AI free allowance is 10,000 neurons a day. A Cloud refine costs about 170 neurons, so the free plan covers about 59 refines a day. Local refines cost no neurons.
 
 ### Built with
 
 **Libraries and tools:** React 19, Vite, TypeScript, Wrangler, Vitest, `gpt-tokenizer` (cl100k), `mlx-lm` 0.32.2, `cloudflared`, Playwright (used to test the UI and record the demo; not an app dependency), ffmpeg (video conversion).
 
-**Platforms and APIs:** Cloudflare Workers, Workers static assets, Workers AI, Cloudflare Tunnel, Supabase (Postgres and PostgREST), Hugging Face (model download), browser MediaRecorder, getUserMedia, Clipboard and Audio APIs.
+**Platforms and APIs:** Cloudflare Workers, Workers static assets, Workers AI, Cloudflare AI Gateway (optional), Cloudflare Tunnel, Google Gemini API (optional), ElevenLabs API (optional), MediaPipe Tasks Vision 1.5.0 (Apache-2.0, loaded from jsDelivr only when the camera is turned on), Supabase (Postgres and PostgREST), Hugging Face (model download), browser MediaRecorder, getUserMedia, Clipboard and Audio APIs.
 
 **Models**
 - `@cf/qwen/qwen3.8-27b` on Workers AI for intent extraction (Cloud engine).
 - `Qwen/Qwen3-4B-Instruct-2507`, 4-bit MLX build, with our LoRA adapter (Local engine).
 - `@cf/openai/whisper-large-v3-turbo` for speech to text.
 - `@cf/deepgram/aura-2-en` for text to speech.
+- `gemini-3.5-flash-lite` (default, overridable) for the Gemini engine and sign reading, when a key is set.
+- ElevenLabs `scribe_v2` and `eleven_flash_v2_5` for speech, when a key is set.
+- MediaPipe's canned gesture recognizer (float16) for on-device gesture shortcuts.
 - `@cf/google/gemma-4-26b-a4b-it` was tested as a comparison only.
 
 **AI coding tools:** Claude Code with Claude Fable 5.2 and Claude Opus 5.5. They wrote the code, the training data and the docs, under review.
