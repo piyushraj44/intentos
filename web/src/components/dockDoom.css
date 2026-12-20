@@ -1,0 +1,53 @@
+/* Seasonal decoration on the composer dock. All of it is pointer-transparent. */
+.dock-xmas { position: absolute; inset: 0; z-index: 3; pointer-events: none; border-radius: inherit; }
+
+/* Snow settled on the top edge, inset so it follows the rounded corners. */
+.dock-snow {
+  position: absolute; left: 16px; right: 16px; top: -11px; width: calc(100% - 32px); height: 15px;
+  fill: #f6f8ff; filter: drop-shadow(0 2px 0 rgb(165 216 255 / 0.55)) drop-shadow(0 6px 10px rgb(0 0 0 / 0.35));
+}
+
+/* A little snow falling onto the dock. */
+.dock-flakes {
+  position: absolute; left: 0; right: 0; bottom: 100%; height: 190px; overflow: hidden;
+  -webkit-mask-image: linear-gradient(180deg, transparent, #000 35%); mask-image: linear-gradient(180deg, transparent, #000 35%);
+}
+.dock-flakes span {
+  position: absolute; top: -8px; border-radius: 50%; background: #f6f8ff; opacity: 0.8;
+  animation: dock-fall linear infinite; will-change: transform;
+}
+@keyframes dock-fall {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(var(--drift, 0px), 200px, 0); }
+}
+
+/* Doom: boots cropped away and hidden in a drift, so he sits on the edge. The rod tip hangs past the dock's right side. */
+.dock-doom { position: absolute; right: -58px; bottom: calc(100% - 38px); width: 230px; height: 150px; transform: scale(1.45); transform-origin: 46px 112px; }
+.dock-doom-img {
+  position: absolute; left: 0; bottom: 0; width: 92px; height: auto; user-select: none;
+  clip-path: inset(0 0 31% 0); filter: drop-shadow(0 6px 10px rgb(0 0 0 / 0.5));
+  transform-origin: 50% 85%; animation: dock-doom-bob 4.2s ease-in-out infinite;
+}
+.dock-doom-art { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.dock-doom-rod { fill: none; stroke: #c9a15f; stroke-width: 2.6; stroke-linecap: round; }
+.dock-doom-reel { fill: #3a3f4d; stroke: #c9a15f; stroke-width: 1.2; }
+.dock-doom-drift { fill: #f6f8ff; filter: drop-shadow(0 -1px 0 rgb(165 216 255 / 0.5)); }
+/* The line drops from the rod tip (204, 4 in the 230 x 150 box) and swings from it. */
+.dock-doom-line {
+  position: absolute; left: 204px; top: 4px; width: 1px; height: 150px; background: rgb(223 232 255 / 0.75);
+  transform-origin: 50% 0; animation: dock-doom-swing 3.4s ease-in-out infinite;
+}
+.dock-doom-bait { position: absolute; left: -12px; top: 100%; width: 24px; height: 34px; margin-top: -2px; filter: drop-shadow(0 4px 8px rgb(0 0 0 / 0.5)); }
+@keyframes dock-doom-swing { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(5deg); } }
+@keyframes dock-doom-bob { 0%, 100% { transform: rotate(-1.2deg); } 50% { transform: rotate(1.2deg) translateY(-1px); } }
+
+/* No room beside the dock on narrow screens: pull him in and reel the line up short. */
+@media (max-width: 900px) {
+  .dock-doom { right: -10px; transform: scale(1.05); transform-origin: 100% 112px; }
+  .dock-doom-line { height: 30px; }
+  .dock-flakes { height: 120px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dock-flakes { display: none; }
+  .dock-doom-img, .dock-doom-line { animation: none; }
+}

@@ -6,6 +6,7 @@ import { SILENCE_MS, useRecorder } from "../useRecorder";
 import { SAMPLES } from "../samples";
 import { Cancel01Icon, File02Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
+import { DockDoom } from "./DockDoom";
 import PromptBar, { type PromptBarCommand, type PromptBarSource } from "../vendor/reactbits/PromptBar";
 import { ENGINE_OPTIONS, ENGINE_STATE_LABEL, engineNote, type EngineStatus } from "./EngineSwitch";
 import { MicButton } from "./MicButton";
@@ -125,6 +126,7 @@ export function Composer({ value, onChange, busy, engine, engineStatus, voiceAva
 
   return (
     <section className="dock" aria-labelledby="compose-h" data-recording={recording ? "" : undefined} data-busy={thinking ? "" : undefined}>
+      <DockDoom />
       <h2 id="compose-h" className="dock-sr">What do you want built?</h2>
       <label htmlFor="transcript" className="dock-sr">Transcript (edit before refining)</label>
 
@@ -143,10 +145,10 @@ export function Composer({ value, onChange, busy, engine, engineStatus, voiceAva
           width="100%"
           radius={20}
           maxRows={5}
-          background="#1b1815"
-          color="#efe8da"
-          menuBackground="#1b1815"
-          sparkColor="#ff5b1f"
+          background="#0e1424"
+          color="#f6f8ff"
+          menuBackground="#0e1424"
+          sparkColor="#38bdf8"
           placeholder={recording ? "Listening…" : "Speak, or type here. Ramble. That is the point."}
           value={value}
           onValueChange={onChange}
