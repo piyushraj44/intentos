@@ -1,0 +1,18 @@
+{
+  "palette": {
+    "bg": "#0b1020",
+    "surface": "#141b30",
+    "ink": "#eef2f7",
+    "muted": "#9aa6b8",
+    "accent": "#ffb000",
+    "accentInk": "#0b1020"
+  },
+  "typePair": "mono-scoreboard",
+  "typeScale": 1.35,
+  "baseSizePx": 16,
+  "density": 0.4,
+  "radiusPx": 6,
+  "motion": "none",
+  "imagery": "court",
+  "contrast": "high"
+}

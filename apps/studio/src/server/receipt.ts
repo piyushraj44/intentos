@@ -113,6 +113,15 @@ export function buildReceipt(p: Project, sanitized: boolean, now = new Date()) {
       ...reused,
     ],
     modelRequests: p.ledger.modelRequests,
+    inference: {
+      complete: attempts.length===p.ledger.modelRequests && attempts.every(a=>a.prompt_eval_count!==null&&a.eval_count!==null),
+      recordedCalls: attempts.length,
+      repairs: attempts.filter(a=>a.purpose==="brief-repair").length,
+      observedInput: attempts.reduce((sum,a)=>sum+(a.prompt_eval_count??0),0),
+      observedOutput: attempts.reduce((sum,a)=>sum+(a.eval_count??0),0),
+      observedModelMs: attempts.reduce((sum,a)=>sum+a.wallMs,0),
+      note:"Only retained model calls with counters contribute tokens. Missing counters and pruned history make totals incomplete. Wall time excludes user review."
+    },
     modelAttempts: sanitized ? modelRuns.map((m) => ({ n: m.n, purpose: m.purpose, model: m.model, ok: m.ok, status: m.status })) : attempts.map((a, i) => ({ ...a, status: modelRuns[i]!.status })),
     cost: {
       apiFeesInr: unknownFee ? null : fees.reduce<number>((s, f) => s + (f ?? 0), 0),

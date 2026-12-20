@@ -12,7 +12,7 @@ export const LIMITS = {
   speakChars: 300,
 } as const;
 
-const ENGINES: readonly EngineId[] = ["cloud", "local"];
+const ENGINES: readonly EngineId[] = ["cloud", "local", "rules"];
 
 const CONTROL = /[\u0000-\u001F\u007F]/g;
 
@@ -47,7 +47,7 @@ export function parseRefineRequest(body: unknown): RefineRequest {
     });
   }
   if (b.engine !== undefined) {
-    if (!ENGINES.includes(b.engine as EngineId)) throw new HttpError(400, 'engine must be "cloud" or "local"');
+    if (!ENGINES.includes(b.engine as EngineId)) throw new HttpError(400, 'engine must be "cloud", "local" or "rules"');
     req.engine = b.engine as EngineId;
   }
   return req;

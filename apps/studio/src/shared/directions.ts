@@ -1,3 +1,5 @@
+import { catalogue } from "./catalogue";
+import { decisions } from "../../../../shared/advisor";
 import {
   LAYOUTS,
   SCHEMA_VERSION,
@@ -101,21 +103,23 @@ export function buildContent(brief: Brief, facts: BuildFacts): { content: Conten
     };
   }
   if (brief.domain === "shop") {
-    const items = sampleItems(`${brief.raw} ${brief.title}`);
+    const supplied=catalogue(brief.raw);
+    const items = supplied.length?supplied:sampleItems(`${brief.raw} ${brief.title}`);
     const filters: Extract<Content, { kind: "shop" }>["filters"] = [];
     if (facts.maxPrice !== null) filters.push({ id: `under-${facts.maxPrice}`, label: `Under ₹${facts.maxPrice}`, kind: "maxPrice", value: facts.maxPrice });
     const tag = items[0]!.tags[0]!;
-    filters.push({ id: `tag-${tag}`, label: tag[0]!.toUpperCase() + tag.slice(1), kind: "tag", value: tag });
+    if(tag) filters.push({ id: `tag-${tag}`, label: tag[0]!.toUpperCase() + tag.slice(1), kind: "tag", value: tag });
     const goal: Goal =
       facts.maxPrice !== null
         ? { id: "filter-price", text: `Show only items under ₹${facts.maxPrice}.`, kind: "filtered", filterId: `under-${facts.maxPrice}` }
         : { id: "shortlist-one", text: `Shortlist ${items[0]!.name}.`, kind: "shortlisted", targetId: items[0]!.id };
     return {
-      content: { kind: "shop", shop: { name: brief.title, currency: "INR", blurb: "Sample items and prices. Replace them with your own." }, items, filters, sample: true },
+      content: { kind: "shop", shop: { name: brief.title, currency: "INR", blurb: supplied.length?"Prices from your list.":"Sample items and prices. Replace them with your own." }, items, filters, sample: !supplied.length },
       goal,
-      tagline: "Sample catalogue. Replace items and prices with your own.",
+      tagline: supplied.length?null:"Sample catalogue. Replace items and prices with your own.",
     };
   }
+  const attending=brief.mustHave.some(m=>/RSVP/i.test(m.text));
   const named = facts.sections.length ? facts.sections : ["About", "Details", "Questions"];
   const sections: Extract<Content, { kind: "content" }>["sections"] = [
     { id: "intro", kind: "hero", heading: brief.title, body: "Add one sentence that says what this is and who it is for.", items: [] },
@@ -126,11 +130,11 @@ export function buildContent(brief: Brief, facts: BuildFacts): { content: Conten
       body: `Write your ${s.toLowerCase()} here.`.slice(0, 800),
       items: [],
     })),
-    { id: "rsvp", kind: "cta", heading: "Coming?", body: "Let the organisers know you plan to attend.", items: [] },
+    { id: attending?"rsvp":"read", kind: "cta", ...attending?{ heading: "Coming?", body: "Let the organisers know you plan to attend."}:{heading:"Finished reading?",body:"Mark this page as read on this device."}, items: [] },
   ];
   return {
     content: { kind: "content", sections, sample: true },
-    goal: { id: "rsvp", text: "Say you are coming.", kind: "rsvp" },
+    goal: { id: attending?"rsvp":"read", text: attending?"Say you are coming.":"Mark the page as read.", kind: "rsvp" },
     tagline: "Placeholder copy. Replace it with your own words.",
   };
 }
@@ -146,7 +150,13 @@ function actionFor(brief: Brief, recipe: LayoutRecipe): PrimaryAction {
   const base = { showLabel: true, placement: recipe.placement, minTargetPx: 44, feedback: "inline" as const };
   if (brief.domain === "tournament") return { id: "save-match", label: "Save match", icon: "star", ...base };
   if (brief.domain === "shop") return { id: "shortlist", label: "Shortlist", icon: "heart", ...base };
-  return { id: "rsvp", label: "I'm coming", icon: "plus", ...base };
+  return { id: "rsvp", label: brief.mustHave.some(m=>/RSVP/i.test(m.text))?"I'm coming":"Mark as read", icon: "plus", ...base };
+}
+
+export function scrollChoice(brief:Brief):SiteSpec["scroll"] {
+  if(brief.avoid.some(c=>/motion|scroll|animation/i.test(c.text)))return undefined;
+  const picked=decisions(brief);
+  return picked.includes("Scroll snap")?"snap":picked.includes("Parallax scrolling")?"depth":picked.includes("Smooth scrolling")?"glide":undefined;
 }
 
 export function buildDirections(brief: Brief, facts: BuildFacts, specId: string): Candidate[] {
@@ -183,6 +193,7 @@ export function buildDirections(brief: Brief, facts: BuildFacts, specId: string)
       schemaVersion: SCHEMA_VERSION,
       id: specId,
       revision: 0,
+      scroll: noMotion?undefined:scrollChoice(brief),
       domain: brief.domain,
       title: brief.title,
       tagline,

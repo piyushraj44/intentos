@@ -1,0 +1,11 @@
+# The tests hash generated files and recorded examples byte for byte; keep LF everywhere.
+* text=auto eol=lf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+*.png binary
+*.jpg binary
+*.webp binary
+*.glb binary
+*.wav binary
+*.woff2 binary

@@ -1,4 +1,16 @@
+## Live Studio follow-up (supersedes earlier Ollama availability notes)
+
+Windows Ollama 0.40.24, qwen3.5:4b d8b0f5e9760c, 4096 context, GPU. Initial cold request fell back after 90 seconds. Warm-up reported 133.7 seconds load time. Windows deadline increased to 240 seconds, cold path not reverified. Fixed missing catalogue row and title crossing sentences. After warm-up a real Chrome journey passed via node --import tsx apps/studio/scripts/live-studio.ts with Studio running. Juniper Bakery preserved both INR prices and the purple exclusion in the brief. Shortlist and removal worked offline. One call, 315 input tokens, 310 output, 30.551 seconds model, 35.453 seconds total. Unrequested filtering and dynamic pricing suggestions remained pending. One demo, no 4B accuracy benchmark. Refresh the Studio page after starting Ollama.
+
 # IntentOS implementation status
+
+Current Windows audit and remaining work are in [the checkpoint](WHATS_DONE_AND_LEFT.md), [audit](ARCHITECTURE.md) and [limitations](KNOWN_LIMITATIONS.md). The following original status is retained as historical evidence only.
+
+## Windows verification
+
+Root workspace tests passed 311 cases with 7 skips. Separate Worker suite passed 98. Chrome passed 55 across renderer, practice and Studio in separate successful suite runs. Type checks, build and Worker dry-run completed. No real cloud inference or deployment. Actual CPU Qwen3-0.6B results are in BENCHMARKS.md and are separate from mocked Studio clients. The production Ollama installation was unavailable.
+
+## Previous implementation status
 
 Spec: [docs/spec/IntentOS_Fable.md](docs/spec/IntentOS_Fable.md). The companion `IntentOS_Research.md` was not supplied, and the spec says it can be executed from its own file.
 

@@ -1,3 +1,4 @@
+import { pathToFileURL } from "node:url";
 import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -53,7 +54,7 @@ export async function mountInHost(page: Page, html: string, width = 390): Promis
   const dir = mkdtempSync(join(tmpdir(), "intentos-host-"));
   const host = join(dir, "host.html");
   writeFileSync(host, `<!doctype html><html><head><title>host</title></head><body style="margin:0"><iframe id="f" title="site" sandbox="allow-scripts" style="width:${width}px;height:800px;border:0"></iframe></body></html>`);
-  await page.goto(`file://${host}`);
+  await page.goto(pathToFileURL(host).href);
   await page.evaluate((src) => {
     const w = window as unknown as { __msgs: unknown[] };
     w.__msgs = [];

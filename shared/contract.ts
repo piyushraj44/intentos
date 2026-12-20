@@ -1,6 +1,6 @@
 export type Language = "en" | "hi" | "hinglish";
 
-export type EngineId = "cloud" | "local";
+export type EngineId = "cloud" | "local" | "rules";
 
 export interface EngineReport {
   id: EngineId;
@@ -40,6 +40,8 @@ export interface TokenReport {
   savedPct: number;
   engineIn: number;
   engineOut: number;
+  /** Tokens of the tailored website build plan, already included in `refined`. */
+  plan?: number;
   method: "estimate";
 }
 
@@ -63,6 +65,43 @@ export interface IntentReport {
   tokens: TokenReport;
   kit: KitFile[];
   engine: EngineReport;
+  /** Present when the request is to build a website: ranked design directions and the prompt before the tailored plan. */
+  web?: WebTailor | null;
+}
+
+export interface RankedDirection {
+  id: string;
+  score: number;
+  /** Keyword-match heuristic mapped to 12-96. Not a probability. */
+  confidence: number;
+  reasons: string[];
+}
+
+export interface WebTailor {
+  basePrompt: string;
+  subject: string;
+  ranked: RankedDirection[];
+  chosen: string;
+}
+
+export interface ReferenceRequest {
+  url: string;
+}
+
+export interface ReferenceReport {
+  kind: "url" | "figma";
+  label: string;
+  url: string;
+  title?: string;
+  description?: string;
+  palette?: string[];
+  luminance?: number;
+  saturation?: number;
+  hue?: number;
+  warm?: boolean;
+  tech?: string[];
+  fonts?: string[];
+  note?: string;
 }
 
 export interface RefineRequest {
@@ -82,7 +121,7 @@ export interface SpeakRequest {
 }
 
 export interface EnginesResponse {
-  cloud: { available: true; label: string };
+  cloud: { available: boolean; label: string };
   local: { available: boolean; label: string };
 }
 

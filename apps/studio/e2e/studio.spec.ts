@@ -116,7 +116,7 @@ test("tournament: create, keyboard select, zero-model tweaks, undo, fix, mix, te
 
 test("Mira Tea: shop with no badminton leftovers, filter works offline", async ({ page, browser }) => {
   await create(page, "Make a website for Mira Tea, filter under ₹100");
-  await expect(page.locator(".brief")).not.toContainText(/badminton|fixture/i);
+  await expect(page.getByRole("region",{name:"What IntentOS understood"})).not.toContainText(/badminton|fixture/i);
   await expect(page.getByText("Shop site", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Use this direction" }).first().click();
   await expect(page.getByTestId("model-requests")).toBeVisible();

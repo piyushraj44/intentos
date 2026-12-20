@@ -5,7 +5,7 @@ import type { Adapter, Artifact, CapabilityRequest, ProbeResult } from "@intento
 import type { AdapterContext, RegisteredAdapter } from "../types";
 import { available, failure, localUsage, manifest, num, storeOutput, str, unavailable } from "./common";
 
-export const DEFAULT_BIN_DIRS = ["/opt/homebrew/bin", "/usr/local/bin", "/usr/bin"];
+export const DEFAULT_BIN_DIRS = process.platform === "win32" ? [path.join(process.env.ProgramFiles ?? "C:\\Program Files", "ffmpeg", "bin")] : ["/opt/homebrew/bin", "/usr/local/bin", "/usr/bin"];
 const ALLOWED_CONTAINERS = new Set(["mov", "mp4", "m4a", "3gp", "3g2", "mj2", "matroska", "webm"]);
 const ALLOWED_VIDEO = new Set(["h264", "hevc", "vp8", "vp9", "av1", "mpeg4"]);
 const ALLOWED_AUDIO = new Set(["aac", "mp3", "opus", "vorbis", "pcm_s16le"]);
@@ -42,8 +42,8 @@ function run(file: string, args: string[], signal: AbortSignal, timeoutMs: numbe
 
 async function findBins(dirs: string[], signal: AbortSignal): Promise<Bins | null> {
   for (const dir of dirs) {
-    const ffmpeg = path.join(dir, "ffmpeg");
-    const ffprobe = path.join(dir, "ffprobe");
+    const ffmpeg = path.join(dir, process.platform === "win32" ? "ffmpeg.exe" : "ffmpeg");
+    const ffprobe = path.join(dir, process.platform === "win32" ? "ffprobe.exe" : "ffprobe");
     const ok = await Promise.all([access(ffmpeg, constants.X_OK), access(ffprobe, constants.X_OK)]).then(() => true, () => false);
     if (!ok) continue;
     const { stdout } = await run(ffmpeg, ["-hide_banner", "-version"], signal, 5_000);
@@ -133,7 +133,7 @@ function ffmpegAdapters(ctx: AdapterContext, opts: FfmpegOptions): RegisteredAda
     inputTypes: ["video/*"],
     outputTypes: ["video/mp4"],
     transport: "local_worker",
-    platforms: ["darwin", "linux"],
+    platforms: ["darwin", "linux", "win32"],
     license: "user-owned",
     timeoutMs: 120_000,
   });
@@ -145,7 +145,7 @@ function ffmpegAdapters(ctx: AdapterContext, opts: FfmpegOptions): RegisteredAda
     inputTypes: ["video/*"],
     outputTypes: ["image/png"],
     transport: "local_worker",
-    platforms: ["darwin", "linux"],
+    platforms: ["darwin", "linux", "win32"],
     license: "user-owned",
     timeoutMs: 30_000,
   });

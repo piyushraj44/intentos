@@ -1,3 +1,6 @@
+import { LightStudy } from "./LightStudy";
+import { concepts } from "../../../../../shared/translation";
+import {advise,decisions,shield} from "../../../../../shared/advisor";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { PLAYTEST_HOST } from "../../shared/api";
 import { features, suggestOrder } from "../../shared/preference";
@@ -67,15 +70,50 @@ function BriefBar({ project, studio }: { project: Project; studio: Studio }) {
   );
 }
 
+function Advice({project,studio}:{project:Project;studio:Studio}){
+  const b=project.brief;
+  if(!b)return null;
+  const choices=decisions(b);
+  const result=advise(b.raw,choices,project.assistance), safeguards=shield([b.raw,...choices].join(" "));
+  const review=(data:object)=>void studio.apply(id=>api.review(id,{...data,version:project.version}));
+  return <section className="brief" aria-label="Engineering translation">
+    <label>Help level <select value={project.assistance??"auto"} onChange={e=>review({kind:"mode",value:e.target.value})}>
+      <option value="auto">Automatic</option><option value="guided">Guide me</option><option value="collaborative">Compare options</option><option value="technical">Direct control</option>
+    </select></label>
+    {(result.question?.id==="lighting"||result.hits.some(h=>/illumination|occlusion/.test(h.name)))&&<LightStudy/>}
+    {concepts(b,project.reviews).map(c=><div key={c.term}>
+      <b>{c.term}</b> · {c.decision==="pending"?"Possible interpretation":c.decision==="accept"?"Confirmed for the plan":c.decision==="dismiss"?"Dismissed":c.decision}
+      {c.decision!=="dismiss"&&<p>{c.explanation} {c.quote&&<small>From “{c.quote}”</small>}</p>}
+      {c.basis!=="choice"&&c.decision!=="excluded"&&(["accept","dismiss"] as const).map(value=><button key={value} type="button" className="btn small" aria-pressed={c.decision===value} onClick={()=>review({kind:"concept",term:c.term,value})}>{value==="accept"?"Keep in plan":"Dismiss"}</button>)}
+    </div>)}
+    {result.question?.id==="scroll"&&result.hits.map(h=><p key={h.name}><b>{h.name}</b> · Optional</p>)}
+    <details><summary>Why these suggestions?</summary>
+      <p>{result.mode==="guided"?"I’ll start with the main task and offer reversible defaults.":result.mode==="technical"?"Your explicit technical choices take priority.":"You can choose the effect before deciding how to implement it."}</p>
+    </details>
+    {result.explicit.length>0&&<p>Recognized terms: {result.explicit.join(", ")}</p>}
+    {choices.length>0&&<p>Direction: {choices.join(", ")}</p>}
+    {safeguards.length>0&&<details><summary>Security requirements · backend unverified</summary>{safeguards.map(r=><p key={r}>{r}</p>)}</details>}
+  </section>;
+}
+
 function Questions({ project, studio }: { project: Project; studio: Studio }) {
   if (!project.questions.length) return null;
   return (
     <section className="questions" aria-label="Questions">
-      {project.questions.map((q) => (
+      {project.questions.filter(q=>!project.spec||q.id!=="purpose").map((q) => (
         <div className="question" key={q.id} role="group" aria-labelledby={`q-${q.id}`}>
           <span className="qt" id={`q-${q.id}`}>
             {q.text}
           </span>
+          {q.id==="scroll"&&<div style={{display:"flex",flexWrap:"wrap",gap:12,width:"100%"}}>
+            {q.options.slice(0,3).map(o=><div key={o.id} style={{flex:"1 1 130px"}}>
+              <div tabIndex={0} aria-label={o.label+" preview"} style={{height:100,overflowY:"auto",scrollSnapType:o.id==="2"?"y mandatory":"none",scrollBehavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",border:"1px solid currentColor"}}>
+                {["01","02","03"].map((n,i)=><div key={n} style={{height:100,scrollSnapAlign:"start",position:"relative",padding:12,background:["#173d40","#365c61","#356370"][i],color:"white"}}>
+                  {o.id==="1"&&<span aria-hidden style={{position:"sticky",top:10,float:"right",fontSize:32}}>◒</span>}
+                  {n}<br/><button type="button" className="btn small" onClick={e=>e.currentTarget.parentElement!.parentElement!.scrollTo(0,(i+1)%3*100)}>{i===2?"Restart":"Next"}</button>
+                </div>)}
+              </div><small>{o.label}</small></div>)}
+          </div>}
           {q.options.map((o) => (
             <button key={o.id} type="button" className="btn small" aria-pressed={q.answer === o.id && q.answeredBy === "user"} onClick={() => void studio.apply((id) => api.answer(id, q.id, o.id))}>
               {o.label}
@@ -304,10 +342,14 @@ export function Workspace({ studio }: { studio: Studio }) {
     else setNote(r.resolution.message);
   };
 
+  if (project.questions.some(q=>q.id==="purpose"&&!q.answer)){
+    return <main className="stage plan" id="main"><h1>What would help most?</h1><Questions project={project} studio={studio}/><p>Product catalogues open here. Stock and customer credit need private storage, so you’ll get a plan for those.</p></main>;
+  }
   if (project.plan) {
     return (
       <main className="stage plan" id="main">
         <span className="tag cobalt">{project.plan.label}</span>
+        <Questions project={project} studio={studio}/><Advice project={project} studio={studio}/>
         <h1 style={{ fontSize: 32, margin: "12px 0" }}>{project.brief?.title}</h1>
         <p>IntentOS cannot build a {project.plan.kind} here yet. It can plan it and make some of the files on this device. No website was made from this request.</p>
         {project.plan.missingInputs.map((m) => (
@@ -352,6 +394,7 @@ export function Workspace({ studio }: { studio: Studio }) {
       <div className="main-col">
         {project.brief ? <BriefBar project={project} studio={studio} /> : null}
         <Questions project={project} studio={studio} />
+        <Advice project={project} studio={studio}/>
         {project.spec ? (
           <div className="toolbar" role="toolbar" aria-label="Site actions">
             <button type="button" className="btn small" aria-pressed={compare} onClick={() => setCompare(!compare)}>

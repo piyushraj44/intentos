@@ -1,4 +1,7 @@
-import { mkdirSync, readFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { pathToFileURL } from "node:url";
+import { mkdtempSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { LAYOUTS, SAMPLE_GOAL, SAMPLE_SHOP, SAMPLE_TOURNAMENT, type Layout, type SiteSpec } from "@intentos/contracts";
 import { describe, expect, it } from "vitest";
@@ -6,8 +9,7 @@ import { renderSiteHTML } from "../src";
 import { ALL } from "../test/fixtures";
 import { messages, mountInHost, NONCE, sendHost, withPage, writeHtml, type Msg } from "./harness";
 
-const SHOTS = "/tmp/intentos-shots/renderer";
-mkdirSync(SHOTS, { recursive: true });
+const SHOTS = mkdtempSync(join(tmpdir(), "intentos-shots-renderer-"));
 const axeSource = readFileSync(createRequire(import.meta.url).resolve("axe-core/axe.min.js"), "utf8");
 const playtest = (spec: SiteSpec, goal = SAMPLE_GOAL as typeof SAMPLE_GOAL | null) => renderSiteHTML(spec, { mode: "playtest", nonce: NONCE, goal, assets: { courtSvg: null } });
 const events = (ms: Msg[]) => ms.filter((m) => m.kind === "event").map((m) => m.event!);
@@ -19,7 +21,7 @@ describe("layouts in a real browser", () => {
     await withPage({ bypassCSP: false }, async (page, errors) => {
       for (const width of [360, 768, 1440]) {
         await page.setViewportSize({ width, height: 900 });
-        await page.goto(`file://${file}`);
+        await page.goto(pathToFileURL(file).href);
         await page.waitForFunction(() => document.documentElement.classList.contains("io-ready"));
         await page.evaluate(() => document.fonts.ready);
         await page.screenshot({ path: `${SHOTS}/${layout}-${width}.png`, fullPage: true });
@@ -31,7 +33,7 @@ describe("layouts in a real browser", () => {
     await withPage({ bypassCSP: true, viewport: { width: 360, height: 800 } }, async (page) => {
       for (const width of [360, 1440]) {
         await page.setViewportSize({ width, height: 900 });
-        await page.goto(`file://${file}`);
+        await page.goto(pathToFileURL(file).href);
         await page.waitForTimeout(700);
         await page.addScriptTag({ content: axeSource });
         const violations = await page.evaluate(async () => {
@@ -71,7 +73,7 @@ describe("headline words", () => {
     await withPage({}, async (page) => {
       for (const width of [360, 768, 1440]) {
         await page.setViewportSize({ width, height: 900 });
-        await page.goto(`file://${file}`);
+        await page.goto(pathToFileURL(file).href);
         await page.waitForFunction(() => document.documentElement.classList.contains("io-ready"));
         await page.evaluate(() => document.fonts.ready);
         const split = await page.evaluate(() => {
@@ -101,7 +103,7 @@ describe("interactions", () => {
   it("saves and unsaves with the keyboard and shows the saved count", async () => {
     const file = writeHtml({ ...SAMPLE_TOURNAMENT, layout: "poster", primaryAction: { ...SAMPLE_TOURNAMENT.primaryAction, showLabel: true, feedback: "inline" } });
     await withPage({ viewport: { width: 1024, height: 800 } }, async (page) => {
-      await page.goto(`file://${file}`);
+      await page.goto(pathToFileURL(file).href);
       const first = page.locator("[data-act=primary]").first();
       for (let i = 0; i < 20; i++) {
         await page.keyboard.press("Tab");
@@ -126,7 +128,7 @@ describe("interactions", () => {
     for (const layout of ["shelf", "menu"] as const) {
       const file = writeHtml(ALL[layout]);
       await withPage({ viewport: { width: 1280, height: 900 } }, async (page) => {
-        await page.goto(`file://${file}`);
+        await page.goto(pathToFileURL(file).href);
         await page.getByRole("button", { name: "Under ₹100" }).click();
         const visible = await page.locator("[data-row]:visible").evaluateAll((els) => els.map((e) => (e as HTMLElement).dataset.row));
         expect(visible).toEqual(["masala-chai", "lemon-tea", "kashmiri-kahwa"]);
@@ -146,7 +148,7 @@ describe("interactions", () => {
     for (const layout of LAYOUTS.content) {
       const file = writeHtml(ALL[layout]);
       await withPage({ viewport: { width: 1280, height: 900 } }, async (page) => {
-        await page.goto(`file://${file}`);
+        await page.goto(pathToFileURL(file).href);
         await page.locator("[data-act=primary]").first().click();
         expect(await page.locator("[data-act=primary]").first().getAttribute("aria-pressed")).toBe("true");
         expect(await page.locator("[data-rsvp-done]").first().isVisible()).toBe(true);
@@ -294,11 +296,11 @@ describe("motion, assets and offline export", () => {
       const blocked: string[] = [];
       await page.route("**/*", (route) => {
         const url = route.request().url();
-        if (url === `file://${file}`) return route.continue();
+        if (url === pathToFileURL(file).href) return route.continue();
         blocked.push(url);
         return route.abort();
       });
-      await page.goto(`file://${file}`);
+      await page.goto(pathToFileURL(file).href);
       await page.getByRole("button", { name: "Cold drinks" }).click();
       await page.locator("[data-act=primary][data-target=matcha-latte]").click();
       expect(await page.locator("[data-count]").first().textContent()).toBe("1");
@@ -320,7 +322,7 @@ describe("motion, assets and offline export", () => {
           },
         });
       });
-      await page.goto(`file://${file}`);
+      await page.goto(pathToFileURL(file).href);
       await page.locator("[data-act=primary][data-target=m1]").click();
       expect(await page.locator("[data-act=primary][data-target=m1]").getAttribute("aria-pressed")).toBe("true");
       expect(await page.locator("[data-storage-note]").isVisible()).toBe(true);

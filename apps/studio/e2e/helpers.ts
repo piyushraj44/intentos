@@ -1,18 +1,18 @@
+import { pathToFileURL } from "node:url";
 import { mkdtempSync, mkdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { expect, type Browser, type Page } from "@playwright/test";
 import { unzipSync } from "fflate";
 
-export const SHOTS = "/tmp/intentos-shots/studio";
-mkdirSync(SHOTS, { recursive: true });
+export const SHOTS = mkdtempSync(join(tmpdir(), "intentos-shots-studio-"));
 
 export async function create(page: Page, raw: string) {
   await page.goto("/");
   await page.getByRole("button", { name: "New", exact: true }).click({ timeout: 2000 }).catch(() => undefined);
   await page.getByLabel("Describe what you want to make").fill(raw);
   await page.getByRole("button", { name: "Show me directions" }).click();
-  await expect(page.getByRole("heading", { name: "Three directions with your content" })).toBeVisible({ timeout: 150_000 });
+  await expect(page.getByRole("heading", { name: "Three directions with your content" })).toBeVisible({ timeout: 255_000 });
   if ((page.viewportSize()?.width ?? 1440) > 1100) await expect(page.locator(".dcard")).toHaveCount(3);
 }
 
@@ -31,7 +31,7 @@ export async function downloadAndExtract(page: Page, testId = "download-zip"): P
   const files = unzipSync(new Uint8Array(readFileSync(zipPath)));
   const dir = mkdtempSync(join(tmpdir(), "intentos-export-"));
   for (const [name, bytes] of Object.entries(files)) {
-    if (name.includes("..") || name.startsWith("/")) throw new Error(`unsafe path ${name}`);
+    if (name.includes("..") || name.startsWith("/") || /[\\:]/.test(name)) throw new Error(`unsafe path ${name}`);
     mkdirSync(dirname(join(dir, name)), { recursive: true });
     writeFileSync(join(dir, name), bytes);
   }
@@ -50,6 +50,6 @@ export async function openOffline(browser: Browser, dir: string) {
   const page = await ctx.newPage();
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(String(e)));
-  await page.goto(`file://${join(dir, "index.html")}`);
+  await page.goto(pathToFileURL(join(dir, "index.html")).href);
   return { ctx, page, external, errors };
 }

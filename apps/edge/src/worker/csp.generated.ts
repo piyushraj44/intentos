@@ -1,1 +1,1 @@
-export const RUNTIME_SCRIPT_HASH = "'sha256-IQybD9qJvurJQ/IVroEcEW204bbTKeDhQiiLJNT6yI0='";
+export const RUNTIME_SCRIPT_HASH = "'sha256-lRfzIVz/TXvf2FaYp0KJKPNzP9e1RR8leHiwAYURQKw='";

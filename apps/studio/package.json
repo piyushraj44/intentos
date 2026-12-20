@@ -23,6 +23,7 @@
     "@intentos/renderer": "0.1.0",
     "fastify": "5.12.10",
     "fflate": "0.8.4",
+    "parse5": "7.3.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "tsx": "4.23.16",

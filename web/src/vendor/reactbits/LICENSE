@@ -1,0 +1,10 @@
+The components in this folder are adapted from React Bits (https://reactbits.dev,
+https://github.com/DavidHDev/react-bits): GradientASCII, SignalOrb and RefineFrame.
+Each file notes what Intentos changed.
+
+Copyright (c) 2026 David Haz
+
+React Bits is licensed under the MIT License with the Commons Clause.
+Using these components inside an application is permitted. Selling or
+redistributing the components themselves (on their own or as part of a
+component library or kit) is not. See the upstream LICENSE.md for the full text.

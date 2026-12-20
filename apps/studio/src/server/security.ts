@@ -52,8 +52,9 @@ export function sessionCookie(token: string): string {
 const MUTATING = new Set(["POST", "PUT", "PATCH", "DELETE"]);
 
 export function needsSession(req: FastifyRequest): boolean {
-  const url = req.url.split("?")[0]!;
-  return MUTATING.has(req.method) || /\/export(\.zip)?$|\/public-spec$|\/next-task$/.test(url);
+  // Use the matched route so URL encoding cannot bypass the check.
+  const route = req.routeOptions.url ?? "";
+  return MUTATING.has(req.method) || (route.startsWith("/api/") && route !== "/api/status");
 }
 
 export function installSecurity(app: FastifyInstance, opts: SecurityOptions): void {
@@ -66,7 +67,7 @@ export function installSecurity(app: FastifyInstance, opts: SecurityOptions): vo
     const host = req.headers.host ?? "";
     if (!hosts.has(host)) return deny(reply, 421, "unexpected host");
     const origin = req.headers.origin;
-    if (origin !== undefined && !origins.has(origin)) return deny(reply, 403, "unexpected origin");
+    if (origin !== undefined && (!origins.has(origin) || origin !== `http://${host}`)) return deny(reply, 403, "unexpected origin");
     if (needsSession(req)) {
       if (MUTATING.has(req.method) && origin === undefined && req.headers["sec-fetch-site"] !== "same-origin") return deny(reply, 403, "missing origin");
       const got = cookieValue(req.headers.cookie, COOKIE);
@@ -75,6 +76,7 @@ export function installSecurity(app: FastifyInstance, opts: SecurityOptions): vo
   });
 
   app.addHook("onSend", async (_req, reply, payload) => {
+    if (_req.routeOptions.url?.startsWith("/api/")) reply.header("cache-control", "no-store");
     reply.header("content-security-policy", csp);
     reply.header("x-content-type-options", "nosniff");
     reply.header("referrer-policy", "no-referrer");

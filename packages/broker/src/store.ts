@@ -111,5 +111,11 @@ export class ArtifactStore {
 async function atomicWrite(target: string, bytes: Uint8Array): Promise<void> {
   const tmp = `${target}.${randomUUID()}.tmp`;
   await writeFile(tmp, bytes, { flag: "wx" });
-  await rename(tmp, target);
+  for(let retry=0;;retry++){
+    try { await rename(tmp, target); break; }
+    catch(e){
+      if(process.platform!=="win32" || retry>=7 || !["EPERM","EBUSY","EACCES"].includes((e as NodeJS.ErrnoException).code??""))throw e;
+      await new Promise(resolve=>setTimeout(resolve,10*(retry+1)));
+    }
+  }
 }

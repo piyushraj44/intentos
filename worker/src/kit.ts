@@ -29,7 +29,7 @@ const SKILL_BY_HIT: Record<string, Skill> = {
   maximum_tokens: { name: "Run to acceptance", why: "no effort cap; finish when the check passes" },
   git_thing: { name: "Small-commit git workflow", why: "the user asked for the git thing" },
   optimus_prime: { name: "Quality review", why: "the user wants the highest quality bar" },
-  not_sam_altman: { name: "Hands-off user", why: "the user is not technical and will not edit code" },
+  not_sam_altman: { name: "Hands-off user", why: "the user requested hands-off assistance" },
 };
 
 const SKILL_BY_TOPIC: { pattern: RegExp; skill: Skill }[] = [
@@ -39,22 +39,7 @@ const SKILL_BY_TOPIC: { pattern: RegExp; skill: Skill }[] = [
   { pattern: /blender|\b3d\b|photorealis|\brender/i, skill: { name: "3D modelling (Blender)", why: "the request involves 3D rendering" } },
 ];
 
-interface McpServer {
-  key: string;
-  config: Record<string, unknown>;
-}
-
-const MCP_GIT: McpServer = { key: "git", config: { command: "uvx", args: ["mcp-server-git"] } };
-const MCP_GITHUB: McpServer = {
-  key: "github",
-  config: { type: "http", url: "https://api.githubcopilot.com/mcp/", headers: { Authorization: "Bearer ${GITHUB_PERSONAL_ACCESS_TOKEN}" } },
-};
-const MCP_PLAYWRIGHT: McpServer = { key: "playwright", config: { command: "npx", args: ["@playwright/mcp@latest"] } };
-const MCP_BLENDER: McpServer = { key: "blender", config: { command: "uvx", args: ["blender-mcp"] } };
-const MCP_SUPABASE: McpServer = {
-  key: "supabase",
-  config: { command: "npx", args: ["-y", "@supabase/mcp-server-supabase@latest"], env: { SUPABASE_ACCESS_TOKEN: "${SUPABASE_ACCESS_TOKEN}" } },
-};
+interface McpServer { key: string }
 
 function bullets(items: string[]): string {
   return items.map((i) => `- ${i}`).join("\n");
@@ -121,28 +106,24 @@ export function pickMcpServers(input: KitInput): McpServer[] {
   const ids = new Set(input.hits.map((h) => h.id));
   const text = topicText(input.draft);
   const out: McpServer[] = [];
-  if (ids.has("git_thing")) out.push(MCP_GIT, MCP_GITHUB);
-  if (ids.has("gauntlet_loop") || /\breact\b|website|web app|frontend/i.test(text)) out.push(MCP_PLAYWRIGHT);
-  if (/blender/i.test(text)) out.push(MCP_BLENDER);
-  if (/supabase/i.test(text)) out.push(MCP_SUPABASE);
+  if (ids.has("git_thing")) out.push({ key: "git" }, { key: "github" });
+  if (ids.has("gauntlet_loop") || /\breact\b|website|web app|frontend/i.test(text)) out.push({ key: "playwright" });
+  if (/blender/i.test(text)) out.push({ key: "blender" });
+  if (/supabase/i.test(text)) out.push({ key: "supabase" });
   return out;
 }
 
 function mcpJson(input: KitInput): string {
-  const mcpServers: Record<string, unknown> = {};
-  for (const s of pickMcpServers(input)) mcpServers[s.key] = s.config;
-  return (
-    JSON.stringify(
-      { _note: "Suggested MCP servers. Values like ${NAME} are environment variable placeholders; set them yourself.", mcpServers },
-      null,
-      2,
-    ) + "\n"
-  );
+  return JSON.stringify({
+    _note: "Review packages and pin versions. Isolate each server, limit file and network access and approve writes separately.",
+    candidates: pickMcpServers(input).map(server => server.key),
+    mcpServers: {},
+  }, null, 2) + "\n";
 }
 
 export function buildKit(input: KitInput): KitFile[] {
   return [
-    { path: "AGENTS.md", content: agentsMd(input) },
+    { path: "AGENTS.review.md", content: agentsMd(input) },
     { path: "skills.md", content: skillsMd(input) },
     { path: "mcp.example.json", content: mcpJson(input) },
   ];

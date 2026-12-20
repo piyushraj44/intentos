@@ -1,3 +1,6 @@
+import { openTerms, proposal } from "../../../../shared/openTerms";
+import { retrieveLocal } from "../../../../shared/retrievalLocal";
+import { advise } from "../../../../shared/advisor";
 import { BriefSchema, type Brief, type Constraint, type Domain } from "@intentos/contracts";
 import { COLOUR_WORDS } from "../shared/color";
 import type { ModelAttempt } from "../shared/project";
@@ -72,7 +75,7 @@ export function mergeWire(m: ManualFacts, wire: BriefWire): { brief: Brief; kind
   const outsideByModel = wire.deliverable !== "website" && wire.deliverable !== "other" ? (wire.deliverable as OutsideKind) : null;
   const kind = m.kind ?? (outsideByModel && evidenced(raw, outsideByModel) ? outsideByModel : null);
   let domain: Domain = kind ? "content" : wire.siteKind;
-  if (!kind && domain !== "content" && scores[domain] === 0 && m.brief.domain !== "content") {
+  if (!kind && domain !== "content" && scores[domain] === 0) {
     notes.push(`The model said ${domain}, but nothing in your words points to it; kept ${m.brief.domain}.`);
     domain = m.brief.domain;
   }
@@ -96,13 +99,16 @@ export function mergeWire(m: ManualFacts, wire: BriefWire): { brief: Brief; kind
   const mustHave: Constraint[] = m.brief.domain === domain ? [...m.brief.mustHave] : manualForDomain(m, domain).mustHave;
   for (const x of wire.mustHave) {
     if (mustHave.some((y) => sameText(y.text, x)) || x.toLowerCase().includes(title.toLowerCase()) || /^(name|title|site|website)\s*:/i.test(x)) continue;
-    if (avoid.some((a) => sameText(a.text.replace(/^no\s+/i, ""), x))) continue;
+    if (!raw.toLowerCase().includes(x.toLowerCase()) || negatedInRaw(raw,x) || avoid.some((a) => sameText(a.text.replace(/^no\s+/i, ""), x))) continue;
     mustHave.push({ text: x.slice(0, 160), evidence: x.slice(0, 200), confidence: evidenced(raw, x) ? "stated" : "inferred", scope: "content" });
   }
   const constraints: Constraint[] = [...m.brief.constraints];
+  for (const m of openTerms(raw,wire.mappings)) {
+    constraints.push({text:proposal(m),evidence:m.quote,confidence:"inferred",scope:"platform"});
+  }
   for (const st of wire.style) {
-    if (constraints.some((c) => sameText(c.text, st))) continue;
-    constraints.push({ text: st.slice(0, 160), evidence: st.slice(0, 200), confidence: evidenced(raw, st) ? "stated" : "inferred", scope: "design" });
+    if (negatedInRaw(raw,st)||constraints.some((c) => sameText(c.text, st))) continue;
+    constraints.push({ text: st.slice(0, 160), evidence: st.slice(0, 200), confidence: raw.toLowerCase().includes(st.toLowerCase()) ? "stated" : "inferred", scope: "design" });
   }
   const uncertain = [...m.brief.uncertain, ...wire.questions.map((q) => `Open question: ${q}`)];
   const assumptions = [...m.brief.assumptions, ...wire.assumptions];
@@ -115,7 +121,7 @@ export function mergeWire(m: ManualFacts, wire: BriefWire): { brief: Brief; kind
     outsideRenderer: kind !== null,
     title,
     audience: (wire.audience.trim() || m.brief.audience).slice(0, 160),
-    goal: (wire.goal.trim().split(/\s+/).length >= 3 && !STYLE_ONLY.test(wire.goal) ? wire.goal.trim() : m.brief.goal).slice(0, 200),
+    goal: (evidenced(raw,wire.goal) && !negatedInRaw(raw,wire.goal) && wire.goal.trim().split(/\s+/).length >= 3 && !STYLE_ONLY.test(wire.goal) ? wire.goal.trim() : m.brief.goal).slice(0, 200),
     mustHave: mustHave.slice(0, 16),
     avoid: avoid.slice(0, 16),
     constraints: constraints.slice(0, 16),
@@ -172,16 +178,18 @@ export async function interpret(raw: string, opts: InterpretOptions): Promise<In
     return { brief: m.brief, kind: m.kind, attempts: [], notes };
   }
   const attempts: ModelAttempt[] = [];
+  const hints = await retrieveLocal(m.brief.raw,4);
+  if(opts.signal.aborted)throw Object.assign(new Error("cancelled"),{attempts,aborted:true});
   const messages: ChatMessage[] = [
     { role: "system", content: TRANSLATOR_INSTRUCTION },
-    { role: "user", content: JSON.stringify({ request: m.brief.raw }) },
+    { role: "user", content: JSON.stringify({ request: m.brief.raw, unverifiedReferenceTitles:hints.map(h=>h.name.slice(0,70)), optionalEngineeringSuggestions:advise(m.brief.raw).instructions.slice(0,3) }) },
   ];
   let errors: string[] = [];
   for (let n = 1; n <= 2; n++) {
     const a = attemptFrom(n, n === 1 ? "brief" : "brief-repair", opts.model, opts.digest, new Date().toISOString());
     const t0 = performance.now();
     try {
-      const r = await untilAborted(opts.client.chat({ model: opts.model, messages, format: BRIEF_WIRE_JSON_SCHEMA, signal: opts.signal }), opts.signal);
+      const r = await untilAborted(opts.client.chat({ model: opts.model, messages, format: BRIEF_WIRE_JSON_SCHEMA, numPredict: 1280, signal: opts.signal }), opts.signal);
       Object.assign(a, {
         done_reason: r.done_reason,
         prompt_eval_count: r.prompt_eval_count,

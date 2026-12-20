@@ -5,6 +5,7 @@ import { speak, transcribe } from "./audio";
 import type { AiRun } from "./intent";
 import { createEngineProbe, intentRunner } from "./intent-backend";
 import { refine } from "./refine";
+import { readReference, REFERENCE_LIMITS } from "./reference";
 import { leaderboard, logRun, runRow, storeConfig } from "./store";
 import { audioContentType, LIMITS, parseRefineRequest, parseSpeakRequest } from "./validate";
 
@@ -14,21 +15,36 @@ const aiRun = (env: Env): AiRun => (model, input) => (env.AI.run as (m: string, 
 
 const probeEngines = createEngineProbe();
 
+function requireProvider(req: Request, env: Env, provider: "cloud" | "local" | "rules"): void {
+  if (req.headers.get("x-intentos-provider") !== provider) throw new HttpError(403, "Confirm the selected provider first.");
+  if (provider === "cloud" && (env.ALLOW_WORKERS_AI !== "true" || !env.AI)) throw new HttpError(503, "Workers AI disabled by operator.");
+  if (provider === "local" && !env.INTENT_ENDPOINT_URL?.trim()) throw new HttpError(503, "Tunnel unavailable. No cloud fallback.");
+}
+
 const routes: Record<string, { method: string; handler: Handler }> = {
   "/api/refine": {
     method: "POST",
     handler: async (req, env, ctx) => {
       const body = parseRefineRequest(await readJson(req, LIMITS.refineBodyBytes));
+      requireProvider(req, env, body.engine ?? "cloud");
       const { report, diagnostics } = await refine(intentRunner(env, aiRun(env), body.engine ?? "cloud"), body);
-      ctx.waitUntil(logRun(storeConfig(env), runRow(body.name, report)).catch((e) => console.error("log failed", e)));
+      if (req.headers.get("x-intentos-leaderboard") === "publish") {
+        ctx.waitUntil(logRun(storeConfig(env), runRow(body.name, report)).catch(() => console.error("log failed")));
+      }
       return json(report, 200, { "x-intentos-diagnostics": JSON.stringify(diagnostics).replace(/[^\x20-\x7e]/g, "?") });
     },
   },
   "/api/transcribe": {
     method: "POST",
     handler: async (req, env) => {
-      audioContentType(req);
+      const format = audioContentType(req);
+      requireProvider(req, env, "cloud");
       const audio = await readBody(req, LIMITS.audioBytes);
+      const header = String.fromCharCode(...audio.subarray(0, 12));
+      const valid = format === "audio/wav"
+        ? header.startsWith("RIFF") && header.slice(8) === "WAVE"
+        : header.startsWith("\x1a\x45\xdf\xa3");
+      if (!valid) throw new HttpError(415, "Audio header does not match its type.");
       return json(await transcribe(aiRun(env), audio));
     },
   },
@@ -36,8 +52,18 @@ const routes: Record<string, { method: string; handler: Handler }> = {
     method: "POST",
     handler: async (req, env) => {
       const { text } = parseSpeakRequest(await readJson(req, LIMITS.speakBodyBytes));
+      requireProvider(req, env, "cloud");
       const audio = await speak(aiRun(env), text);
       return new Response(audio, { headers: { "content-type": "audio/mpeg", "cache-control": "no-store" } });
+    },
+  },
+  "/api/reference": {
+    method: "POST",
+    handler: async (req) => {
+      const body = (await readJson(req, REFERENCE_LIMITS.bodyBytes)) as { url?: unknown } | null;
+      if (!body || typeof body.url !== "string" || !body.url.trim() || body.url.length > 2000) throw new HttpError(400, "url must be a non-empty string");
+      if (req.headers.get("x-intentos-reference") !== "consented") throw new HttpError(403, "Confirm reading the link first.");
+      return json(await readReference(body.url));
     },
   },
   "/api/engines": {
@@ -67,10 +93,20 @@ export default {
       return res;
     }
     try {
+      if(req.method==="POST"){
+        const origin = req.headers.get("origin");
+        if ((origin !== null && origin !== url.origin) || req.headers.get("sec-fetch-site") === "cross-site") return errorResponse(403,"Use the app directly.");
+        const ip=req.headers.get("cf-connecting-ip");
+        if(ip && !env.REFINE_LIMIT)return errorResponse(503,"Usage guard unavailable");
+        if(env.REFINE_LIMIT){
+          const gate=await env.REFINE_LIMIT.limit({key:ip??"development"});
+          if(!gate.success)return errorResponse(429,"Too many requests. Please wait a minute.");
+        }
+      }
       return await route.handler(req, env, ctx);
     } catch (e) {
       if (e instanceof HttpError) return errorResponse(e.status, e.message);
-      console.error("unhandled", e);
+      console.error("request failed", url.pathname);
       return errorResponse(500, "Internal error");
     }
   },

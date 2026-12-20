@@ -1,0 +1,186 @@
+{
+  "topOneOrAbstain": 24,
+  "total": 24,
+  "rows": [
+    {
+      "input": "the hills should lag behind the hero when the screen moves",
+      "expected": "Parallax scrolling",
+      "results": [
+        "Parallax scrolling"
+      ],
+      "correct": true
+    },
+    {
+      "input": "clouds in the background should drift at half the speed of the player",
+      "expected": "Parallax scrolling",
+      "results": [
+        "Parallax scrolling"
+      ],
+      "correct": true
+    },
+    {
+      "input": "distant mountains move slower than nearby bushes",
+      "expected": "Parallax scrolling",
+      "results": [
+        "Parallax scrolling"
+      ],
+      "correct": true
+    },
+    {
+      "input": "a blue floor should tint the roof with bounced light",
+      "expected": "Global illumination",
+      "results": [
+        "Global illumination"
+      ],
+      "correct": true
+    },
+    {
+      "input": "sunlight bounces back from the carpet",
+      "expected": "Global illumination",
+      "results": [
+        "Global illumination"
+      ],
+      "correct": true
+    },
+    {
+      "input": "light one wall and let it color the other",
+      "expected": "Global illumination",
+      "results": [
+        "Global illumination"
+      ],
+      "correct": true
+    },
+    {
+      "input": "make the seams where objects touch darker",
+      "expected": "Ambient occlusion",
+      "results": [
+        "Ambient occlusion"
+      ],
+      "correct": true
+    },
+    {
+      "input": "the bottom of the couch needs a little shade where it meets the ground",
+      "expected": "Ambient occlusion",
+      "results": [
+        "Ambient occlusion"
+      ],
+      "correct": true
+    },
+    {
+      "input": "can the corners be a bit darker",
+      "expected": "Ambient occlusion",
+      "results": [
+        "Ambient occlusion"
+      ],
+      "correct": true
+    },
+    {
+      "input": "blur the view behind my actor",
+      "expected": "Depth of field",
+      "results": [
+        "Depth of field"
+      ],
+      "correct": true
+    },
+    {
+      "input": "my bad guy should study my habits",
+      "expected": "Player modeling",
+      "results": [
+        "Player modeling"
+      ],
+      "correct": true
+    },
+    {
+      "input": "a monster that remembers my usual route",
+      "expected": "Player modeling",
+      "results": [
+        "Player modeling"
+      ],
+      "correct": true
+    },
+    {
+      "input": "delay the search till the user pauses typing",
+      "expected": "Debouncing",
+      "results": [
+        "Debouncing"
+      ],
+      "correct": true
+    },
+    {
+      "input": "never bill the same order twice",
+      "expected": "Idempotency",
+      "results": [
+        "Idempotency"
+      ],
+      "correct": true
+    },
+    {
+      "input": "reuse projectiles instead of allocating them each shot",
+      "expected": "Object pooling",
+      "results": [
+        "Object pooling"
+      ],
+      "correct": true
+    },
+    {
+      "input": "keep it functional with no signal",
+      "expected": "Offline-first",
+      "results": [
+        "Offline-first"
+      ],
+      "correct": true
+    },
+    {
+      "input": "load photos as they come into view",
+      "expected": "Lazy loading",
+      "results": [
+        "Lazy loading"
+      ],
+      "correct": true
+    },
+    {
+      "input": "make music quieter when the presenter speaks",
+      "expected": "Audio ducking",
+      "results": [
+        "Audio ducking"
+      ],
+      "correct": true
+    },
+    {
+      "input": "a portfolio for university students",
+      "expected": null,
+      "results": [],
+      "correct": true
+    },
+    {
+      "input": "please fix it",
+      "expected": null,
+      "results": [],
+      "correct": true
+    },
+    {
+      "input": "no bloom or motion blur",
+      "expected": null,
+      "results": [],
+      "correct": true
+    },
+    {
+      "input": "shopping app for my family",
+      "expected": null,
+      "results": [],
+      "correct": true
+    },
+    {
+      "input": "the site needs to look better",
+      "expected": null,
+      "results": [],
+      "correct": true
+    },
+    {
+      "input": "do not add parallax",
+      "expected": null,
+      "results": [],
+      "correct": true
+    }
+  ]
+}

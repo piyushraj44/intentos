@@ -47,7 +47,7 @@ export function installVoice(app: FastifyInstance, opts: VoiceOptions, bus: Even
     let language = "en";
     let error: string | null = null;
     try {
-      const res = await f(opts.url, { method: "POST", headers: { "content-type": ct.split(";")[0]! }, body: new Uint8Array(audio), signal: AbortSignal.timeout(opts.timeoutMs ?? 30_000), redirect: "error" });
+      const res = await f(opts.url, { method: "POST", headers: { "content-type": ct.split(";")[0]!, "x-intentos-provider": "cloud" }, body: new Uint8Array(audio), signal: AbortSignal.timeout(opts.timeoutMs ?? 30_000), redirect: "error" });
       if (!res.ok) error = `the speech service answered ${res.status}`;
       else {
         const raw = await res.text();

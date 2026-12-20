@@ -1,12 +1,13 @@
-import { mkdirSync, readFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { mkdtempSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { describe, expect, it } from "vitest";
 import { NO_WEBGL, toContact, untilPhaseLeaves, withSession, type Session } from "./harness";
 
-const SHOTS = "/tmp/intentos-shots/practice";
-mkdirSync(SHOTS, { recursive: true });
+const SHOTS = mkdtempSync(join(tmpdir(), "intentos-shots-practice-"));
 const axeSource = readFileSync(createRequire(import.meta.url).resolve("axe-core/axe.min.js"), "utf8");
 
 const clean = (s: Session) => {
@@ -116,7 +117,7 @@ describe("practice scene in system Chrome", () => {
   });
 
   it("exports a GLB that reloads with GLTFLoader with the right meshes and court bounds", async () => {
-    const out = "/tmp/intentos-shots/practice/intentos-practice-court.glb";
+    const out = join(SHOTS, "intentos-practice-court.glb");
     let meshCount = 0;
     await withSession({}, async (s) => {
       await s.hook((h) => h.manual(true));

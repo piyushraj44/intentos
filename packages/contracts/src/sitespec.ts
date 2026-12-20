@@ -132,6 +132,7 @@ export type Goal = z.infer<typeof GoalSchema>;
 export const SiteSpecSchema = z
   .strictObject({
     schemaVersion: z.literal(SCHEMA_VERSION),
+    scroll: z.enum(["glide","depth","snap"]).optional(),
     id,
     revision: z.number().int().nonnegative(),
     domain: DomainSchema,

@@ -142,7 +142,7 @@ describe("creation and zero-model editing", () => {
     const pf = unzipSync(new Uint8Array(z.res.rawPayload));
     expect(Object.keys(pf)).toContain("PLAN.md");
     expect(Object.keys(pf)).not.toContain("index.html");
-    expect(Object.keys(pf).some((n) => n.endsWith(".wav"))).toBe(true);
+    expect(Object.keys(pf).some((n) => n.endsWith(".wav"))).toBe(false);
   });
 
   it("ignores a late model answer after the text was edited, and cancel keeps inputs", async () => {

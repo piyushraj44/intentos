@@ -1,0 +1,210 @@
+{"i": 0, "terms": null, "raw": "```json\n[]\n```", "ms": 2999.4742999842856, "input": 65, "output": 6, "rss": 2872578048}
+{"i": 1, "terms": null, "raw": "```json\n[\n  \"scroll\",\n  \"update\"\n]\n```", "ms": 4580.736500007333, "input": 67, "output": 15, "rss": 2872745984}
+{"i": 2, "terms": null, "raw": "```json\n[]\n```", "ms": 1311.022400012007, "input": 92, "output": 6, "rss": 2880663552}
+{"i": 3, "terms": null, "raw": "```json\n[\"feed\"]\n```", "ms": 1580.532599997241, "input": 62, "output": 8, "rss": 2872369152}
+{"i": 4, "terms": null, "raw": "```json\n[\"split\", \"orders\", \"pages\", \"25\"]\n```", "ms": 3139.30869998876, "input": 63, "output": 18, "rss": 2877345792}
+{"i": 5, "terms": null, "raw": "```json\n[]\n```", "ms": 1108.1556999997701, "input": 66, "output": 6, "rss": 2871996416}
+{"i": 6, "terms": null, "raw": "```json\n[\n  \"folder\",\n  \"folder\"\n]\n```", "ms": 3946.3724000088405, "input": 106, "output": 15, "rss": 2882678784}
+{"i": 7, "terms": null, "raw": "```json\n[\n  \"adaptive layout\",\n  \"responsive design\"\n]\n```", "ms": 6139.376300008735, "input": 61, "output": 17, "rss": 2868137984}
+{"i": 8, "terms": null, "raw": "```json\n[]\n```", "ms": 3337.931199988816, "input": 66, "output": 6, "rss": 2872414208}
+{"i": 9, "terms": null, "raw": "```json\n[\"grey-placeholder-shapes\"]\n```", "ms": 3731.64790001465, "input": 61, "output": 11, "rss": 2868404224}
+{"i": 10, "terms": null, "raw": "```json\n[]\n```", "ms": 1203.301300003659, "input": 65, "output": 6, "rss": 2872303616}
+{"i": 11, "terms": null, "raw": "```json\n[]\n```", "ms": 1227.1280999993905, "input": 99, "output": 6, "rss": 2879397888}
+{"i": 12, "terms": null, "raw": "```json\n[\n  \"render\",\n  \"visible rows\"\n]\n```", "ms": 2770.769900002051, "input": 64, "output": 16, "rss": 2872918016}
+{"i": 13, "terms": null, "raw": "```json\n[]\n```", "ms": 1204.874299990479, "input": 73, "output": 6, "rss": 2872709120}
+{"i": 14, "terms": null, "raw": "```json\n[]\n```", "ms": 1162.9119999997783, "input": 64, "output": 6, "rss": 2872713216}
+{"i": 15, "terms": null, "raw": "```json\n[\"calm\", \"night\", \"sleep\"]\n```", "ms": 2816.809700016165, "input": 79, "output": 15, "rss": 2878009344}
+{"i": 16, "terms": null, "raw": "```json\n[]\n```", "ms": 1188.8322999875527, "input": 66, "output": 6, "rss": 2872508416}
+{"i": 17, "terms": null, "raw": "```json\n[\n  \"working forms\",\n  \"enhance with js\"\n]\n```", "ms": 3158.528200001456, "input": 63, "output": 19, "rss": 2877693952}
+{"i": 18, "terms": null, "raw": "```json\n[\"HTML rendering\", \"server-side rendering\", \"first load\"]\n```", "ms": 3182.834599982016, "input": 64, "output": 18, "rss": 2877632512}
+{"i": 19, "terms": null, "raw": "```json\n[]\n```", "ms": 1429.3662999989465, "input": 67, "output": 6, "rss": 2872348672}
+{"i": 20, "terms": null, "raw": "```json\n[]\n```", "ms": 1546.7458000057377, "input": 63, "output": 6, "rss": 2868387840}
+{"i": 21, "terms": null, "raw": "```json\n[]\n```", "ms": 1227.0691999874543, "input": 67, "output": 6, "rss": 2872303616}
+{"i": 22, "terms": null, "raw": "```json\n[]\n```", "ms": 1524.2111000115983, "input": 100, "output": 6, "rss": 2879401984}
+{"i": 23, "terms": null, "raw": "```json\n[]\n```", "ms": 1374.1321999987122, "input": 62, "output": 6, "rss": 2872721408}
+{"i": 24, "terms": null, "raw": "```json\n[\"open dialog\", \"stay within\"]\n```", "ms": 2653.2458000001498, "input": 62, "output": 13, "rss": 2872721408}
+{"i": 25, "terms": null, "raw": "```json\n[]\n```", "ms": 1917.3485000210349, "input": 66, "output": 6, "rss": 2872520704}
+{"i": 26, "terms": null, "raw": "```json\n[]\n```", "ms": 2434.18969999766, "input": 107, "output": 6, "rss": 2897489920}
+{"i": 27, "terms": null, "raw": "```json\n[\"checkout\", \"update\", \"announce\"]\n```", "ms": 3311.363699991489, "input": 61, "output": 14, "rss": 2868981760}
+{"i": 28, "terms": null, "raw": "```json\n[\n  \"button\"\n]\n```", "ms": 2096.508900023764, "input": 63, "output": 11, "rss": 2872705024}
+{"i": 29, "terms": null, "raw": "```json\n[]\n```", "ms": 1482.5251000002027, "input": 66, "output": 6, "rss": 2872512512}
+{"i": 30, "terms": null, "raw": "```json\n[]\n```", "ms": 1386.2808000121731, "input": 63, "output": 6, "rss": 2872508416}
+{"i": 31, "terms": null, "raw": "```json\n[]\n```", "ms": 1482.8475000103936, "input": 73, "output": 6, "rss": 2872320000}
+{"i": 32, "terms": null, "raw": "```json\n[]\n```", "ms": 1932.1945999981835, "input": 91, "output": 6, "rss": 2885001216}
+{"i": 33, "terms": null, "raw": "```json\n[\"freeze\", \"frames\"]\n```", "ms": 2550.9291000198573, "input": 63, "output": 11, "rss": 2868555776}
+{"i": 34, "terms": null, "raw": "```json\n[\"rattle\", \"view\", \"boss\"]\n```", "ms": 2954.899500007741, "input": 63, "output": 15, "rss": 2872483840}
+{"i": 35, "terms": null, "raw": "```json\n[]\n```", "ms": 1417.5754999741912, "input": 76, "output": 6, "rss": 2877853696}
+{"i": 36, "terms": null, "raw": "```json\n[\"territory\", \"enemy\", \"movement\", \"vision\"]\n```", "ms": 3483.6619999841787, "input": 65, "output": 18, "rss": 2873733120}
+{"i": 37, "terms": null, "raw": "```json\n[]\n```", "ms": 1422.3354999849107, "input": 100, "output": 6, "rss": 2879401984}
+{"i": 38, "terms": null, "raw": "```json\n[]\n```", "ms": 1663.6578000034206, "input": 64, "output": 6, "rss": 2872905728}
+{"i": 39, "terms": null, "raw": "```json\n[\"reuse-bullet-objects\"]\n```", "ms": 3139.423999993596, "input": 62, "output": 12, "rss": 2870296576}
+{"i": 40, "terms": null, "raw": "```json\n[]\n```", "ms": 1525.3299000032712, "input": 67, "output": 6, "rss": 2872291328}
+{"i": 41, "terms": null, "raw": "```json\n[\"bullet_path\", \"collisions\"]\n```", "ms": 2804.388000018662, "input": 64, "output": 13, "rss": 2872287232}
+{"i": 42, "terms": null, "raw": "```json\n[\n  \"constant-interval-simulate\"\n]\n```", "ms": 3521.3906000135466, "input": 63, "output": 16, "rss": 2866343936}
+{"i": 43, "terms": null, "raw": "```json\n[]\n```", "ms": 1413.329100003466, "input": 94, "output": 6, "rss": 2883387392}
+{"i": 44, "terms": null, "raw": "```json\n[]\n```", "ms": 1268.575599999167, "input": 65, "output": 6, "rss": 2873028608}
+{"i": 45, "terms": null, "raw": "```json\n[]\n```", "ms": 1402.8278999903705, "input": 62, "output": 6, "rss": 2872434688}
+{"i": 46, "terms": null, "raw": "```json\n[\"local_simulation\", \"server_acknowledgment\"]\n```", "ms": 3251.6554000030737, "input": 62, "output": 15, "rss": 2872410112}
+{"i": 47, "terms": null, "raw": "```json\n[]\n```", "ms": 1667.584100010572, "input": 69, "output": 6, "rss": 2872209408}
+{"i": 48, "terms": null, "raw": "```json\n[]\n```", "ms": 1692.7004999888595, "input": 63, "output": 6, "rss": 2868277248}
+{"i": 49, "terms": null, "raw": "```json\n[\"screen_shake\", \"impact_jump\"]\n```", "ms": 2943.754900014028, "input": 65, "output": 14, "rss": 2872209408}
+{"i": 50, "terms": null, "raw": "```json\n[\"cushion\", \"dark\", \"creases\"]\n```", "ms": 3588.619899994228, "input": 62, "output": 17, "rss": 2872147968}
+{"i": 51, "terms": null, "raw": "```json\n[]\n```", "ms": 1424.2274000134785, "input": 76, "output": 6, "rss": 2873524224}
+{"i": 52, "terms": null, "raw": "```json\n[]\n```", "ms": 1600.5502000043634, "input": 91, "output": 6, "rss": 2884857856}
+{"i": 53, "terms": null, "raw": "```json\n[\"glowing\", \"neon\", \"halo\", \"spills\", \"letters\"]\n```", "ms": 4625.987000006717, "input": 64, "output": 24, "rss": 2877722624}
+{"i": 54, "terms": null, "raw": "```json\n[\"streak\", \"fast-moving\", \"wheels\", \"exposure\"]\n```", "ms": 3693.9618999895174, "input": 63, "output": 21, "rss": 2876080128}
+{"i": 55, "terms": null, "raw": "```json\n[]\n```", "ms": 1122.3432999977376, "input": 69, "output": 6, "rss": 2872123392}
+{"i": 56, "terms": null, "raw": "```json\n[]\n```", "ms": 1060.9120999870356, "input": 65, "output": 6, "rss": 2872123392}
+{"i": 57, "terms": null, "raw": "```json\n[\n  \"light diffuses\",\n  \"wax\"\n]\n```", "ms": 2730.587600002764, "input": 64, "output": 18, "rss": 2873569280}
+{"i": 58, "terms": null, "raw": "```json\n[]\n```", "ms": 1155.1060999918263, "input": 94, "output": 6, "rss": 2877001728}
+{"i": 59, "terms": null, "raw": "```json\n[\"light patterns\", \"dancing\", \"pool floor\"]\n```", "ms": 2678.691000008257, "input": 63, "output": 17, "rss": 2866483200}
+{"i": 60, "terms": null, "raw": "```json\n[\"light\", \"dusty\", \"shaft\"]\n```", "ms": 2406.6554000019096, "input": 63, "output": 15, "rss": 2870378496}
+{"i": 61, "terms": null, "raw": "```json\n[]\n```", "ms": 1093.656099983491, "input": 64, "output": 6, "rss": 2872348672}
+{"i": 62, "terms": null, "raw": "```json\n[\"island\", \"mesh\", \"painting\"]\n```", "ms": 2532.364200014854, "input": 62, "output": 16, "rss": 2868219904}
+{"i": 63, "terms": null, "raw": "```json\n[\n  \"rebuild scan\",\n  \"clean loops\"\n]\n```", "ms": 3089.2833000107203, "input": 64, "output": 18, "rss": 2877407232}
+{"i": 64, "terms": null, "raw": "```json\n[\"PBR\", \"measured_roughness\"]\n```", "ms": 2847.953899996355, "input": 62, "output": 16, "rss": 2833117184}
+{"i": 65, "terms": null, "raw": "```json\n[\"transmission\", \"bananas\"]\n```", "ms": 2383.505599980708, "input": 85, "output": 13, "rss": 2842079232}
+{"i": 66, "terms": null, "raw": "```json\n[\"precompute\", \"texture\", \"versions\", \"distance\"]\n```", "ms": 3206.3188000174705, "input": 62, "output": 18, "rss": 2831384576}
+{"i": 67, "terms": null, "raw": "```json\n[\"ambient occlusion\", \"shallow depth of field\"]\n```", "ms": 3073.130400007358, "input": 64, "output": 17, "rss": 2842456064}
+{"i": 68, "terms": null, "raw": "```json\n[\n  \"replays\",\n  \"motion_blur\",\n  \"bloom\"\n]\n```", "ms": 8524.33519999613, "input": 64, "output": 23, "rss": 2838519808}
+{"i": 69, "terms": null, "raw": "```json\n[\"fringes\", \"lens\", \"frame\"]\n```", "ms": 5179.403799993452, "input": 65, "output": 16, "rss": 2838458368}
+{"i": 70, "terms": null, "raw": "```json\n[]\n```", "ms": 2183.966099983081, "input": 62, "output": 6, "rss": 2833145856}
+{"i": 71, "terms": null, "raw": "```json\n[]\n```", "ms": 1126.4591999934055, "input": 65, "output": 6, "rss": 2833133568}
+{"i": 72, "terms": null, "raw": "```json\n[]\n```", "ms": 2049.467199976789, "input": 96, "output": 6, "rss": 2840223744}
+{"i": 73, "terms": null, "raw": "```json\n[\n  \"fade\",\n  \"song\",\n  \"fade\",\n  \"in\"\n]\n```", "ms": 5759.219900006428, "input": 64, "output": 23, "rss": 2838855680}
+{"i": 74, "terms": null, "raw": "```json\n[]\n```", "ms": 2707.2415000002366, "input": 65, "output": 6, "rss": 2833534976}
+{"i": 75, "terms": null, "raw": "```json\n[\"cut-frequency\"]\n```", "ms": 3323.9992999879178, "input": 61, "output": 9, "rss": 2829598720}
+{"i": 76, "terms": null, "raw": "```json\n[]\n```", "ms": 3366.440199984936, "input": 92, "output": 6, "rss": 2840420352}
+{"i": 77, "terms": null, "raw": "```json\n[\"slow speech\", \"pitch\"]\n```", "ms": 4712.246600014623, "input": 61, "output": 12, "rss": 2829623296}
+{"i": 78, "terms": null, "raw": "```json\n[\n  \"mic_mute\",\n  \"level_threshold\"\n]\n```", "ms": 6441.335799987428, "input": 62, "output": 18, "rss": 2829426688}
+{"i": 79, "terms": null, "raw": "```json\n[]\n```", "ms": 2565.6871999963187, "input": 61, "output": 6, "rss": 2829410304}
+{"i": 80, "terms": null, "raw": "```json\n[\"squash\", \"peaks\", \"threshold\", \"4\", \"1\"]\n```", "ms": 6945.782199996756, "input": 66, "output": 22, "rss": 2838523904}
+{"i": 81, "terms": null, "raw": "```json\n[]\n```", "ms": 2753.6409000167623, "input": 65, "output": 6, "rss": 2833149952}
+{"i": 82, "terms": null, "raw": "```json\n[\n  \"boost\",\n  \"mid\"\n]\n```", "ms": 5417.081799998414, "input": 62, "output": 15, "rss": 2833154048}
+{"i": 83, "terms": null, "raw": "```json\n[]\n```", "ms": 3832.4141000048257, "input": 99, "output": 6, "rss": 2840240128}
+{"i": 84, "terms": null, "raw": "```json\n[\"delay\", \"reverb\"]\n```", "ms": 4408.468000008725, "input": 62, "output": 12, "rss": 2829627392}
+{"i": 85, "terms": null, "raw": "```json\n[\n  \"focus\",\n  \"note\"\n]\n```", "ms": 6026.341099990532, "input": 64, "output": 15, "rss": 2774466560}
+{"i": 86, "terms": null, "raw": "```json\n[]\n```", "ms": 2673.2005999947432, "input": 71, "output": 6, "rss": 2774519808}
+{"i": 87, "terms": null, "raw": "```json\n[\"technical_concepts\"]\n```", "ms": 6751.922299998114, "input": 80, "output": 10, "rss": 2556993536}
+{"i": 88, "terms": null, "raw": "```json\n[\n  \"day's shadows\",\n  \"interval shots\"\n]\n```", "ms": 7571.667999989586, "input": 67, "output": 18, "rss": 2556551168}
+{"i": 89, "terms": null, "raw": "```json\n[]\n```", "ms": 3298.698599974159, "input": 63, "output": 6, "rss": 2545303552}
+{"i": 90, "terms": null, "raw": "```json\n[]\n```", "ms": 3065.4904000111856, "input": 65, "output": 6, "rss": 2551296000}
+{"i": 91, "terms": null, "raw": "```json\n[]\n```", "ms": 2976.41420000582, "input": 62, "output": 6, "rss": 2549358592}
+{"i": 92, "terms": null, "raw": "```json\n[]\n```", "ms": 1331.7869000020437, "input": 67, "output": 6, "rss": 2551373824}
+{"i": 93, "terms": null, "raw": "```json\n[\n  \"trace\",\n  \"frame\",\n  \"actor\",\n  \"isolated\",\n  \"frame-by-frame\"\n]\n```", "ms": 5365.659000002779, "input": 64, "output": 30, "rss": 2556903424}
+{"i": 94, "terms": null, "raw": "```json\n[\"shadow\", \"highlight\", \"teal\", \"amber\"]\n```", "ms": 6655.233900004532, "input": 61, "output": 18, "rss": 2548199424}
+{"i": 95, "terms": null, "raw": "```json\n[\n  \"tighten\",\n  \"gap\"\n]\n```", "ms": 7232.436799997231, "input": 64, "output": 16, "rss": 2530873344}
+{"i": 96, "terms": null, "raw": "```json\n[]\n```", "ms": 5152.08060000441, "input": 64, "output": 6, "rss": 2530668544}
+{"i": 97, "terms": null, "raw": "```json\n[\n  \"two lines\",\n  \"one function\"\n]\n```", "ms": 7754.150299995672, "input": 90, "output": 17, "rss": 2539843584}
+{"i": 98, "terms": null, "raw": "```json\n[\"glyph\"]\n```", "ms": 3477.0104000053834, "input": 60, "output": 8, "rss": 2517749760}
+{"i": 99, "terms": null, "raw": "```json\n[]\n```", "ms": 4325.934099993901, "input": 61, "output": 6, "rss": 2521751552}
+{"i": 100, "terms": null, "raw": "```json\n[\n  \"align text baselines across columns to a common grid\"\n]\n```", "ms": 9496.225100010633, "input": 65, "output": 20, "rss": 2526900224}
+{"i": 101, "terms": null, "raw": "```json\n[]\n```", "ms": 3075.6047000177205, "input": 61, "output": 6, "rss": 2519605248}
+{"i": 102, "terms": null, "raw": "```json\n[\n  \"animation\",\n  \"slow\",\n  \"accelerate\"\n]\n```", "ms": 7060.028999985661, "input": 61, "output": 20, "rss": 2527416320}
+{"i": 103, "terms": null, "raw": "```json\n[]\n```", "ms": 3864.844100025948, "input": 91, "output": 6, "rss": 2538328064}
+{"i": 104, "terms": null, "raw": "```json\n[\n  \"ball\",\n  \"elongate\",\n  \"takeoff\"\n]\n```", "ms": 7956.860599981155, "input": 66, "output": 21, "rss": 2523656192}
+{"i": 105, "terms": null, "raw": "```json\n[\"merge\", \"duplicate\", \"customer\", \"records\"]\n```", "ms": 5963.286000012886, "input": 59, "output": 17, "rss": 2516246528}
+{"i": 106, "terms": null, "raw": "```json\n[]\n```", "ms": 3357.7830999856815, "input": 68, "output": 6, "rss": 2522230784}
+{"i": 107, "terms": null, "raw": "```json\n[\"dams\", \"dams\", \"dams\"]\n```", "ms": 6497.622000024421, "input": 84, "output": 17, "rss": 2526932992}
+{"i": 108, "terms": null, "raw": "```json\n[\n  \"automatically_flag\",\n  \"unusually_high_readings\"\n]\n```", "ms": 7389.117299986538, "input": 61, "output": 21, "rss": 2528301056}
+{"i": 109, "terms": null, "raw": "```json\n[\"labeling\", \"grouping\", \"customer\", \"similar\"]\n```", "ms": 7026.388500002213, "input": 61, "output": 19, "rss": 2516529152}
+{"i": 110, "terms": null, "raw": "```json\n[]\n```", "ms": 2887.3855999845546, "input": 63, "output": 6, "rss": 2516697088}
+{"i": 111, "terms": null, "raw": "```json\n[]\n```", "ms": 4712.793399987277, "input": 62, "output": 6, "rss": 2516598784}
+{"i": 112, "terms": null, "raw": "```json\n[]\n```", "ms": 2865.6240999989677, "input": 63, "output": 6, "rss": 2521255936}
+{"i": 113, "terms": null, "raw": "```json\n[]\n```", "ms": 1326.53739998932, "input": 65, "output": 6, "rss": 2523344896}
+{"i": 114, "terms": null, "raw": "```json\n[\"technical_concept\", \"text\", \"text\"]\n```", "ms": 3619.3528000148945, "input": 83, "output": 16, "rss": 2532331520}
+{"i": 115, "terms": null, "raw": "```json\n[]\n```", "ms": 1559.5644999993965, "input": 61, "output": 6, "rss": 2519855104}
+{"i": 116, "terms": null, "raw": "```json\n[\"stop training when validation stops improving\"]\n```", "ms": 2607.330400001956, "input": 61, "output": 13, "rss": 2519744512}
+{"i": 117, "terms": null, "raw": "```json\n[]\n```", "ms": 1412.6681000052486, "input": 62, "output": 6, "rss": 2523734016}
+{"i": 118, "terms": null, "raw": "```json\n[]\n```", "ms": 1318.4585999988485, "input": 66, "output": 6, "rss": 2523779072}
+{"i": 119, "terms": null, "raw": "```json\n[\n  \"reduce\",\n  \"features\",\n  \"two\",\n  \"dimensions\"\n]\n```", "ms": 4958.242799999425, "input": 64, "output": 23, "rss": 2529075200}
+{"i": 120, "terms": null, "raw": "```json\n[\n  \"repeated booking request\",\n  \"reservation total\"\n]\n```", "ms": 3768.967599986354, "input": 64, "output": 19, "rss": 2529185792}
+{"i": 121, "terms": null, "raw": "```json\n[]\n```", "ms": 1570.7433000206947, "input": 71, "output": 6, "rss": 2523889664}
+{"i": 122, "terms": null, "raw": "```json\n[]\n```", "ms": 1624.101299996255, "input": 98, "output": 6, "rss": 2530975744}
+{"i": 123, "terms": null, "raw": "```json\n[\n  \"read_replica\",\n  \"copy_changes\"\n]\n```", "ms": 3762.689199997112, "input": 63, "output": 18, "rss": 2536071168}
+{"i": 124, "terms": null, "raw": "```json\n[\n  \"partition\",\n  \"database\",\n  \"machine\",\n  \"customer\",\n  \"id\"\n]\n```", "ms": 4991.914399986854, "input": 63, "output": 27, "rss": 2525859840}
+{"i": 125, "terms": null, "raw": "```json\n[\"reuse\", \"open\", \"database\", \"connections\"]\n```", "ms": 3512.855600012699, "input": 59, "output": 17, "rss": 2524332032}
+{"i": 126, "terms": null, "raw": "```json\n[]\n```", "ms": 1547.1572000242304, "input": 69, "output": 6, "rss": 2524422144}
+{"i": 127, "terms": null, "raw": "```json\n[\"double wait after each failed retry\"]\n```", "ms": 3361.1369999998715, "input": 61, "output": 13, "rss": 2524475392}
+{"i": 128, "terms": null, "raw": "```json\n[\n  \"probe later\"\n]\n```", "ms": 2834.392699995078, "input": 64, "output": 12, "rss": 2524536832}
+{"i": 129, "terms": null, "raw": "```json\n[]\n```", "ms": 1634.4166999915615, "input": 88, "output": 6, "rss": 2527887360}
+{"i": 130, "terms": null, "raw": "```json\n[\"traffic distribution\", \"healthy servers\"]\n```", "ms": 3190.8709999988787, "input": 60, "output": 13, "rss": 2520547328}
+{"i": 131, "terms": null, "raw": "```json\n[\"image-serving\"]\n```", "ms": 2197.2956999961752, "input": 62, "output": 9, "rss": 2524532736}
+{"i": 132, "terms": null, "raw": "```json\n[\n  \"post\",\n  \"invoice\",\n  \"url\"\n]\n```", "ms": 4195.8663999976125, "input": 63, "output": 19, "rss": 2532507648}
+{"i": 133, "terms": null, "raw": "```json\n[]\n```", "ms": 1670.340100012254, "input": 67, "output": 6, "rss": 2524717056}
+{"i": 134, "terms": null, "raw": "```json\n[\"replay\", \"immutable\", \"state\"]\n```", "ms": 3383.476500021061, "input": 63, "output": 15, "rss": 2524692480}
+{"i": 135, "terms": null, "raw": "```json\n[\n  \"traffic-switching\",\n  \"environment-switching\"\n]\n```", "ms": 4597.909200005233, "input": 63, "output": 19, "rss": 2532691968}
+{"i": 136, "terms": null, "raw": "```json\n[\"release\", \"monitor\", \"errors\"]\n```", "ms": 3714.7247999964748, "input": 63, "output": 14, "rss": 2520887296}
+{"i": 137, "terms": null, "raw": "```json\n[\n  \"turn-on\",\n  \"deploy\"\n]\n```", "ms": 3839.141300006304, "input": 63, "output": 16, "rss": 2524069888}
+{"i": 138, "terms": null, "raw": "```json\n[]\n```", "ms": 1531.6208000003826, "input": 101, "output": 6, "rss": 2531262464}
+{"i": 139, "terms": null, "raw": "```json\n[\"cache\", \"rate-limit\", \"calls\"]\n```", "ms": 3440.810900006909, "input": 61, "output": 15, "rss": 2520903680}
+{"i": 140, "terms": null, "raw": "```json\n[\"assign-permissions-by-staff-role\"]\n```", "ms": 3492.352800007211, "input": 60, "output": 14, "rss": 2520788992}
+{"i": 141, "terms": null, "raw": "```json\n[]\n```", "ms": 1483.9072999893688, "input": 66, "output": 6, "rss": 2524749824}
+{"i": 142, "terms": null, "raw": "```json\n[]\n```", "ms": 1553.3352000056766, "input": 89, "output": 6, "rss": 2530689024}
+{"i": 143, "terms": null, "raw": "```json\n[\n  \"permissions\",\n  \"access\",\n  \"read\",\n  \"write\",\n  \"delete\",\n  \"update\",\n  \"delete\",\n  \"read\",\n  \"write\",\n  \"delete\"\n]", "ms": 8814.544099994237, "input": 63, "output": 45, "rss": 2535735296}
+{"i": 144, "terms": null, "raw": "```json\n[\n  \"bind\",\n  \"sql\",\n  \"parameter\"\n]\n```", "ms": 4235.555000021122, "input": 61, "output": 19, "rss": 2525335552}
+{"i": 145, "terms": null, "raw": "```json\n[\n  \"csp\",\n  \"script-origin\"\n]\n```", "ms": 3155.084400001215, "input": 61, "output": 17, "rss": 2525392896}
+{"i": 146, "terms": null, "raw": "```json\n[\n  \"logout\"\n]\n```", "ms": 1951.2233000132255, "input": 61, "output": 11, "rss": 2525425664}
+{"i": 147, "terms": null, "raw": "```json\n[]\n```", "ms": 1304.358900000807, "input": 62, "output": 6, "rss": 2525065216}
+{"i": 148, "terms": null, "raw": "```json\n[\"technical_concepts\"]\n```", "ms": 2099.972900003195, "input": 103, "output": 10, "rss": 2554540032}
+{"i": 149, "terms": null, "raw": "```json\n[\"RBAC\", \"rate-limiting\"]\n```", "ms": 2604.7714999876916, "input": 61, "output": 14, "rss": 2525175808}
+{"i": 150, "terms": null, "raw": "```json\n[\"no-parallax-scrolling\"]\n```", "ms": 2547.1226000227034, "input": 60, "output": 12, "rss": 2525241344}
+{"i": 151, "terms": null, "raw": "```json\n[]\n```", "ms": 1603.8364999985788, "input": 64, "output": 6, "rss": 2525257728}
+{"i": 152, "terms": null, "raw": "```json\n[]\n```", "ms": 1388.7898999964818, "input": 85, "output": 6, "rss": 2528817152}
+{"i": 153, "terms": null, "raw": "```json\n[\n  \"remove-ambient-occlusion\",\n  \"remove-bloom\"\n]\n```", "ms": 4768.655200023204, "input": 61, "output": 22, "rss": 2530738176}
+{"i": 154, "terms": null, "raw": "```json\n[]\n```", "ms": 1162.8375999862328, "input": 63, "output": 6, "rss": 2522914816}
+{"i": 155, "terms": null, "raw": "```json\n[]\n```", "ms": 1405.4685999872163, "input": 63, "output": 6, "rss": 2522918912}
+{"i": 156, "terms": null, "raw": "```json\n[]\n```", "ms": 1707.5590000022203, "input": 60, "output": 6, "rss": 2522955776}
+{"i": 157, "terms": null, "raw": "```json\n[]\n```", "ms": 1619.2055999999866, "input": 73, "output": 6, "rss": 2520723456}
+{"i": 158, "terms": null, "raw": "```json\n[\"camera-shake\", \"explosion\", \"skip\"]\n```", "ms": 3314.521499996772, "input": 62, "output": 17, "rss": 2520780800}
+{"i": 159, "terms": null, "raw": "```json\n[\"caching\"]\n```", "ms": 1779.1378000110853, "input": 62, "output": 9, "rss": 2520858624}
+{"i": 160, "terms": null, "raw": "```json\n[\n  \"pagination\",\n  \"infinite_scroll\"\n]\n```", "ms": 3248.385099985171, "input": 62, "output": 17, "rss": 2520903680}
+{"i": 161, "terms": null, "raw": "```json\n[\"parallax\", \"dark mode\"]\n```", "ms": 2406.6956999886315, "input": 62, "output": 13, "rss": 2520928256}
+{"i": 162, "terms": null, "raw": "```json\n[\n  \"CAPTION\"\n]\n```", "ms": 2913.45540000475, "input": 90, "output": 12, "rss": 2529751040}
+{"i": 163, "terms": null, "raw": "```json\n[\"reverb\", \"delay\", \"skip\"]", "ms": 3150.630399992224, "input": 61, "output": 14, "rss": 2517262336}
+{"i": 164, "terms": null, "raw": "```json\n[\"motion_blur\"]\n```", "ms": 2116.8798999860883, "input": 62, "output": 10, "rss": 2521059328}
+{"i": 165, "terms": null, "raw": "```json\n[\"debounce\", \"throttle\"]\n```", "ms": 2465.7932999834884, "input": 59, "output": 13, "rss": 2521071616}
+{"i": 166, "terms": null, "raw": "```json\n[\"camera shake\", \"hatao double jump\", \"rehne do\"]\n```", "ms": 4744.795900012832, "input": 66, "output": 21, "rss": 2519863296}
+{"i": 167, "terms": null, "raw": "```json\n[]\n```", "ms": 1201.1016999895219, "input": 65, "output": 6, "rss": 2518429696}
+{"i": 168, "terms": null, "raw": "```json\n[\"kerning\", \"tracking\"]\n```", "ms": 2728.8446000020485, "input": 62, "output": 13, "rss": 2518556672}
+{"i": 169, "terms": null, "raw": "```json\n[\"idempotency\", \"no-caching\"]\n```", "ms": 3423.0907000019215, "input": 62, "output": 16, "rss": 2518573056}
+{"i": 170, "terms": null, "raw": "```json\n[]\n```", "ms": 1149.3897000036668, "input": 64, "output": 6, "rss": 2518618112}
+{"i": 171, "terms": null, "raw": "```json\n[]\n```", "ms": 1513.4732000005897, "input": 73, "output": 6, "rss": 2518638592}
+{"i": 172, "terms": null, "raw": "```json\n[]\n```", "ms": 1215.5192000209354, "input": 59, "output": 6, "rss": 2518667264}
+{"i": 173, "terms": null, "raw": "```json\n[\"DNS\", \"stutter\"]\n```", "ms": 2376.4402999950107, "input": 64, "output": 12, "rss": 2518757376}
+{"i": 174, "terms": null, "raw": "```json\n[]\n```", "ms": 1181.3388000009581, "input": 66, "output": 6, "rss": 2518818816}
+{"i": 175, "terms": null, "raw": "```json\n[\n  \"digital marketing\",\n  \"online sales\",\n  \"customer service\",\n  \"social media marketing\",\n  \"email marketing\"\n]\n```", "ms": 6226.369300013175, "input": 83, "output": 33, "rss": 2535059456}
+{"i": 176, "terms": null, "raw": "```json\n[]\n```", "ms": 1375.146299978951, "input": 64, "output": 6, "rss": 2519453696}
+{"i": 177, "terms": null, "raw": "```json\n[]\n```", "ms": 1394.8082999850158, "input": 59, "output": 6, "rss": 2517307392}
+{"i": 178, "terms": null, "raw": "```json\n[]\n```", "ms": 2502.9867000121158, "input": 61, "output": 6, "rss": 2513010688}
+{"i": 179, "terms": null, "raw": "```json\n[]\n```", "ms": 2575.7094000000507, "input": 63, "output": 6, "rss": 2513092608}
+{"i": 180, "terms": null, "raw": "```json\n[\"caching\", \"encrypts\", \"secrets\"]\n```", "ms": 3351.1847999761812, "input": 64, "output": 17, "rss": 2524463104}
+{"i": 181, "terms": null, "raw": "```json\n[]\n```", "ms": 1263.944900012575, "input": 74, "output": 6, "rss": 2519244800}
+{"i": 182, "terms": null, "raw": "```json\n[\n  \"css\",\n  \"database\"\n]\n```", "ms": 3215.606400015531, "input": 67, "output": 15, "rss": 2524692480}
+{"i": 183, "terms": null, "raw": "```json\n[\"pixel\", \"server\", \"faster\"]\n```", "ms": 3716.539400018519, "input": 64, "output": 15, "rss": 2519379968}
+{"i": 184, "terms": null, "raw": "```json\n[]\n```", "ms": 1618.5517999983858, "input": 65, "output": 6, "rss": 2519392256}
+{"i": 185, "terms": null, "raw": "```json\n[]\n```", "ms": 1652.8339999786112, "input": 91, "output": 6, "rss": 2532200448}
+{"i": 186, "terms": null, "raw": "```json\n[\n  \"pagination\",\n  \"infinite_scroll\"\n]\n```", "ms": 3959.6927000093274, "input": 63, "output": 17, "rss": 2516414464}
+{"i": 187, "terms": null, "raw": "```json\n[\"modern\", \"sound\", \"technological\"]\n```", "ms": 4404.643099987879, "input": 59, "output": 15, "rss": 2514788352}
+{"i": 188, "terms": null, "raw": "```json\n[\n  \"lighter model\"\n]\n```", "ms": 4720.974100026069, "input": 60, "output": 13, "rss": 2518761472}
+{"i": 189, "terms": null, "raw": "```json\n[]\n```", "ms": 1976.2657000101171, "input": 60, "output": 6, "rss": 2514866176}
+{"i": 190, "terms": null, "raw": "```json\n[]\n```", "ms": 2052.5172000052407, "input": 62, "output": 6, "rss": 2514829312}
+{"i": 191, "terms": null, "raw": "```json\n[]\n```", "ms": 2148.85010002763, "input": 76, "output": 6, "rss": 2485878784}
+{"i": 192, "terms": null, "raw": "```json\n[\n  \"pixel\"\n]\n```", "ms": 3444.06209999579, "input": 61, "output": 11, "rss": 2482520064}
+{"i": 193, "terms": null, "raw": "```json\n[\"Global Illumination\"]\n```", "ms": 2969.1975000023376, "input": 61, "output": 10, "rss": 2478596096}
+{"i": 194, "terms": null, "raw": "```json\n[]\n```", "ms": 1370.8792999968864, "input": 63, "output": 6, "rss": 2482569216}
+{"i": 195, "terms": null, "raw": "```json\n[\n  \"name\": \"sohan\"\n]\n```", "ms": 3685.4030000104103, "input": 72, "output": 15, "rss": 2484543488}
+{"i": 196, "terms": null, "raw": "```json\n[\"springs\", \"bearings\"]\n```", "ms": 2892.854100005934, "input": 60, "output": 13, "rss": 2481156096}
+{"i": 197, "terms": null, "raw": "```json\n[]\n```", "ms": 1517.852800025139, "input": 60, "output": 6, "rss": 2481201152}
+{"i": 198, "terms": null, "raw": "```json\n[\n  \"bass player\",\n  \"sandwich\"\n]\n```", "ms": 3699.9953000049572, "input": 61, "output": 18, "rss": 2481278976}
+{"i": 199, "terms": null, "raw": "```json\n[]\n```", "ms": 1480.4040000017267, "input": 61, "output": 6, "rss": 2481348608}
+{"i": 200, "terms": null, "raw": "```json\n[]\n```", "ms": 1235.6557000020985, "input": 84, "output": 6, "rss": 2489253888}
+{"i": 201, "terms": null, "raw": "```json\n[\"queue\"]\n```", "ms": 1642.2709999897052, "input": 62, "output": 8, "rss": 2483417088}
+{"i": 202, "terms": null, "raw": "```json\n[\"SQL injection\", \"security\", \"web application\", \"attack\", \"exploit\"]\n```", "ms": 5195.130300009623, "input": 63, "output": 23, "rss": 2491392000}
+{"i": 203, "terms": null, "raw": "```json\n[]\n```", "ms": 1337.3027999768965, "input": 60, "output": 6, "rss": 2483572736}
+{"i": 204, "terms": null, "raw": "```json\n[\n  \"board game box\"\n]\n```", "ms": 2314.652800007025, "input": 63, "output": 13, "rss": 2479697920}
+{"i": 205, "terms": null, "raw": "```json\n[]\n```", "ms": 1441.2994000012986, "input": 64, "output": 6, "rss": 2483675136}
+{"i": 206, "terms": null, "raw": "```json\n[]\n```", "ms": 1500.0370999914594, "input": 71, "output": 6, "rss": 2483691520}
+{"i": 207, "terms": null, "raw": "```json\n[\n  \"webhooks\"\n]\n```", "ms": 2106.9425999885425, "input": 61, "output": 12, "rss": 2483773440}
+{"i": 208, "terms": null, "raw": "```json\n[]\n```", "ms": 1435.464399983175, "input": 59, "output": 6, "rss": 2483810304}
+{"i": 209, "terms": null, "raw": "```json\n[]\n```", "ms": 1126.4772999857087, "input": 57, "output": 6, "rss": 2483818496}

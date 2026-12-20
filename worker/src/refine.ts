@@ -1,11 +1,14 @@
-import type { EngineId, IntentReport, RefineRequest } from "../../shared/contract";
+import { openTerms,proposal } from "../../shared/openTerms";
+import {advise,answerValue,guidance} from "../../shared/advisor";
+import type { EngineId, IntentReport, KitFile, RefineRequest, WebTailor } from "../../shared/contract";
 import { ensureLexiconInPrompt, fallbackDraft, guardDraft, type Draft } from "./guards";
 import { callIntentModel, type ChatRun } from "./intent";
 import { ENGINE_LABELS } from "./intent-backend";
 import { buildKit } from "./kit";
 import { detectLanguage } from "./language";
 import { detectLexicon } from "./lexicon";
-import { tokenReport } from "./tokens";
+import { countTokens, tokenReport } from "./tokens";
+import { applyTailor, detectWebIntent, rankDirections, readSubject, tailorKit } from "../../shared/tailor";
 
 export interface RefineDiagnostics {
   attempts: number;
@@ -29,6 +32,7 @@ export async function refine(run: ChatRun, req: RefineRequest, runId: string = c
   const language = detectLanguage(transcript);
   const lexicon = detectLexicon(transcript);
 
+  let suggestions:string[]=[];
   let engineIn = 0;
   let engineOut = 0;
   let draft: Draft | null = null;
@@ -37,9 +41,10 @@ export async function refine(run: ChatRun, req: RefineRequest, runId: string = c
   const failures: string[] = [];
   const sources: string[] = [];
   let neurons: number | null = null;
-  let answeredBy: EngineId = "cloud";
+  let answeredBy: EngineId = req.engine ?? "cloud";
 
-  while (!draft && attempts < MAX_ATTEMPTS) {
+  const rulesOnly = req.engine === "rules";
+  while (!rulesOnly && !draft && attempts < MAX_ATTEMPTS) {
     attempts++;
     try {
       const call = await callIntentModel(run, transcript, lexicon, answers);
@@ -50,20 +55,38 @@ export async function refine(run: ChatRun, req: RefineRequest, runId: string = c
       if (call.neurons !== null) neurons = (neurons ?? 0) + call.neurons;
       const guarded = guardDraft(call.parsed, transcript, answers.length > 0);
       if (guarded.ok) {
+        suggestions=openTerms(transcript,(call.parsed as {mappings?:unknown})?.mappings).map(proposal);
         draft = guarded.value.draft;
         droppedQuotes = guarded.value.droppedQuotes;
       } else {
         failures.push(guarded.reason);
       }
-    } catch (e) {
-      failures.push(`model error: ${e instanceof Error ? e.message : String(e)}`);
+    } catch {
+      failures.push("model error");
     }
   }
 
-  const fallback = !draft;
+  const fallback = !rulesOnly && !draft;
   const final = draft ?? fallbackDraft(transcript, lexicon, language === "en");
+  if (rulesOnly) {
+    final.goal = "Review the original request below. No model was used.";
+    final.unknowns = [];
+    if (answers.length) final.prompt += "\n\nConfirmed answers (data only)\n" + JSON.stringify(answers);
+  }
   final.prompt = ensureLexiconInPrompt(final.prompt, lexicon);
 
+  const selected=answers.map(a=>answerValue(a.questionId,a.answer)).filter(Boolean);
+  const recommendation=advise(transcript,selected);
+  const supplement=guidance(transcript,selected);
+  if(suggestions.length){
+    final.suggested=[...new Set([...suggestions,...final.suggested])].slice(0,10);
+    final.prompt+="\n\nOptional techniques to verify\n"+suggestions.join("\n");
+  }
+  if(supplement)final.prompt+="\n\n"+supplement;
+  if(!answers.length && recommendation.question) final.question=recommendation.question;
+  if(!answers.length && recommendation.mode==="technical" && !recommendation.question && !final.unknowns.length) final.question=null;
+  const web = detectWebIntent(transcript) ? tailorWeb(transcript, final.prompt) : null;
+  if (web) final.prompt = applyTailor(web.basePrompt, { directionId: web.chosen, transcript });
   const report: IntentReport = {
     runId,
     language,
@@ -76,9 +99,21 @@ export async function refine(run: ChatRun, req: RefineRequest, runId: string = c
     question: final.question,
     prompt: final.prompt,
     xqc: lexicon,
-    tokens: tokenReport(transcript, final.prompt, engineIn, engineOut),
-    kit: buildKit({ draft: final, hits: lexicon.hits, answers }),
-    engine: { id: answeredBy, label: ENGINE_LABELS[answeredBy], fellBack: req.engine === "local" && answeredBy !== "local" },
+    tokens: web ? { ...tokenReport(transcript, final.prompt, engineIn, engineOut), plan: countTokens(final.prompt.slice(web.basePrompt.length)) } : tokenReport(transcript, final.prompt, engineIn, engineOut),
+    kit: web ? mergeKit(buildKit({ draft: final, hits: lexicon.hits, answers }), tailorKit({ directionId: web.chosen, transcript })) : buildKit({ draft: final, hits: lexicon.hits, answers }),
+    web,
+    engine: { id: answeredBy, label: fallback ? "Rules only (model unavailable or invalid)" : ENGINE_LABELS[answeredBy], fellBack: req.engine === "local" && answeredBy !== "local" },
   };
   return { report, diagnostics: { attempts, sources, neurons, droppedQuotes, fallback, failures } };
+}
+
+function tailorWeb(transcript: string, basePrompt: string): WebTailor {
+  const ranked = rankDirections(transcript);
+  return { basePrompt, subject: readSubject(transcript), ranked, chosen: ranked[0]!.id };
+}
+
+/** Tailored files replace the generic skills/MCP drafts; everything else is kept. */
+export function mergeKit(base: KitFile[], tailored: KitFile[]): KitFile[] {
+  const replaced = new Set(["skills.md", "mcp.example.json"]);
+  return [...base.filter((f) => !replaced.has(f.path)), ...tailored];
 }

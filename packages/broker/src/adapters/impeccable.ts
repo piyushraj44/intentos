@@ -55,7 +55,7 @@ async function locate(override: string | null | undefined): Promise<Located | st
     }
     if (!bin) return "impeccable engine binary not configured";
     const manifestText = await readFile(path.join(pkg.dir, "skill", "scripts", "engine-checksums.txt"), "utf8");
-    const expected = manifestText.split("\n").map((l) => l.trim().split(/\s+/)).find((p) => p[0] === engine && p[1] === `impeccable-${target}`)?.[2];
+    const expected = manifestText.split("\n").map((l) => l.trim().split(/\s+/)).find((p) => p[0] === engine && p[1] === `impeccable-${target}${os === "windows" ? ".exe" : ""}`)?.[2];
     if (!expected) return `no published checksum for engine ${engine} ${target}`;
     const actual = createHash("sha256").update(await readFile(bin)).digest("hex");
     if (actual !== expected) return "engine binary does not match the published checksum";
@@ -75,6 +75,7 @@ function run(bin: string, args: string[], home: string, signal: AbortSignal): Pr
         timeout: 60_000,
         maxBuffer: 8 * 1024 * 1024,
         shell: false,
+        windowsHide: true,
         env: { HOME: home, IMPECCABLE_HOME: path.join(home, ".impeccable"), IMPECCABLE_OFFLINE: "1", DO_NOT_TRACK: "1", PATH: "/usr/bin:/bin", NO_COLOR: "1" },
       },
       (err, stdout, stderr) => {
@@ -110,7 +111,7 @@ export function impeccableAdapter(ctx: AdapterContext, opts: ImpeccableOptions =
     inputTypes: ["text/html", "text/css"],
     outputTypes: ["application/json"],
     transport: "local_worker",
-    platforms: ["darwin", "linux"],
+    platforms: ["darwin", "linux", "win32"],
     license: "original",
     attribution: "Checked with impeccable 4.13.16 (Apache-2.0)",
     timeoutMs: 60_000,

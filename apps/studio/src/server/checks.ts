@@ -1,3 +1,5 @@
+import {inspectExport} from "./shield";
+import { requiresBackend } from "../../../../shared/advisor";
 import { goalMet, INITIAL_STATE, parseSiteSpec, reduce, targetIds, type Action, type Brief, type Goal, type SiteSpec } from "@intentos/contracts";
 import { contrastRatio } from "../shared/color";
 import { bannedFamilies, paletteViolations } from "../shared/palettes";
@@ -26,6 +28,8 @@ export function externalRefs(html: string): string[] {
 
 export function runChecks(spec: SiteSpec, brief: Brief | null, goal: Goal | null, exportHtml: string, lastTest: TestResult | null): CheckResult[] {
   const out: CheckResult[] = [];
+  out.push(inspectExport(exportHtml));
+  if(brief&&requiresBackend(brief.raw))out.push({id:"shield-backend",source:"unsupported backend operation",label:"Backend deployment blocked",status:"fail",detail:"Offline prototype only. Identity, orders and payment processing require an independently verified backend."});
   const parsed = parseSiteSpec(spec);
   out.push({ id: "schema", label: "Site data matches the schema", status: parsed.ok ? "pass" : "fail", detail: parsed.ok ? "SiteSpec v1 validated with Zod" : parsed.issues.slice(0, 3).join("; "), source: "code" });
 

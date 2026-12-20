@@ -16,7 +16,7 @@
     "bindings": [{ "name": "ROOMS", "class_name": "PlaytestRoom" }]
   },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["PlaytestRoom"] }],
-  "vars": { "AI_MODE": "live", "ROOM_TTL_MINUTES": "30" },
+  "vars": { "AI_MODE": "fixture", "ROOM_TTL_MINUTES": "30" },
   "observability": { "enabled": true },
   "env": {
     "fixture": {

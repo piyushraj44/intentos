@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import type { ClarifyAnswer, ClarifyQuestion } from "../../../shared/contract";
 import { speak, transcribe } from "../api";
 import { useRecorder } from "../useRecorder";
+import { meterLevel } from "../audioLevel";
+import SignalOrb from "../vendor/reactbits/SignalOrb";
 
 interface Props {
   question: ClarifyQuestion;
@@ -18,6 +20,7 @@ export function Question({ question, busy, onAnswer }: Props) {
   const [note, setNote] = useState<string | null>(null);
   const [chosen, setChosen] = useState<string | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const speakLevel = useRef(0);
 
   const submit = (answer: string) => {
     setChosen(answer);
@@ -68,16 +71,21 @@ export function Question({ question, busy, onAnswer }: Props) {
       setVoice("playing");
       const audio = new Audio(url);
       audioRef.current = audio;
+      let unmeter = () => {};
       const finished = new Promise<void>((resolve) => {
         audio.onended = () => resolve();
         audio.onerror = () => resolve();
       });
       try {
         await audio.play();
+        // Chrome and Firefox can tap the playing audio without rerouting it; elsewhere the orb just shows "speaking".
+        const tap = (audio as HTMLAudioElement & { captureStream?: () => MediaStream }).captureStream?.();
+        if (tap) unmeter = meterLevel(tap, speakLevel);
         await finished;
       } catch {
         setNote("Playback was blocked. Answer now.");
       }
+      unmeter();
       URL.revokeObjectURL(url);
     }
     await rec.start();
@@ -98,9 +106,23 @@ export function Question({ question, busy, onAnswer }: Props) {
               ? "Updating the report with your answer."
               : "";
 
+  // The orb mirrors the real voice pipeline: fetching audio, reading aloud, listening, transcribing.
+  const phase = voice === "playing" ? "speaking" : voice === "recording" ? "listening" : "thinking";
+  const orb = voiceBusy ? (
+    <SignalOrb
+      decorative
+      size="100%"
+      state={phase}
+      levelRef={phase === "speaking" ? speakLevel : phase === "listening" ? rec.levelRef : undefined}
+      color="#c2410c"
+      highlight="#ffc58a"
+      followPointer={false}
+    />
+  ) : null;
+
   return (
     <section className="card question" aria-labelledby="q-h">
-      <p className="q-kicker">One question before you send</p>
+      <p className="kicker">One question before you send</p>
       <h3 id="q-h" className="q-text" dir="auto">{question.text}</h3>
       <div className="options" role="group" aria-labelledby="q-h">
         {question.options.map((opt, i) => (
@@ -117,12 +139,12 @@ export function Question({ question, busy, onAnswer }: Props) {
         ))}
         {voice === "recording" ? (
           <button type="button" className="option speak on" onClick={rec.stop}>
-            <span className="opt-letter" aria-hidden="true"><span className="rec-dot" /></span>
+            <span className="opt-letter orb-slot" aria-hidden="true">{orb}</span>
             <span className="opt-text">Done, send my answer</span>
           </button>
         ) : (
           <button type="button" className="option speak" disabled={disabled} onClick={startVoice} aria-describedby="speak-hint">
-            <span className="opt-letter" aria-hidden="true">D</span>
+            <span className={`opt-letter${voiceBusy ? " orb-slot" : ""}`} aria-hidden="true">{voiceBusy ? orb : "D"}</span>
             <span className="opt-text">
               <span className="sr-only">Option D: </span>Speak
               <span id="speak-hint" className="opt-hint">Hear the question, then answer out loud</span>

@@ -35,8 +35,7 @@ describe("intent output parsing", () => {
     expect(body.chat_template_kwargs).toEqual({ enable_thinking: false });
     expect(body.max_tokens).toBe(1200);
     const user = (body.messages as { content: string }[])[1]!.content;
-    expect(user).toContain('- "swarm" (said 1x): Split the work across parallel subagents.');
-    expect(user).toContain("- Q: Backend?\n  A: Supabase");
+    expect(JSON.parse(user)).toMatchObject({ transcript: "swarm it", answers: [{ questionId: "q1", question: "Backend?", answer: "Supabase" }], possibleWorkingStyle: ["Split the work across parallel subagents"] });
   });
 });
 
@@ -71,11 +70,11 @@ describe("intentRunner", () => {
     expect(urls).toEqual([]);
   });
 
-  it("uses Workers AI for local when no endpoint is configured", async () => {
+  it("refuses local when no endpoint is configured", async () => {
     const ai = workersAi();
     const { f, urls } = recordingFetch();
-    const r = await intentRunner({}, ai.run, "local", f)({});
-    expect(r).toEqual(WORKERS_AI);
+    await expect(intentRunner({}, ai.run, "local", f)({})).rejects.toThrow();
+    expect(ai.models).toEqual([]);
     expect(urls).toEqual([]);
   });
 
@@ -93,18 +92,18 @@ describe("intentRunner", () => {
     expect(ai.models).toEqual([]);
   });
 
-  it("falls back to Workers AI when the endpoint errors", async () => {
+  it("keeps cloud off when the endpoint errors", async () => {
     const ai = workersAi();
     const { f } = recordingFetch(async () => new Response("bad gateway", { status: 502 }));
-    const r = await intentRunner({ INTENT_ENDPOINT_URL: ENDPOINT }, ai.run, "local", f)({});
-    expect(r).toEqual(WORKERS_AI);
+    await expect(intentRunner({ INTENT_ENDPOINT_URL: ENDPOINT }, ai.run, "local", f)({})).rejects.toThrow();
+    expect(ai.models).toEqual([]);
   });
 
-  it("falls back to Workers AI when the endpoint times out", async () => {
+  it("keeps cloud off when the endpoint times out", async () => {
     const ai = workersAi();
     const started = Date.now();
-    const r = await intentRunner({ INTENT_ENDPOINT_URL: ENDPOINT, INTENT_ENDPOINT_TIMEOUT_MS: "50" }, ai.run, "local", hang)({});
-    expect(r).toEqual(WORKERS_AI);
+    await expect(intentRunner({ INTENT_ENDPOINT_URL: ENDPOINT, INTENT_ENDPOINT_TIMEOUT_MS: "50" }, ai.run, "local", hang)({})).rejects.toThrow();
+    expect(ai.models).toEqual([]);
     expect(Date.now() - started).toBeLessThan(2000);
   });
 });
@@ -119,7 +118,7 @@ describe("modelsUrl", () => {
 });
 
 describe("engine probe", () => {
-  const CLOUD = { available: true, label: "Cloud: Qwen 3.8 27B on Workers AI" };
+  const CLOUD = { available: false, label: "Cloud: Qwen 3.8 27B on Workers AI" };
   const local = (available: boolean) => ({ available, label: "Local: fine-tuned Qwen3-4B (via Cloudflare Tunnel)" });
 
   it("reports Local unavailable without fetching when no endpoint is set", async () => {

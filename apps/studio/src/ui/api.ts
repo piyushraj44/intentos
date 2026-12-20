@@ -44,6 +44,7 @@ export const api = {
   interpret: (id: string, raw: string, mode: "auto" | "manual") => req<{ runId: string; requestId: string }>("POST", `/api/projects/${id}/interpret`, { raw, mode }, { "idempotency-key": crypto.randomUUID() }),
   cancel: (runId: string) => req<{ cancelled: boolean }>("POST", `/api/runs/${runId}/cancel`, {}),
   editBrief: (id: string, baseVersion: number, b: { title?: string; goal?: string; avoid?: string[]; mustHave?: string[] }) => req<P>("PUT", `/api/projects/${id}/brief`, { baseVersion, ...b }),
+  review: (id:string, body:object)=>req<P>("POST",`/api/projects/${id}/review`,body),
   answer: (id: string, questionId: string, optionId: string | null) => req<P>("POST", `/api/projects/${id}/answer`, { questionId, optionId }),
   select: (id: string, directionId: string) => req<P>("POST", `/api/projects/${id}/select`, { directionId }, { "idempotency-key": crypto.randomUUID() }),
   mix: (id: string, m: { layoutFrom: string; typeFrom: string; paletteFrom: string }) => req<P>("POST", `/api/projects/${id}/mix`, m),

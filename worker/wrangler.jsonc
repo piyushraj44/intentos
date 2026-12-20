@@ -4,8 +4,9 @@
   "main": "src/index.ts",
   "compatibility_date": "2026-12-01",
   "observability": { "enabled": true },
+  "ratelimits": [{ "name": "REFINE_LIMIT", "namespace_id": "17019", "simple": { "limit": 45, "period": 60 } }],
   "ai": { "binding": "AI" },
-  "vars": { "INTENT_MODEL": "@cf/qwen/qwen3.8-27b", "AI_MODE": "live", "ROOM_TTL_MINUTES": "30" },
+  "vars": { "INTENT_MODEL": "@cf/qwen/qwen3.8-27b", "ALLOW_WORKERS_AI": "false", "AI_MODE": "fixture", "ROOM_TTL_MINUTES": "30" },
   "durable_objects": {
     "bindings": [{ "name": "ROOMS", "class_name": "PlaytestRoom" }]
   },

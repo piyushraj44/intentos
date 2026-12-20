@@ -1,6 +1,13 @@
 {
-  "generatedAt": "2026-12-19T12:05:45.275Z",
+  "generatedAt": "2026-12-19T17:15:11.262Z",
   "checks": [
+    {
+      "id": "shield-export",
+      "source": "parsed offline HTML and pinned runtime",
+      "label": "Offline document policy",
+      "status": "pass",
+      "detail": "Approved runtime and style hashes, no external scripts, forms or connections. Only the offline page was checked."
+    },
     {
       "id": "schema",
       "label": "Site data matches the schema",
@@ -54,7 +61,7 @@
       "id": "offline",
       "label": "Works without the internet",
       "status": "pass",
-      "detail": "No external URLs in 124874 bytes of HTML",
+      "detail": "No external URLs in 125022 bytes of HTML",
       "source": "code: export scan"
     },
     {

@@ -12,7 +12,8 @@ export function Entry({ onSubmit }: { onSubmit: (name: string) => void }) {
           if (trimmed) onSubmit(trimmed.slice(0, 40));
         }}
       >
-        <h1 className="entry-title">Intentos</h1>
+        <p className="kicker entry-kicker">Voice to spec, for coding agents</p>
+        <h1 className="entry-title">intentos</h1>
         <p className="entry-sub">Say what you want built. Get a prompt your coding agent can act on, and see what it understood.</p>
         <label htmlFor="name" className="label">Your name</label>
         <input
@@ -23,7 +24,7 @@ export function Entry({ onSubmit }: { onSubmit: (name: string) => void }) {
           maxLength={40}
           value={value}
           onChange={(e) => setValue(e.target.value)}
-          placeholder="Shown on the leaderboard"
+          placeholder="Nickname on this device"
         />
         <button className="btn primary big" type="submit" disabled={!trimmed}>
           Start

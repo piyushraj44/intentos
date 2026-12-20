@@ -47,7 +47,9 @@ describe("refine", () => {
     expect(report.question?.options).toEqual(["Firebase", "Supabase", "Not sure"]);
     expect(report.tokens.engineIn).toBe(500);
     expect(report.tokens.engineOut).toBe(200);
-    expect(report.kit.map((k) => k.path)).toEqual(["AGENTS.md", "skills.md", "mcp.example.json"]);
+    expect(report.kit.map((k) => k.path)).toEqual(["AGENTS.review.md", "skills.md", ".mcp.json", "DESIGN-DIRECTION.md", "setup-tools.sh"]);
+    expect(report.web?.chosen).toBeTruthy();
+    expect(report.prompt).toContain("## Build plan (tailored)");
     expect(diagnostics).toEqual({ attempts: 1, sources: ["test"], neurons: 70, droppedQuotes: 1, fallback: false, failures: [] });
   });
 
@@ -74,7 +76,7 @@ describe("refine", () => {
       neurons: 70,
       droppedQuotes: 0,
       fallback: true,
-      failures: ["model error: boom", "missing prompt"],
+      failures: ["model error", "missing prompt"],
     });
     expect(report.transcript).toBe(transcript);
     expect(report.unknowns).toEqual([FALLBACK_NOTE]);
@@ -144,4 +146,23 @@ describe("refine engine report", () => {
     });
     expect(report.engine).toEqual({ id: "cloud", label: CLOUD, fellBack: true });
   });
+});
+
+it("keeps clarification and technical suggestions in the voice result even on fallback",async()=>{
+ const transcript="It should look smooth and cool with scrolling";
+ const {report:r}=await refine(scripted(reply("invalid"),reply("invalid")),{name:"test",transcript});
+ expect(r.question?.id).toBe("scroll");
+ expect(r.prompt).toContain("Parallax scrolling (optional");
+ const {report:s}=await refine(scripted(reply("invalid"),reply("invalid")),{name:"test",transcript,answers:[{questionId:"scroll",question:r.question!.text,answer:"Snap to each section"}]});
+ expect(s.question).toBeNull();
+ expect(s.prompt).toContain("Scroll snap");
+ expect(s.prompt).not.toContain("Parallax scrolling");
+});
+
+it("carries an unlisted model proposal into the agent prompt only with evidence",async()=>{
+ const transcript="Build a website where headings stay together with the following paragraph";
+ const mappings=[{term:"Keep with next",quote:"headings stay together",check:"A heading never ends a page alone"},{term:"Fake",quote:"invented quote",check:"invalid"}];
+ const {report}=await refine(scripted(reply({...goodDraft,mappings,said:[{text:"website",quote:"Build a website"}]})),{name:"test",transcript});
+ expect(report.prompt).toContain("Keep with next");
+ expect(report.prompt).not.toContain("Fake");
 });

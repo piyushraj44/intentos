@@ -22,7 +22,7 @@ const LEADERBOARD_SIZE = 20;
 export function storeConfig(env: { SUPABASE_URL?: string; SUPABASE_SERVICE_KEY?: string }): StoreConfig | null {
   const url = env.SUPABASE_URL?.trim();
   const key = env.SUPABASE_SERVICE_KEY?.trim();
-  if (!url || !key) return null;
+  if (!url || !key || !url.startsWith("https://")) return null;
   return { url: url.replace(/\/+$/, ""), key };
 }
 
@@ -37,7 +37,8 @@ export function runRow(name: string, report: IntentReport): RunRow {
     language: report.language,
     xqc_total: report.xqc.total,
     tokens_raw: report.tokens.raw,
-    tokens_refined: report.tokens.refined,
+    // The tailored build plan is added on purpose; compare like with like.
+    tokens_refined: report.tokens.refined - (report.tokens.plan ?? 0),
     engine_tokens: report.tokens.engineIn + report.tokens.engineOut,
   };
 }
@@ -47,10 +48,11 @@ export async function logRun(cfg: StoreConfig | null, row: RunRow): Promise<void
   const f = cfg.fetch ?? fetch;
   const res = await f(`${cfg.url}/rest/v1/runs`, {
     method: "POST",
+    redirect: "error",
     headers: { ...headers(cfg), prefer: "return=minimal" },
     body: JSON.stringify(row),
   });
-  if (!res.ok) console.error("supabase insert failed", res.status, await res.text().catch(() => ""));
+  if (!res.ok) console.error("supabase insert failed", res.status);
 }
 
 type LeaderboardSource = Pick<RunRow, "name" | "xqc_total" | "tokens_raw" | "tokens_refined">;
@@ -74,9 +76,9 @@ export async function leaderboard(cfg: StoreConfig | null): Promise<LeaderboardR
   if (!cfg) return [];
   const f = cfg.fetch ?? fetch;
   const qs = `select=name,xqc_total,tokens_raw,tokens_refined&order=created_at.desc&limit=${LEADERBOARD_SCAN}`;
-  const res = await f(`${cfg.url}/rest/v1/runs?${qs}`, { headers: headers(cfg) });
+  const res = await f(`${cfg.url}/rest/v1/runs?${qs}`, { headers: headers(cfg), redirect: "error" });
   if (!res.ok) {
-    console.error("supabase leaderboard failed", res.status, await res.text().catch(() => ""));
+    console.error("supabase leaderboard failed", res.status);
     return [];
   }
   return aggregateLeaderboard((await res.json()) as LeaderboardSource[]);

@@ -10,6 +10,9 @@ import type {
   XqcHit,
 } from "../../shared/contract";
 
+import { applyTailor, detectWebIntent, rankDirections, readSubject, tailorKit } from "../../shared/tailor";
+import { readReference } from "../../worker/src/reference";
+
 // Dev-only stand-in for the Worker. Loaded by vite.config.ts only when MOCK=1, never bundled.
 
 const LEXICON: { id: string; phrase: string; pattern: RegExp; meaning: string; meme: string }[] = [
@@ -23,6 +26,7 @@ const LEXICON: { id: string; phrase: string; pattern: RegExp; meaning: string; m
 ];
 
 const ENGINE_LABELS: Record<EngineId, string> = {
+  rules: "Mock rules",
   cloud: "Cloud: Qwen 3.8 27B on Workers AI",
   local: "Local: fine-tuned Qwen3-4B (via Cloudflare Tunnel)",
 };
@@ -47,7 +51,7 @@ function quoteAt(transcript: string, n: number): string {
 }
 
 function buildReport(req: RefineRequest, localUp: boolean): IntentReport {
-  const answeredBy: EngineId = req.engine === "local" && localUp ? "local" : "cloud";
+  const answeredBy: EngineId = req.engine === "rules" ? "rules" : req.engine === "local" && localUp ? "local" : "cloud";
   const t = req.transcript;
   const hits: XqcHit[] = [];
   for (const l of LEXICON) {
@@ -72,8 +76,15 @@ function buildReport(req: RefineRequest, localUp: boolean): IntentReport {
     "## Done when",
     "- The app runs locally and the main flow works end to end.",
   ].join("\n");
+  const isWeb = detectWebIntent(t);
+  const ranked = isWeb ? rankDirections(t) : [];
+  const basePrompt = isWeb
+    ? ["## Task", "Build the website the user describes below. Restate the goal before writing code.", "", "User's request, verbatim:", t.trim()].join("\n")
+    : prompt;
+  const web = isWeb ? { basePrompt, subject: readSubject(t), ranked, chosen: ranked[0]!.id } : null;
+  const finalPrompt = web ? applyTailor(basePrompt, { directionId: web.chosen, transcript: t }) : prompt;
   const raw = tokens(t);
-  const refined = tokens(prompt);
+  const refined = tokens(finalPrompt);
   return {
     runId: crypto.randomUUID(),
     language: detectLanguage(t),
@@ -89,14 +100,15 @@ function buildReport(req: RefineRequest, localUp: boolean): IntentReport {
       "Commit after each working step so changes can be rolled back.",
     ],
     unknowns: ["Hosting target is not stated.", "No deadline or scope limit given."],
-    question: answered
+    question: answered || isWeb
       ? null
       : {
           id: "q1",
           text: "Which part matters most for the first version?",
           options: ["Sign-up flow that survives a traffic spike", "Google login working end to end", "The overall look and polish"],
         },
-    prompt,
+    prompt: finalPrompt,
+    web,
     xqc: { total: hits.reduce((n, h) => n + h.count, 0), hits },
     tokens: {
       raw,
@@ -105,9 +117,10 @@ function buildReport(req: RefineRequest, localUp: boolean): IntentReport {
       savedPct: Math.round(((raw - refined) / raw) * 100),
       engineIn: raw + 610,
       engineOut: refined + 240,
+      ...(web ? { plan: refined - tokens(basePrompt) } : {}),
       method: "estimate",
     },
-    kit: [
+    kit: web ? [{ path: "AGENTS.md", content: `# Agent rules\n\n${basePrompt}\n` }, ...tailorKit({ directionId: web.chosen, transcript: t })] : [
       { path: "AGENTS.md", content: `# Agent rules\n\n${prompt}\n` },
       { path: "skills.md", content: "# Suggested skills\n\n- verification-loop\n- parallel-subagents\n" },
       { path: "mcp.example.json", content: JSON.stringify({ mcpServers: { github: { command: "npx", args: ["-y", "@modelcontextprotocol/server-github"], env: { GITHUB_TOKEN: "${GITHUB_TOKEN}" } } } }, null, 2) },
@@ -174,7 +187,7 @@ export function mockApi(): Plugin {
           case "POST /api/refine": {
             const r = JSON.parse(body.toString() || "{}") as RefineRequest;
             if (!r.transcript?.trim()) return json(res, 400, { error: "Transcript is empty" });
-            if (r.engine !== undefined && r.engine !== "cloud" && r.engine !== "local") return json(res, 400, { error: 'engine must be "cloud" or "local"' });
+            if (r.engine !== undefined && r.engine !== "cloud" && r.engine !== "local" && r.engine !== "rules") return json(res, 400, { error: 'engine must be "cloud", "local" or "rules"' });
             const report = buildReport(r, localUp);
             const row = board.find((b) => b.name === r.name);
             if (row) {
@@ -183,6 +196,16 @@ export function mockApi(): Plugin {
               row.tokensSaved += Math.max(0, report.tokens.saved);
             } else board.push({ name: r.name, runs: 1, xqcTotal: report.xqc.total, tokensSaved: Math.max(0, report.tokens.saved) });
             return json(res, 200, report);
+          }
+          case "POST /api/reference": {
+            if (req.headers["x-intentos-reference"] !== "consented") return json(res, 403, { error: "Confirm reading the link first." });
+            const { url: link } = JSON.parse(body.toString() || "{}") as { url?: string };
+            if (typeof link !== "string" || !link.trim()) return json(res, 400, { error: "url must be a non-empty string" });
+            try {
+              return json(res, 200, await readReference(link));
+            } catch (e) {
+              return json(res, 400, { error: (e as Error).message });
+            }
           }
           case "POST /api/transcribe": {
             if (body.length === 0) return json(res, 400, { error: "No audio received" });

@@ -27,7 +27,10 @@ import { bannedFamilies, paletteViolations } from "../shared/palettes";
 import { planAssetRequests, planFor, slideOutline } from "../shared/plan";
 import { features, updatePairwise } from "../shared/preference";
 import { HISTORY_CAP, type CheckResult, type EditSource, type ModelAttempt, type Project } from "../shared/project";
-import { contextInspector, selectProjectSkills, type SkillSource } from "./context";
+import { concepts } from "../../../../shared/translation";
+import { decisions } from "../../../../shared/advisor";
+import { scrollChoice } from "../shared/directions";
+import { editContext, contextInspector, selectProjectSkills, type SkillSource } from "./context";
 import { buildReceipt } from "./receipt";
 import { readRecordedRun } from "./recorded";
 import { applyAnswer, questionsFor } from "../shared/questions";
@@ -109,7 +112,8 @@ export async function createStudioApp(opts: AppOptions): Promise<StudioApp> {
   const base = opts.ollamaBase ?? OLLAMA_BASE;
   const probe = opts.probe ?? (() => probeOllama(fetch, base));
   const chatClient = opts.chatClient ?? ((onRequest: () => void) => createOllamaClient({ onRequest, base }));
-  const deadline = opts.interpretDeadlineMs ?? 90_000;
+  // On Windows the first CUDA load can take longer than 90 seconds.
+  const deadline = opts.interpretDeadlineMs ?? (process.platform === "win32" ? 240_000 : 90_000);
   const runs = new Map<string, AbortController>();
   const latestRun = new Map<string, string>();
   const idem = new Map<string, { at: number; code: number; body: unknown }>();
@@ -160,13 +164,13 @@ export async function createStudioApp(opts: AppOptions): Promise<StudioApp> {
   }
 
   function assetRequests(p: Project): CapabilityRequest[] {
-    if (p.plan) return planAssetRequests(p.plan.kind, `plan-${p.id.slice(0, 8)}`);
+    if (p.plan) return planAssetRequests(p.plan.kind, `plan-${p.id.slice(0, 8)}`,p.brief?.raw);
     const spec = p.spec!;
     const reqs: CapabilityRequest[] = [];
     const base = { inputArtifactIds: [], acceptableSubstitutions: [], locality: "local_only" as const, licenseRequirement: "redistributable" as const, budgetInr: 0, dependsOn: [] };
     if (spec.domain === "tournament")
       reqs.push({ id: "court", operation: "image.court_svg", outputMime: "image/svg+xml", constraints: { ...spec.tokens.palette, orientation: "landscape", lines: "ink", title: "Badminton court lines", preferTransport: "mcp_stdio" }, ...base });
-    reqs.push({ id: "sound", operation: "audio.sfx_wav", outputMime: "audio/wav", constraints: { sound: spec.domain === "tournament" ? "shuttle_hit" : "whistle" }, ...base });
+    if(spec.domain==="tournament") reqs.push({ id: "sound", operation: "audio.sfx_wav", outputMime: "audio/wav", constraints: { sound: spec.domain === "tournament" ? "shuttle_hit" : "whistle" }, ...base });
     return reqs;
   }
 
@@ -261,11 +265,29 @@ export async function createStudioApp(opts: AppOptions): Promise<StudioApp> {
   function setDirections(p: Project): Project {
     if (!p.brief) return p;
     p.name = p.brief.title;
+    const purpose=p.questions.find(q=>q.id==="purpose")?.answer;
+    if(purpose==="3"||purpose==="skip"){
+      p.brief.goal=purpose==="3"?"Prepare itemised bills":"Clarify the shop workflow";
+      p.brief.mustHave=[]; p.brief.acceptance=[];
+      p.plan=planFor(p.brief,purpose==="3"?"billing":"app");
+      p.directions=[]; p.assets=[]; p.state="needs-review";return p;
+    }
+    if(purpose==="1"||purpose==="2"){
+      p.brief.acceptance=p.brief.acceptance.filter(x=>!x.includes("shortlist"));
+      p.brief.goal=purpose==="1"?"Track deliveries, stock and sales":"Track credit and repayments";
+      p.brief.mustHave=p.brief.mustHave.filter(m=>!m.text.toLowerCase().includes("shortlist"));
+      p.plan=planFor(p.brief,purpose==="1"?"inventory":"ledger");
+      p.directions=[]; p.assets=[]; p.state="needs-review"; return p;
+    }
+    if(purpose==="0"){
+      p.brief.goal="Browse products and shortlist favourites";
+      p.brief.domain="shop";p.brief.outsideRenderer=false;
+    }
     if (p.brief.outsideRenderer) {
       const kind = /a (\w+) is outside/i.exec(p.brief.assumptions.join(" "))?.[1] ?? "other";
       p.plan = planFor(p.brief, kind);
       p.directions = [];
-      p.questions = [];
+      p.questions = p.questions.filter(q=>["scroll","creative","lighting"].includes(q.id));
       return p;
     }
     p.plan = null;
@@ -500,7 +522,8 @@ export async function createStudioApp(opts: AppOptions): Promise<StudioApp> {
           p.brief = result.brief;
           p.briefNotes = result.notes;
           p.briefLocks = [];
-          p.questions = questionsFor(result.brief);
+          p.reviews=[];
+          p.questions = questionsFor(result.brief,p.assistance);
           p.selectedId = null;
           p.spec = null;
           p.verified = null;
@@ -521,12 +544,18 @@ export async function createStudioApp(opts: AppOptions): Promise<StudioApp> {
           if (p.plan) {
             await ensureAssets(id, emit, new AbortController().signal);
             await store.mutate(id, (q) => {
-              q.state = "ready";
+              q.state = ["inventory","ledger","app"].includes(q.plan?.kind??"")?"needs-review":"ready";
               return q;
             });
           } else emit("directions", "ok", `${p.directions.length} directions ready`, { directions: p.directions.length });
         }
       } catch {
+        await store.mutate(id,p=>{
+          if(p.state==="interpreting"&&p.version===inputVersion){
+            p.state="draft";p.lastError="Could not save the result. Please retry.";
+          }
+          return p;
+        }).catch(()=>undefined);
         emit("interpret.done", "failed", "Could not save the result");
       }
     })();
@@ -599,18 +628,51 @@ export async function createStudioApp(opts: AppOptions): Promise<StudioApp> {
     }
   });
 
+  app.post("/api/projects/:id/review",async(req)=>{
+    const body=z.discriminatedUnion("kind",[
+      z.strictObject({kind:z.literal("mode"),value:z.enum(["guided","technical","collaborative","auto"]),version:z.number().int()}),
+      z.strictObject({kind:z.literal("concept"),term:z.string().max(80),value:z.enum(["accept","dismiss"]),version:z.number().int()})
+    ]).parse(req.body);
+    return {project:await store.mutate(idParam(req),p=>{
+      if(!p.brief)throw new StoreError("No brief",409);
+      if(body.kind==="mode"){
+        p.assistance=body.value==="auto"?undefined:body.value;
+        const answered=p.questions.filter(q=>q.answer);
+        p.questions=[...answered,...questionsFor(p.brief,p.assistance).filter(q=>!answered.some(x=>x.id===q.id))];
+      }else{
+        if(!concepts(p.brief).some(c=>c.term===body.term&&c.decision==="pending"))throw new StoreError("Unknown proposal",400);
+        p.reviews=[...(p.reviews??[]).filter(r=>r.term!==body.term),{term:body.term,decision:body.value}];
+      }
+      return p;
+    },body.version)};
+  });
+
   app.post("/api/projects/:id/answer", async (req, reply) => {
     try {
       const body = z.strictObject({ questionId: z.string().max(20), optionId: z.string().max(20).nullable() }).parse(req.body);
       const p = await store.mutate(idParam(req), (p) => {
         const q = p.questions.find((x) => x.id === body.questionId);
         if (!q || !p.brief) throw new StoreError("unknown question", 404);
+        if(q.id==="purpose"&&p.spec)throw new StoreError("Start a new project to change the shop workflow after building.",409);
         const opt = body.optionId ?? q.defaultId;
         if (!q.options.some((o) => o.id === opt)) throw new StoreError("unknown option", 400);
         q.answer = opt;
         q.answeredBy = body.optionId ? "user" : "default";
         p.brief = applyAnswer(p.brief, q, opt, q.answeredBy);
-        if (!p.spec) setDirections(p);
+        if(["purpose","scroll","lighting","creative"].includes(q.id)){
+          const next=questionsFor(p.brief,p.assistance).find(n=>!p.questions.some(prev=>prev.id===n.id));
+          if(next&&["purpose","scroll","lighting"].includes(next.id))p.questions.push(next);
+        }
+        if(q.id==="scroll"&&p.spec){
+          p.spec.scroll=scrollChoice(p.brief);
+          for(const d of p.directions)d.spec.scroll=p.spec.scroll;
+          p.spec.revision++;p.verified=null;p.lastTest=null;
+          recheck(p,null);
+        }
+        if (!p.spec) {
+          setDirections(p);
+          if(!p.plan)p.state="choices";
+        }
         return p;
       });
       return { project: p };
@@ -647,6 +709,7 @@ export async function createStudioApp(opts: AppOptions): Promise<StudioApp> {
       const body = z.strictObject({ directionId: z.string().max(48), baseVersion: z.number().int().nonnegative().optional() }).parse(req.body);
       const id = idParam(req);
       await store.mutate(id, (p) => {
+        if(p.questions.some(q=>q.id==="purpose"&&!q.answer))throw new StoreError("Choose the shop's main task first.",409);
         const chosen = p.directions.find((d) => d.direction.id === body.directionId);
         if (!chosen) throw new StoreError("unknown direction", 404);
         const prev = p.spec;
@@ -905,6 +968,7 @@ export async function createStudioApp(opts: AppOptions): Promise<StudioApp> {
       const sanitized = String((req.query as { sanitized?: string }).sanitized ?? "0") === "1";
       const emit = runEmitter(bus, { requestId: randomUUID(), runId: randomUUID(), projectId: id });
       const before = await store.get(id);
+      if(before.questions.some(q=>q.id==="purpose"&&!q.answer))throw new StoreError("Choose the shop's main task first.",409);
       if (!before.spec && before.plan) {
         const pp = await ensureAssets(id, emit, new AbortController().signal);
         const arts = [];
@@ -926,6 +990,7 @@ export async function createStudioApp(opts: AppOptions): Promise<StudioApp> {
         q.checks = checks;
         return q;
       });
+      if(checks.some(c=>c.id==="shield-export"&&c.status==="fail"))throw new StoreError("Export blocked: the document failed its offline security policy.",422);
       const artifacts = [];
       for (const a of p.assets) {
         const bytes = await store.readAsset(p.id, a.file);
@@ -944,7 +1009,7 @@ export async function createStudioApp(opts: AppOptions): Promise<StudioApp> {
         sanitized,
         receipt: receiptFor(p, sanitized),
       });
-      emit("export", "ok", `ZIP ready, ${zip.byteLength} bytes`, { bytes: zip.byteLength, files: artifacts.length + 14 });
+      emit("export", "ok", `ZIP ready, ${zip.byteLength} bytes`, { bytes: zip.byteLength, files: artifacts.length + 15 });
       const slug = (p.spec!.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "site").slice(0, 40);
       return reply
         .type("application/zip")
@@ -1014,7 +1079,7 @@ export async function createStudioApp(opts: AppOptions): Promise<StudioApp> {
         numPredict: 256,
         messages: [
           { role: "system", content: "You change design tokens. typeScale ranges 1.1 to 1.6 (heading size ratio). density ranges 0 (roomy, more spacing) to 1 (compact, less spacing). motion is none, subtle or lively. Change only the fields the instruction is about, by a moderate step. Return only JSON with ops." },
-          { role: "user", content: JSON.stringify({ current, instruction: body.instruction }) },
+          { role: "user", content: JSON.stringify({ current, skills:await editContext(opts.broker,opts.broker.skills,p), choices:p.brief?decisions(p.brief):[], confirmed:p.brief?concepts(p.brief,p.reviews).filter(r=>r.decision==="accept").map(r=>r.term):[], instruction: body.instruction }) },
         ],
       });
       Object.assign(a, { wallMs: r.wallMs, done_reason: r.done_reason, prompt_eval_count: r.prompt_eval_count, eval_count: r.eval_count, load_duration: r.load_duration, total_duration: r.total_duration, prompt_eval_duration: r.prompt_eval_duration, eval_duration: r.eval_duration });

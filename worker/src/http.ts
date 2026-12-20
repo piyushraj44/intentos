@@ -46,10 +46,10 @@ export async function readBody(req: Request, maxBytes: number): Promise<Uint8Arr
 
 export async function readJson(req: Request, maxBytes: number): Promise<unknown> {
   const type = req.headers.get("content-type") ?? "";
-  if (!type.toLowerCase().includes("application/json")) throw new HttpError(415, "Content-Type must be application/json");
+  if (type.split(";")[0]?.trim().toLowerCase() !== "application/json") throw new HttpError(415, "Content-Type must be application/json");
   const bytes = await readBody(req, maxBytes);
   try {
-    return JSON.parse(new TextDecoder().decode(bytes));
+    return JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes));
   } catch {
     throw new HttpError(400, "Body is not valid JSON");
   }

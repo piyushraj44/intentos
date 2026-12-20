@@ -1,0 +1,43 @@
+Parallax scrolling|Move foreground and background at different rates to create depth. Respect reduced motion.|mountains slide slower than trees|background moves slower than foreground|scrolling with depth and layers|background layers at different speeds|scenery moves at different rates|peeche ka scene dheere chale|background scrolls more slowly|far objects move slower
+Smooth scrolling|Ease navigation between anchors without hijacking manual input.|scroll smoothly|buttery scrolling|smooth page scroll|no sudden jumps between sections|ease scroll to links|silky scrolling
+Scroll snap|Align scrolling to the nearest section or card boundary.|lock to each panel|scroll one section at a time|snap to each card|stop at next slide|scroll lands exactly on a section|swipe card by card
+Scroll-driven animation|Tie animation progress to scroll position, with a reduced-motion alternative.|animate as I scroll|scroll reveals the text|scrub animation with scroll|rotate on scroll|scroll through a story|scroll controls video
+Global illumination|Use indirect light transport for bounced lighting and color bleed. Compare baked and real-time cost.|light bounces off walls|indirect light|red wall tints nearby objects|color bleeding|light spills onto ceiling|sunlight should bounce around the room|reflected light fills shadows|deewar se roshni bounce
+Ambient occlusion|Add subtle ambient shading in crevices and at contacts. Compare baked AO and SSAO.|darken the corners where walls meet|shadows under furniture|dark creases|soft shadows where objects touch|contact darkening|crevices look flat|dark gaps between objects|objects look like they float above the ground
+Volumetric lighting|Scatter light through a participating medium and cap sample cost.|visible light beams in fog|shafts through dusty windows|god rays|rays through mist|sunbeams in smoke
+Bloom|Add a controlled halo around bright highlights.|neon glows around edges|bright objects glow|glowing highlights|lights have a soft halo|neon light bleeds
+Depth of field|Keep the focal subject sharp and blur beyond the focus plane.|blur background behind character|cinematic focus|background out of focus|bokeh|sharp subject blurry background
+Motion blur|Integrate movement across the shutter interval. Make it optional.|fast objects leave streaks|camera movement smears|speed streaks|blur when moving|fast movement looks blurry
+Screen-space reflections|Test visible-surface reflections with probes for off-screen content.|reflections on wet roads|puddles reflect buildings|reflective floors|wet street mirrors neon|reflections in water
+Physically based rendering|Use material albedo, metallic and roughness channels under consistent lighting.|metal looks like plastic|realistic material roughness|real metal and leather|materials look fake|PBR textures
+Level of detail|Use cheaper geometry at distance and check transition popping.|reduce polygons far away|distant models cheaper|far objects lower detail|simpler meshes at distance|LOD transitions
+Object pooling|Reuse frequently spawned instances and verify allocations under load.|reuse bullets|stutter spawning enemies|recycle projectiles|spawn thousands of particles|reuse game objects
+Frame pacing|Profile frame-time spikes before changing simulation or rendering.|uneven frame times|high fps still stutters|scrolling is janky|dropped frames|hitches every second|game keeps stuttering
+Inverse kinematics|Solve joint rotations against limb targets with anatomical limits.|feet slide on slopes|hand should reach handle|feet planted on stairs|legs adapt to terrain|IK rig
+Adaptive difficulty|Adjust challenge using observed player performance within explicit limits.|game gets harder when I win|enemies adapt to skill|difficulty learns my skill|easier when losing|scale challenge to player
+Player modeling|Track observable player habits and vary enemy tactics. Keep counters learnable.|monster learns how I play|enemy remembers my hiding places|ai adapts to my tactics|monster predicts my moves|enemy learns my patterns
+Coyote time|Allow a short jump window just after leaving a platform.|jump after leaving ledge|late jump off edge|jump after walking off platform|forgiving ledge jumps
+Input buffering|Queue early actions briefly until the next valid state.|jump pressed before landing|remember my button press|queue input before animation ends|press jump early
+Client-side prediction|Predict local movement then reconcile with authoritative server state.|multiplayer movement delayed|controls lag online|move before server replies|instant controls despite ping
+Lazy loading|Defer offscreen resources while reserving their dimensions.|load pictures when visible|only load images in view|images load on demand|defer offscreen photos
+List virtualization|Render only the visible window and a small overscan region.|thousands of rows slow|render only visible rows|long list freezes|huge table scrolling lags
+Debouncing|Wait for a short quiet period before sending a search request.|search after typing stops|stop requests every keystroke|wait until user stops typing|search once after pause
+Optimistic UI|Apply a provisional interface change and roll back if the server rejects it.|like updates instantly|show change before server confirms|instant like button|undo if request fails
+Responsive design|Adapt layout and type to screen width while preserving content.|works on phones and laptops|fit every screen|mobile friendly|phone pe sahi dikhe
+WebSocket|Consider a persistent bidirectional channel with reconnect and state resync.|live chat without refresh|two way real time|realtime multiplayer updates|instant two way messages
+Offline-first|Persist work locally, show sync state and define conflict handling.|works without internet|offline sync|save without network|internet ke bina chale
+Idempotency|Use a stable operation key and atomically deduplicate retries.|prevent duplicate orders|charged twice on retry|double click creates two orders|same payment twice
+Atomic transaction|Commit related writes together or roll them all back.|two people buy last item|prevent overselling|all changes succeed or none|stock must never go negative
+Role-based access control|Enforce permissions by role and object scope on every server action.|admin only dashboard|staff cannot change prices|different permissions for employees|role based permissions
+Tenant isolation|Scope each record and operation to an authorized organization.|separate each company data|multi tenant app|stores cannot see each other|isolate customer workspaces
+Rate limiting|Apply scoped request budgets and explicit retry windows.|limit requests per minute|too many requests|throttle calls|prevent api spam
+Exponential backoff|Retry transient failures with jitter and bounded attempts.|wait longer between retries|retry after network failures|retry with increasing delays|avoid retry storms
+Database indexing|Inspect query plans and add targeted indexes for slow lookups.|slow database search|large table lookup slow|speed up database queries|query scans every row
+Background job queue|Move long tasks off the request path and report job state.|send emails in background|process later without blocking|run long jobs asynchronously|queue heavy tasks
+Feature flag|Gate a change independently from deployment with a rollback path.|enable for some users|release gradually|toggle without redeploy|turn feature off instantly
+Circuit breaker|Temporarily stop calling an unhealthy dependency, then probe recovery.|stop calling failing service|avoid cascading failures|service keeps timing out|pause unhealthy requests
+Audio ducking|Lower background audio during speech with gentle attack and release.|music quieter during speech|lower music when I talk|voice over music too loud|music dips under dialogue
+Speed ramping|Animate playback rate between real time and slow motion.|slow then fast footage|slow motion then speed up|gradual speed changes|slow down at impact
+Color grading|Shape contrast and color consistently across matched shots.|cinematic colors|warm film look|moody colour palette in footage|teal orange movie look
+Shadow mapping|Render light-space depth for cast shadows. Check bias and softness.|sun casts shadows|object blocks the sunlight|shadows from directional light|moving flashlight shadows|shadow follows the character
+Dynamic range compression|Reduce the level difference between quiet and loud audio.|voices are too quiet and explosions too loud|even out loud and quiet parts|compress loud peaks|dialog volume swings

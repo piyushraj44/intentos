@@ -33,7 +33,7 @@ describe("kit", () => {
       hits: [],
       answers: [{ questionId: "q1", question: "Which backend?", answer: "Supabase" }],
     });
-    expect(agents!.path).toBe("AGENTS.md");
+    expect(agents!.path).toBe("AGENTS.review.md");
     expect(agents!.content).toBe(
       [
         "# AGENTS.md",
@@ -73,7 +73,7 @@ describe("kit", () => {
     ]);
   });
 
-  it("suggests MCP servers with env placeholders only", () => {
+  it("suggests MCP servers without commands or credentials", () => {
     const hits = detectLexicon(XQC1).hits;
     expect(pickMcpServers({ draft: draft({ goal: "Build a game", prompt: "Build a game" }), hits, answers: [] }).map((s) => s.key)).toEqual([
       "git",
@@ -82,8 +82,8 @@ describe("kit", () => {
     const mcp = buildKit({ draft: draft(), hits, answers: [] })[2]!;
     expect(mcp.path).toBe("mcp.example.json");
     const parsed = JSON.parse(mcp.content);
-    expect(Object.keys(parsed.mcpServers)).toEqual(["git", "github", "playwright"]);
-    expect(parsed.mcpServers.github.headers.Authorization).toBe("Bearer ${GITHUB_PERSONAL_ACCESS_TOKEN}");
+    expect(parsed.candidates).toEqual(["git", "github", "playwright"]);
+    expect(parsed.mcpServers).toEqual({});
   });
 
   it("emits valid empty MCP json and a no-skills note when nothing fits", () => {

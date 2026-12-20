@@ -1,3 +1,4 @@
+import { pathToFileURL } from "node:url";
 import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -62,7 +63,7 @@ export async function withSession<T>(opts: { context?: BrowserContextOptions; la
       if (m.type() === "error") errors.push(m.text());
     });
     const file = opts.file ?? writePractice();
-    await page.goto(`file://${file}${opts.query ?? "?test"}`);
+    await page.goto(pathToFileURL(file).href + (opts.query ?? "?test"));
     await page.waitForFunction(() => "__practice" in window, null, { timeout: 10_000 });
     const hook = <R>(f: (h: Hook) => R) => page.evaluate(`(${f.toString()})(window.__practice)`) as Promise<R>;
     return await fn({ page, errors, requests, hook });

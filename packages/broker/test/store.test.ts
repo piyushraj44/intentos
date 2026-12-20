@@ -28,7 +28,7 @@ describe("content-addressed store", () => {
     await expect(s.owned("..", "etc")).rejects.toBeInstanceOf(PathEscapeError);
     expect(await s.get("../../etc/passwd")).toBeNull();
     await mkdir(path.join(dir, "work"), { recursive: true });
-    await symlink(outside, path.join(dir, "work", "link"));
+    await symlink(outside, path.join(dir, "work", "link"), process.platform === "win32" ? "junction" : "dir");
     await expect(s.owned("work", "link", "file")).rejects.toThrow("symlink inside data dir");
   });
 });

@@ -1,0 +1,223 @@
+#web
+en|debouncing/debounce|Only search after I stop typing for half a sec
+hi|throttling/throttle|scroll pe har 100ms mein max ek update
+bn|lazy loading|নীচের ছবিগুলো কাছে এলে তবেই নামাবে
+en|infinite scroll/infinite scrolling|Feed just keeps fetching at the bottom
+en|pagination|split orders into pages of 25
+hi|sticky positioning/sticky header|upar wala menu scroll pe chipka rahe
+bn|breadcrumbs/breadcrumb navigation|কোন ফোল্ডার হয়ে এখানে এলাম ওপরে ধাপে ধাপে দেখাও
+en|responsive design/responsive web design|Layout should adapt to screen width
+hi|autocomplete/autocompletion|naam likhte hi pura naam suggest karo
+en|skeleton screen/skeleton loading|grey placeholder shapes while posts load
+en|optimistic UI/optimistic updates|Show my vote immediately and roll it back if rejected
+bn|offline first/offline support|নেট না থাকলেও মাঠে নোট নেব পরে মিলিয়ে নিও
+en|virtual scrolling/virtualization/windowing|render just the visible rows of this gigantic list
+hi|parallax/parallax scrolling|scroll karte hi paas ke badal tez aur door ke dheere chale
+en|scroll snapping/scroll snap|land exactly on a chapter boundary after a swipe
+bn|dark mode|কালো থিম চাই রাতে পড়ব
+en|drag and drop|let me grab a card and drop it in another lane
+en|progressive enhancement|start with working forms then enhance with JS
+en|server side rendering/SSR|send rendered HTML from the server on first load
+hi|lazy loading;pagination|page number do aur photos jab dikhe tab load karo
+#accessibility
+en|alt text/alternative text|add text descriptions for images for blind readers
+hi|keyboard navigation/keyboard accessibility|mouse nahi hai tab se sab links tak jana hai
+bn|captions/closed captions|কথা আর শব্দের বিবরণ ভিডিওর সাথে নিচে লিখে দাও
+en|reduced motion/prefers reduced motion|respect my phone setting to reduce animations
+en|focus trap/focus trapping|Tab should stay within the open dialog
+hi|skip link/skip navigation|ek link se menu chhod ke seedha article
+bn|high contrast/color contrast|হালকা ধূসর লেখা পড়া যায় না সাদার ওপর গাঢ় করো
+en|live region/aria live|announce checkout updates without moving focus
+en|accessible name/aria label|give this icon button a screen reader name
+en|captions/closed captions;keyboard navigation/keyboard accessibility|caption the talk and let me drive the player with keys
+#game
+en|jump buffering/jump buffer|remember a jump pressed a hair before landing
+hi|coyote time|kinare se girna shuru hua fir bhi thoda jump ka chance do
+bn|double jump|হাওয়ায় থাকতেই আরেকবার লাফাতে দাও
+en|hit stop/hitstop|freeze everything two frames when the fist connects
+en|screen shake/camera shake|rattle the view when the boss falls
+hi|aim assist|controller se nishana lagau to paas wale dushman ki taraf thoda khinche
+en|fog of war|hide unexplored territory and enemy movement outside vision
+bn|pathfinding/path finding|বাধা এড়িয়ে সবচেয়ে ছোট পথে চরিত্রটা যাক
+en|procedural generation/procedural content generation|generate a different cave from a seed every run
+en|object pooling|reuse bullet objects instead of allocating constantly
+hi|ragdoll/ragdoll physics|marne pe body dhili hoke physics se gire
+en|continuous collision detection/CCD|test collisions along the entire bullet path between ticks
+en|fixed timestep/fixed time step|simulate at constant intervals regardless of frame rate
+bn|inverse kinematics/foot IK|ঢালে পা রেখে হাঁটু নিজে থেকেই বাঁকুক
+en|level of detail/LOD|simpler tree meshes past 40 meters
+en|occlusion culling|skip drawing crates hidden behind solid walls
+en|client side prediction/client prediction|simulate movement locally before server acknowledges inputs
+hi|split screen|dono players ka camera ek TV pe aadha aadha
+en|permadeath|if my hero dies remove that save forever
+en|double jump;camera shake/screen shake|Two jumps before landing and shake the screen on impact
+#graphics
+en|ambient occlusion|dark creases where cushions press together
+hi|global illumination/indirect lighting/color bleeding|hari chhat se roshni uchhal ke neeche safed sofa hara lage
+bn|depth of field/shallow depth of field|মুখটা স্পষ্ট থাক আর পেছনের সব ঝাপসা
+en|bloom|glowing halo spills out of bright neon letters
+en|motion blur|streak fast moving wheels across the exposure
+hi|anti aliasing/antialiasing|tirchi lines ke seedhi jaise daant smooth karo
+en|normal mapping/normal map|fake little dents via normals stored in a texture
+en|subsurface scattering|light diffuses inside the wax and comes through
+bn|refraction|কাচের ওপারে আলো বেঁকে জিনিস সরে দেখাক
+en|caustics|focused dancing light patterns on the pool floor
+en|volumetric lighting/god rays|actual shafts of light through dusty air
+hi|cel shading/toon shading|anime jaisi do teen flat shade bands
+en|UV unwrapping|flatten this mesh into islands for painting
+en|retopology|rebuild the scan with clean loops for deformation
+en|physically based rendering/PBR|use PBR with measured roughness
+bn|ray tracing|রে ট্রেসিং দিয়ে আয়না বানাও
+en|mipmapping/mipmaps|precompute smaller texture versions for distance
+en|ambient occlusion;depth of field|ambient occlusion and shallow depth of field please
+en|bloom;motion blur|add bloom plus motion blur only in replays
+en|chromatic aberration|slight red blue lens fringes near frame edges
+#audio
+en|sidechain compression/audio ducking/ducking|dip the backing track during announcements
+hi|noise reduction/denoising/noise suppression|recording se fan ka shor hatao
+bn|reverb/reverberation|গলার আওয়াজ বড় হলের মতো ছড়িয়ে থাক
+en|crossfade/crossfading|fade one song out while the next fades in
+hi|panning/stereo panning|train ki awaaz left se right chale
+en|low pass filter/lowpass filter|cut frequencies above 4k
+bn|pitch shifting|গানের গতি একই রেখে সুরটা উঁচু করো
+en|time stretching/time stretch|slow speech down without lowering pitch
+en|noise gate/gating|mute mic whenever level drops below threshold
+en|de essing/de esser|tame those piercing S sounds
+en|dynamic range compression/compression|squash peaks above threshold at 4 to 1
+hi|limiter/limiting|master pe hard ceiling lagao peaks ke liye
+en|equalization/EQ|boost only the mids a bit
+bn|fade in|শুরুতে নীরব তারপর আস্তে আস্তে গান বাড়বে
+en|reverb;delay|add delay and reverb on vocals
+#film
+en|rack focus/focus pull|focus starts on her then shifts to the note
+hi|dolly zoom|camera peeche le jao aur zoom in karo face same size rahe
+bn|slow motion|শেষের গোলটা ধীরে দেখাবে
+en|time lapse|show the whole day's shadows in ten seconds from interval shots
+en|J cut|hear the next scene before the picture changes
+en|L cut|let the old scene's dialogue continue over new footage
+en|chroma key/chroma keying|replace the green backdrop with a beach
+hi|motion tracking|naam ka sticker bande ke sar ke saath chale
+en|rotoscoping|trace the actor frame by frame to isolate her
+en|color grading/colour grading|grade shadows teal and highlights amber
+#design
+en|kerning|tighten only the gap between A and V
+hi|tracking/letter spacing|pure heading ke letters mein gap badhao
+bn|leading/line height|দুই লাইনের মাঝে আরেকটু ফাঁক রাখো
+en|ligatures|join fi into one glyph
+en|hanging indent|indent every line except the first
+en|baseline grid|align text baselines across columns to a common grid
+hi|monospace/monospaced font|har character equal width ka ho
+en|ease in/easing|animation starts slow then accelerates
+bn|looping/loop|শেষ হলে আবার প্রথম থেকে চলুক বারবার
+en|squash and stretch|ball flattens on landing and elongates on takeoff
+#data
+en|deduplication|merge duplicate customer records
+hi|moving average/rolling average|har din pichle saat dino ka average dikhao
+bn|median|সব দাম সাজিয়ে মাঝেরটা দেখাও
+en|anomaly detection/outlier detection|automatically flag unusually high readings
+en|clustering|group similar customers without existing labels
+en|classification/text classification|predict which support category each ticket belongs to
+hi|sentiment analysis|reviews positive ya negative batao
+en|named entity recognition/NER|extract names of people and cities from articles
+en|semantic search|find notes with similar meaning even with no words shared
+bn|OCR/optical character recognition|ছবির লেখা তুলে সম্পাদনা করব
+en|cross validation/k fold cross validation|rotate held out folds during evaluation
+en|early stopping|stop training when validation stops improving
+en|data augmentation|make extra training examples by rotating photos
+hi|recommendation system/recommender system|history dekh ke agla gaana suggest karo
+en|dimensionality reduction|reduce 500 features to two dimensions
+#backend
+en|idempotency/idempotent requests|a repeated booking request must create one reservation total
+hi|transactions/atomicity/database transaction|paise kate aur credit ho dono ya kuch bhi nahi
+bn|backup/backups|প্রতি রাতে ডাটার আরেকটা কপি বাঁচিয়ে রাখো
+en|replication/database replication|continuously copy primary changes to read replicas
+en|sharding|partition the database across machines by customer ID
+en|connection pooling/connection pool|reuse open database connections
+hi|caching/cache|baar baar same result mat nikalo store karke reuse karo
+en|exponential backoff|double wait after each failed retry
+en|circuit breaker|after repeated upstream failures fail fast then probe later
+bn|rate limiting/rate limit|মিনিটে দশটার বেশি অনুরোধ নিও না
+en|load balancing/load balancer|spread traffic across healthy servers
+en|CDN/content delivery network|serve images from edge locations near visitors
+en|webhook/webhooks|POST to my URL when an invoice clears
+hi|message queue/queue|jobs line mein daalo worker baad mein uthaye
+en|event sourcing|rebuild state by replaying immutable events
+en|blue green deployment|switch traffic between identical old and new environments
+en|canary deployment/canary release|release to one percent first and monitor errors
+en|feature flags/feature toggle|turn the feature on without redeploying
+bn|autoscaling/auto scaling|চাপ বাড়লেই সার্ভার সংখ্যা নিজে থেকে বাড়াও
+en|caching;rate limiting|cache results and rate limit calls
+#security
+en|role based access control/RBAC|assign permissions by staff role
+hi|multi factor authentication/two factor authentication/2FA|password ke baad authenticator code bhi maango
+bn|single sign on/SSO|একবার লগইন করে সব অফিস অ্যাপ খুলব
+en|least privilege/principle of least privilege|give each service just the permissions it needs
+en|parameterized queries/prepared statements|bind user inputs as SQL parameters
+en|content security policy/CSP|set CSP to restrict script origins
+hi|session timeout/idle timeout|15 min idle to logout
+en|audit log/audit trail/audit logging|record who changed each permission and when
+bn|tenant isolation|এক কোম্পানির তথ্য অন্য কোম্পানি দেখতে পারবে না
+en|rate limiting;role based access control/RBAC|require RBAC and rate limiting
+#negative
+en|-|No parallax scrolling whatsoever
+hi|-|motion blur bilkul nahi chahiye
+bn|-|ছবিতে কোনো অ্যানিমেশন চাই না
+en|-|Remove ambient occlusion and bloom
+en|-|I hate infinite scroll don't use it
+hi|-|login aur payments dono mat lagana
+en|-|Avoid any artificial reverb
+bn|-|ডার্ক মোড বাদ দাও
+en|-|Skip the camera shake even during explosions
+en|-|We considered caching but ruled it out
+en|pagination|no infinite scroll give me pagination instead
+hi|dark mode|parallax nahi bas dark mode
+bn|captions/closed captions|স্লো মোশন নয় শুধু ক্যাপশন দাও
+en|reverb|skip delay but add reverb
+en|motion blur|Don't remove motion blur after all
+en|debouncing/debounce|use debounce not throttle
+hi|double jump|camera shake hatao double jump rehne do
+en|lazy loading|I changed my mind no autoplay but do lazy loading
+en|kerning|adjust kerning but leave tracking alone
+en|idempotency|no caching just idempotency
+#ambiguous
+hi|-|bhai app me jaan daal de
+bn|-|নকশাটা ঠিক জমছে না
+en|-|make scrolling feel expensive
+en|-|It stutters sometimes is that because of DNS
+hi|-|audio ajeeb hai pata nahi kya
+bn|-|দোকানের জন্য কিছু একটা করব
+en|-|do I even need ray tracing for a spreadsheet
+en|-|make my pitch pop
+en|-|why does the shadow look wrong
+hi|-|mera game real jaisa ho
+en|-|I heard caching encrypts secrets is that right
+bn|-|ছবিটা কেমন যেন লাগে
+en|-|the payment spinner takes forever maybe CSS is corrupting the database
+en|-|my server needs more pixels to run faster right
+hi|-|font change karne se wifi fast hoga na
+bn|-|অ্যাপটা আরও নিরাপদ চাই কী করা যায়
+en|-|I'm torn between pagination and infinite scroll
+en|-|sound more modern somehow
+en|-|I want a lighter model
+en|-|can you fix the clipping
+#plain
+hi|-|kal meeting kitne baje hai
+bn|-|দামটা তিনশ টাকা লিখো
+en|-|My dog's name is Pixel
+en|-|title the essay Global Illumination
+hi|-|aaj ke liye bas itna
+bn|-|আমার নাম সোহিনী
+en|-|We sell springs and bearings
+en|-|write a poem about shadows
+en|-|The bass player wants a sandwich
+hi|-|chai ki photo achhi lagi
+bn|-|শিরোনাম রাখো আলো আর আঁধার
+en|-|the queue outside the cinema was huge
+en|-|we're hosting a talk about SQL injection
+en|-|I forgot my shopping list
+en|-|the token is under the board game box
+hi|-|mujhe laal rang pasand hai
+bn|-|কাল আবার কথা হবে
+en|-|call this band The Webhooks
+en|-|thanks that was helpful
+en|-|stop here

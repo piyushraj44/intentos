@@ -93,7 +93,14 @@ export const renderSiteHTML: RenderSiteHTML = (rawSpec: SiteSpec, opts: RenderOp
       : null;
   const ctx: Ctx = { spec, pal, court, mode };
   const layout = LAYOUT_RENDERERS[spec.layout](ctx);
-  const style = `${tokenCss(spec, pal)}${BASE_CSS}${layout.css}`;
+  const effect=spec.tokens.motion==="none"?undefined:spec.scroll;
+  const scrollCSS=effect?`@media(prefers-reduced-motion:no-preference){
+    html{scroll-behavior:smooth}
+    ${effect==="snap"?"html{scroll-snap-type:y proximity}main section,main article,[data-item],[data-row]{scroll-snap-align:start;scroll-margin-top:3rem}":""}
+    ${effect==="depth"?"@supports(animation-timeline:scroll()){body{isolation:isolate}body::before{content:'';position:fixed;inset:-15vh 0;z-index:-1;pointer-events:none;background:repeating-linear-gradient(130deg,transparent 0 8rem,var(--accent) 8rem 12rem);opacity:.12;animation:depth linear both;animation-timeline:scroll(root)}@keyframes depth{to{transform:translateY(-24vh)}}}":""}
+  }`:"";
+  const style = `${tokenCss(spec, pal)}${BASE_CSS}${layout.css}${scrollCSS}`;
+  const nav=effect?'<nav aria-label="Page navigation"><a href="#page-end">Go to end</a></nav>':"";
   const config: RuntimeConfig = { v: 1, spec, mode, nonce: mode === "export" ? null : nonce, goal, storageKey: `intentos:${spec.id}` };
   const attrs = ` data-layout="${spec.layout}" data-domain="${spec.domain}" data-motion="${spec.tokens.motion}" data-contrast="${spec.tokens.contrast}" data-imagery="${spec.tokens.imagery}" data-mode="${mode}" data-feedback="${spec.primaryAction.feedback}"`;
   const chrome = `<div id="io-point" role="status" hidden>Point mode: tap the part of the page that confused you.</div>
@@ -101,5 +108,5 @@ export const renderSiteHTML: RenderSiteHTML = (rawSpec: SiteSpec, opts: RenderOp
 <div id="io-live" class="vh" role="status" aria-live="polite"></div>`;
   const script = `<script type="application/json" id="${RUNTIME_CONFIG_ID}">${safeJson(config)}</script>
 <script>${RUNTIME_SOURCE}</script>`;
-  return doc({ title: spec.title, style, attrs, body: `${layout.body}\n${chrome}`, script });
+  return doc({ title: spec.title, style, attrs, body: `${nav}${layout.body}\n${chrome}${effect?'<a id="page-end" href="#">Back to top</a>':""}`, script });
 };

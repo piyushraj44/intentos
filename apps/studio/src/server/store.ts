@@ -199,7 +199,13 @@ export class ProjectStore {
     const f = await this.safeFile(p.id, "project.json");
     const tmp = join(d, `.project.${process.pid}.${randomUUID()}.tmp`);
     await writeFile(tmp, JSON.stringify(p), { encoding: "utf8", mode: 0o600 });
-    await rename(tmp, f);
+    for(let retry=0;;retry++){
+    try { await rename(tmp, f); break; }
+    catch(e){
+      if(process.platform!=="win32" || retry>=7 || !["EPERM","EBUSY","EACCES"].includes((e as NodeJS.ErrnoException).code??""))throw e;
+      await new Promise(resolve=>setTimeout(resolve,10*(retry+1)));
+    }
+  }
     await writeFile(join(d, `project.v${p.version}.json`), JSON.stringify(p), { mode: 0o600 });
     const old = (await readdir(d)).filter((n) => /^project\.v\d+\.json$/.test(n)).map((n) => Number(n.slice(9, -5))).sort((a, b) => a - b);
     for (const v of old.slice(0, Math.max(0, old.length - KEEP_VERSIONS))) await rm(join(d, `project.v${v}.json`), { force: true });

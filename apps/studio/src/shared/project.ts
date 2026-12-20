@@ -96,6 +96,8 @@ export interface CacheHit {
 }
 
 export interface Project {
+  assistance?:import("../../../../shared/advisor").Assistance;
+  reviews?:import("../../../../shared/translation").Review[];
   schema: 1;
   id: string;
   version: number;

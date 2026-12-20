@@ -34,6 +34,21 @@ export function skillTags(p: Project): SkillTag[] {
   return out;
 }
 
+export async function editContext(broker:Broker,skills:SkillSource|undefined,p:Project){
+  const selection=selectProjectSkills(broker,p);
+  const chunks:string[]=[];
+  const seen=new Set<string>();
+  for(const {id} of [...selection.mandatory,...selection.optional]){
+    const body=await skills?.body(id).catch(()=>null);
+    if(!body||seen.has(body))continue;
+    seen.add(body);
+    const excerpt=body.replace(/^---[\s\S]*?---/,"").trim().slice(0,360);
+    if(chunks.join("").length+excerpt.length+id.length>1400)break;
+    chunks.push(id+" "+excerpt);
+  }
+  return chunks;
+}
+
 export function selectProjectSkills(broker: Broker, p: Project): SkillSelection {
   return broker.selectSkills({ domain: p.spec?.domain ?? p.brief?.domain ?? "content", tags: skillTags(p).map((t) => t.tag), budgetTokens: SKILL_BUDGET_TOKENS });
 }

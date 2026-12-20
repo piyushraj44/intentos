@@ -83,7 +83,7 @@ async function createRoom(request: Request, env: PlaytestEnv): Promise<Response>
     spec,
     goal,
     ttlMs: ttlMin * 60_000,
-    aiMode: env.AI_MODE === "fixture" ? "fixture" : "live",
+    aiMode: env.AI_MODE === "live" ? "live" : "fixture",
   });
   const reply = r as unknown as Reply;
   if (reply.status !== 200) return toResponse(reply);

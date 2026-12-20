@@ -1,4 +1,4 @@
-import { readFile, writeFile, rename, mkdir } from "node:fs/promises";
+import { readFile, writeFile, rename, mkdir, unlink } from "node:fs/promises";
 import path from "node:path";
 import { randomUUID } from "node:crypto";
 import {
@@ -406,11 +406,37 @@ async function readJson<T>(file: string, fallback: T): Promise<T> {
   }
 }
 
+const metadataWrites = new Semaphore(1);
+
 async function writeJson(file: string, value: unknown): Promise<void> {
+  // Serialize snapshots so a late write cannot overwrite newer cache entries.
+  const release = await metadataWrites.acquire(new AbortController().signal);
+  try {
+    await replaceJson(file, value);
+  } finally {
+    release();
+  }
+}
+
+async function replaceJson(file: string, value: unknown): Promise<void> {
   await mkdir(path.dirname(file), { recursive: true });
   const tmp = `${file}.${randomUUID()}.tmp`;
   await writeFile(tmp, JSON.stringify(value));
-  await rename(tmp, file);
+  try {
+    for (let i = 0; ; i++) {
+      try {
+        await rename(tmp, file);
+        return;
+      } catch (error) {
+        const code = (error as NodeJS.ErrnoException).code;
+        if (process.platform !== "win32" || i >= 5 || (code !== "EBUSY" && code !== "EPERM")) throw error;
+        await new Promise(resolve => setTimeout(resolve, 10 * 2 ** i));
+      }
+    }
+  } catch (error) {
+    await unlink(tmp).catch(() => undefined);
+    throw error;
+  }
 }
 
 export { isRemote };

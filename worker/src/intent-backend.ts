@@ -3,6 +3,7 @@ import type { AiRun, ChatRun } from "./intent";
 import { DEFAULT_INTENT_MODEL } from "./intent";
 
 export interface IntentBackendEnv {
+  ALLOW_WORKERS_AI?: string;
   INTENT_MODEL?: string;
   INTENT_ENDPOINT_URL?: string;
   INTENT_ENDPOINT_MODEL?: string;
@@ -11,11 +12,26 @@ export interface IntentBackendEnv {
 }
 
 export const ENGINE_LABELS: Record<EngineId, string> = {
+  rules: "Worker rules (no model)",
   cloud: "Cloud: Qwen 3.8 27B on Workers AI",
   local: "Local: fine-tuned Qwen3-4B (via Cloudflare Tunnel)",
 };
 
 const DEFAULT_TIMEOUT_MS = 15000;
+
+// Never forward transcripts or bearer credentials over plaintext on the network.
+function configuredEndpoint(env: IntentBackendEnv): string | undefined {
+  if (!env.INTENT_ENDPOINT_URL) return;
+  try {
+    const url = new URL(env.INTENT_ENDPOINT_URL);
+    if (url.username || url.password) return;
+    if (url.protocol === "https:" || (url.protocol === "http:" && ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname))) {
+      return url.href;
+    }
+  } catch {
+    return;
+  }
+}
 
 function endpointHeaders(env: IntentBackendEnv): Record<string, string> {
   const headers: Record<string, string> = { "content-type": "application/json" };
@@ -26,27 +42,25 @@ function endpointHeaders(env: IntentBackendEnv): Record<string, string> {
 export function intentRunner(env: IntentBackendEnv, ai: AiRun, engine: EngineId, fetchImpl: typeof fetch = fetch): ChatRun {
   const model = env.INTENT_MODEL?.trim() || DEFAULT_INTENT_MODEL;
   const workersAi: ChatRun = async (body) => ({ out: await ai(model, body), source: `workers-ai:${model}`, engine: "cloud" });
-  const url = env.INTENT_ENDPOINT_URL?.trim();
-  if (engine === "cloud" || !url) return workersAi;
+  const url = configuredEndpoint(env);
+  if (engine === "rules") return async () => { throw new Error("No model selected"); };
+  if (engine === "cloud") return workersAi;
 
   const timeoutMs = Number(env.INTENT_ENDPOINT_TIMEOUT_MS) > 0 ? Number(env.INTENT_ENDPOINT_TIMEOUT_MS) : DEFAULT_TIMEOUT_MS;
   const headers = endpointHeaders(env);
   const endpointModel = env.INTENT_ENDPOINT_MODEL?.trim();
 
   return async (body) => {
-    try {
+      if (!url) throw new Error("Endpoint unavailable");
       const res = await fetchImpl(url, {
         method: "POST",
+        redirect: "error",
         headers,
         body: JSON.stringify(endpointModel ? { ...body, model: endpointModel } : body),
         signal: AbortSignal.timeout(timeoutMs),
       });
       if (!res.ok) throw new Error(`endpoint returned ${res.status}`);
       return { out: await res.json(), source: "endpoint", engine: "local" };
-    } catch (e) {
-      console.warn("intent endpoint failed, using Workers AI", e instanceof Error ? e.message : e);
-      return workersAi(body);
-    }
   };
 }
 
@@ -73,7 +87,7 @@ export function createEngineProbe({ ttlMs = 15000, timeoutMs = 2000, now = Date.
 
   async function check(url: string, env: IntentBackendEnv, fetchImpl: typeof fetch): Promise<boolean> {
     try {
-      const res = await fetchImpl(modelsUrl(url), { headers: endpointHeaders(env), signal: AbortSignal.timeout(timeoutMs) });
+      const res = await fetchImpl(modelsUrl(url), { redirect: "error", headers: endpointHeaders(env), signal: AbortSignal.timeout(timeoutMs) });
       await res.body?.cancel();
       return res.ok;
     } catch {
@@ -82,7 +96,7 @@ export function createEngineProbe({ ttlMs = 15000, timeoutMs = 2000, now = Date.
   }
 
   return async (env, fetchImpl = fetch) => {
-    const url = env.INTENT_ENDPOINT_URL?.trim();
+    const url = configuredEndpoint(env);
     let available = false;
     if (url) {
       if (!cached || cached.url !== url || now() - cached.at >= ttlMs) {
@@ -91,7 +105,7 @@ export function createEngineProbe({ ttlMs = 15000, timeoutMs = 2000, now = Date.
       available = await cached.available;
     }
     return {
-      cloud: { available: true, label: ENGINE_LABELS.cloud },
+      cloud: { available: env.ALLOW_WORKERS_AI === "true", label: ENGINE_LABELS.cloud },
       local: { available, label: ENGINE_LABELS.local },
     };
   };

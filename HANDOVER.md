@@ -1,4 +1,18 @@
-# Handover (paused 2026-12-19)
+## Live Studio follow-up (supersedes earlier Ollama availability notes)
+
+Windows Ollama 0.40.24, qwen3.5:4b d8b0f5e9760c, 4096 context, GPU. Initial cold request fell back after 90 seconds. Warm-up reported 133.7 seconds load time. Windows deadline increased to 240 seconds, cold path not reverified. Fixed missing catalogue row and title crossing sentences. After warm-up a real Chrome journey passed via node --import tsx apps/studio/scripts/live-studio.ts with Studio running. Juniper Bakery preserved both INR prices and the purple exclusion in the brief. Shortlist and removal worked offline. One call, 315 input tokens, 310 output, 30.551 seconds model, 35.453 seconds total. Unrequested filtering and dynamic pricing suggestions remained pending. One demo, no 4B accuracy benchmark. Refresh the Studio page after starting Ollama.
+
+# Windows handover
+
+Read CODEX_FIRST.md, WHATS_DONE_AND_LEFT.md, KNOWN_LIMITATIONS.md and DEMO_GUIDE.md before continuing. This source snapshot includes changes after GitHub 1c31baf. Local Git was initialized on the uploaded tree. No upstream changes were pushed. Keep existing disclosure. No authorization to deploy, publish, or incur charges. No secrets, installed dependencies, model caches or private project data are required in the source ZIP.
+
+Run setup in DEMO_GUIDE.md. Review the fixtures in apps/studio/examples/recorded-run and the independent evaluation in BENCHMARKS.md. Keep evaluation cases out of development data. Regenerate the renderer runtime before building edge assets. Check current source and tests before relying on the earlier handoff.
+
+## Current release blockers
+
+The offline hybrid has 13.7% recall and 54.8% precision. There is no demonstrated improvement. Qwen3-0.6B generated 210 fenced responses, with 207 valid after a post hoc parser change. Inspect eval/model-envelope.json and retain both runs. Do not present the smaller CPU probe as the production model. The portable Ollama installation command was blocked by local execution policy. No operator secrets or billing were used. Review the five moderate Stitch dependency findings. Keep both cloud switches disabled until authorized.
+
+## Historical handover (superseded)
 
 Use this to pick the work up again. The overall state is in `IMPLEMENTATION_STATUS.md`. This file covers what an agent or person continuing needs that the code does not show.
 

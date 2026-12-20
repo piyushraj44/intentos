@@ -102,7 +102,7 @@ Tests across the workspace:
 | practice | 17 | 10 |
 | studio | 68 | 11 |
 | edge | 40 | real-Chrome journey script |
-| worker | 93 | |
+| worker | 154 | |
 
 Run them with `npm test` and `npm run test:e2e`.
 
@@ -134,7 +134,8 @@ People who direct coding agents by talking instead of writing specs. That includ
    - **One clarifying question** when something material is unclear. You answer with option A, B or C. Option D reads the question aloud with Deepgram Aura-2 and takes a spoken answer. You never type an answer.
    - **A token meter.** Tokens in your words against tokens in the prompt, plus what Intentos itself spent. All counts are estimates.
    - **An xQc counter.** Code, not the model, detects seven slang phrases and turns each into a real agent instruction. "Swarm" becomes parallel subagents. "Gauntlet loop" becomes iterate and verify against the reference. Each hit smashes a sticker on screen.
-   - **A kit.** `AGENTS.md`, `skills.md` and `mcp.example.json` to drop into a project. No keys are generated.
+   - **A kit.** `AGENTS.review.md`, `skills.md` and `mcp.example.json` to drop into a project. No keys are generated.
+   - **Website requests are tailored.** Three design directions to pick from (or match a reference photo, link or Figma file), and a phased build plan with design, motion and Playwright QA steps. The kit adds `.mcp.json`, `DESIGN-DIRECTION.md` and `setup-tools.sh`. See [docs/TAILOR.md](docs/TAILOR.md).
 4. **Two engines.** Cloud is Qwen 3.8 27B on Workers AI. Local is our fine-tuned Qwen3-4B, served from a laptop through a Cloudflare Tunnel. If the laptop is offline, Cloud answers and the result says so.
 5. **A leaderboard** shows runs, xQc phrases and tokens saved per name.
 
@@ -183,7 +184,7 @@ One Worker serves the API and the built web app from the same origin. The browse
 | Path | What |
 |---|---|
 | `web/` | Vite + React + TypeScript app, built to `web/dist` |
-| `worker/` | Cloudflare Worker: refiner routes, engine and guards, plus the mounted Playtest; 93 tests |
+| `worker/` | Cloudflare Worker: refiner routes, engine and guards, plus the mounted Playtest; 154 tests |
 | `shared/contract.ts` | API types used by both sides |
 | `supabase/schema.sql` | `runs` table with row level security |
 | `finetune/` | Training data, dataset builder, LoRA config, comparison script, results |

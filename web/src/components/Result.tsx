@@ -1,4 +1,4 @@
-import type { Ref } from "react";
+import type { ReactNode, Ref } from "react";
 import type { ClarifyAnswer, IntentReport } from "../../../shared/contract";
 import { PromptCard } from "./PromptCard";
 import { Question } from "./Question";
@@ -13,25 +13,30 @@ interface Props {
   report: IntentReport;
   answering: boolean;
   onAnswer: (a: ClarifyAnswer) => void;
+  tailor?: ReactNode;
 }
 
-export function Result({ ref, report, answering, onAnswer }: Props) {
+export function Result({ ref, report, answering, onAnswer, tailor }: Props) {
   return (
     <section ref={ref} tabIndex={-1} className="result" aria-labelledby="result-h" aria-busy={answering}>
-      <div className="result-head">
-        <h2 id="result-h" className="section-title">Result</h2>
-        <span className="badge">Input: {LANGUAGE_NAMES[report.language] ?? report.language}</span>
-        <span className="badge">Prompt: English</span>
-      </div>
-      {report.goal && (
-        <p className="goal">
-          <span className="goal-label">Goal</span> {report.goal}
+      <header className="result-head">
+        <h2 id="result-h" className="result-title">Result</h2>
+        <p className="result-meta">
+          <span>Input: {LANGUAGE_NAMES[report.language] ?? report.language}</span>
+          <span>Review before use</span>
         </p>
-      )}
+        {report.goal && (
+          <p className="goal">
+            <span className="goal-label">Goal</span> {report.goal}
+          </p>
+        )}
+      </header>
 
       {report.question && (
         <Question key={report.question.id + report.runId} question={report.question} busy={answering} onAnswer={onAnswer} />
       )}
+
+      {tailor}
 
       <p className="engine-used muted small">
         {report.engine.fellBack ? `Local was unreachable, so Cloud answered. ${report.engine.label}.` : `Answered by ${report.engine.label}.`}

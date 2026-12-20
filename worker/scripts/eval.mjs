@@ -2,6 +2,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
+if (process.env.APPROVE_CLOUD_EVAL !== "yes") throw new Error("Set APPROVE_CLOUD_EVAL=yes only after approving cloud processing and potential charges");
 const base = process.env.EVAL_URL ?? "http://localhost:8787";
 const fixturesDir = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "fixtures");
 const files = readdirSync(fixturesDir).filter((f) => !f.startsWith(".")).sort();
@@ -14,7 +15,8 @@ for (const file of files) {
   const started = performance.now();
   const res = await fetch(`${base}/api/refine`, {
     method: "POST",
-    headers: { "content-type": "application/json" },
+    redirect: "error",
+    headers: { "x-intentos-provider": "cloud", "content-type": "application/json" },
     body: JSON.stringify({ name: "eval", transcript }),
   });
   const ms = Math.round(performance.now() - started);

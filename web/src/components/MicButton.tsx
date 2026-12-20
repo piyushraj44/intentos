@@ -1,16 +1,22 @@
 import { useRef } from "react";
 import type { RecorderState } from "../useRecorder";
+import SignalOrb from "../vendor/reactbits/SignalOrb";
+
+export type OrbPhase = "idle" | "listening" | "thinking" | "speaking";
 
 interface Props {
   state: RecorderState;
   busy: boolean;
   onStart: () => void;
   onStop: () => void;
+  /** What the voice assistant is actually doing; drives the orb. */
+  phase: OrbPhase;
+  levelRef: { current: number };
 }
 
 const HOLD_MS = 350;
 
-export function MicButton({ state, busy, onStart, onStop }: Props) {
+export function MicButton({ state, busy, onStart, onStop, phase, levelRef }: Props) {
   const pressedAt = useRef(0);
   const fromPointer = useRef(false);
   const recording = state === "recording" || state === "requesting";
@@ -28,6 +34,7 @@ export function MicButton({ state, busy, onStart, onStop }: Props) {
     <button
       type="button"
       className={`mic ${recording ? "on" : ""} ${busy ? "busy" : ""}`}
+      data-phase={phase}
       aria-pressed={recording}
       aria-label={label}
       disabled={disabled}
@@ -57,6 +64,18 @@ export function MicButton({ state, busy, onStart, onStop }: Props) {
       }}
       onContextMenu={(e) => e.preventDefault()}
     >
+      <SignalOrb
+        decorative
+        className="mic-orb"
+        size="100%"
+        state={phase}
+        levelRef={phase === "listening" ? levelRef : undefined}
+        color="#c2410c"
+        highlight="#ffc58a"
+        followPointer={false}
+        maxFps={phase === "idle" ? 20 : 60}
+        paused={disabled && phase === "idle"}
+      />
       <svg viewBox="0 0 24 24" aria-hidden="true" className="mic-icon">
         {recording ? (
           <rect x="7" y="7" width="10" height="10" rx="2" fill="currentColor" />

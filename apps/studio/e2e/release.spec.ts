@@ -6,7 +6,7 @@ import { expect, test, type Browser, type Page } from "@playwright/test";
 import { create, downloadAndExtract, openOffline, preview, SHOTS } from "./helpers";
 
 const TOURNAMENT = "bro make a night site for our campus badminton tournament, loud but clean, show fixtures and let me save a match, no purple";
-const DATA = "/tmp/intentos-e2e-data";
+const DATA = process.env.INTENTOS_E2E_DATA!;
 const DIST = resolve(dirname(fileURLToPath(import.meta.url)), "../dist/ui");
 const BASE = "http://127.0.0.1:5311";
 
@@ -238,7 +238,7 @@ test("new panels at 360", async ({ browser }) => {
 
 test("malformed project files are reported without crashing and can be restored", async ({ page, request, browser }) => {
   await page.goto("/");
-  const list = await (await request.get("/api/projects")).json();
+  const list = await (await page.request.get("/api/projects")).json();
   const victim = list.projects.find((p: { state: string }) => p.state === "ready" || p.state === "needs-review");
   expect(victim).toBeTruthy();
   writeFileSync(join(DATA, "projects", victim.id, "project.json"), "{ half a file");
@@ -269,6 +269,6 @@ test("malformed project files are reported without crashing and can be restored"
   await expect(page.getByTestId("model-requests")).toBeVisible();
   await expect(page.getByText(/One saved project could not be opened/)).toHaveCount(0);
   expect(errors).toEqual([]);
-  expect((await request.get(`/api/projects/${victim.id}`)).status()).toBe(200);
+  expect((await page.request.get(`/api/projects/${victim.id}`)).status()).toBe(200);
   rmSync(join(DATA, "projects", orphan), { recursive: true, force: true });
 });

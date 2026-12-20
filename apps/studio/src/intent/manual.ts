@@ -1,3 +1,5 @@
+import { catalogue } from "../shared/catalogue";
+import { unsupportedTask } from "../../../../shared/advisor";
 import type { Brief, Constraint, Domain } from "@intentos/contracts";
 import { COLOUR_WORDS } from "../shared/color";
 import { countHits, fuzzyHas, normalizeInput, titleCase, words } from "./text";
@@ -54,7 +56,7 @@ function outsideKind(tokens: string[]): OutsideKind | null {
 
 export function domainScores(tokens: string[], text: string): Record<Domain, number> {
   const t = countHits(tokens, KW.tournament);
-  let s = countHits(tokens, KW.shop);
+  let s = countHits(tokens, KW.shop) + (/दुकान|দোকান|\bduka+n(?:daar)?\b/i.test(text)?2:0);
   if (/₹|\brs\.?\s*\d|\binr\b/i.test(text)) s += 1;
   return { tournament: t, shop: s, content: 0 };
 }
@@ -73,12 +75,12 @@ function findTitle(text: string): { title: string; stated: boolean } | null {
   if (q && /\p{L}/u.test(q[1]!) && !/\b(?:s|t|re|ll|ve|m|d)\b/.test(q[1]!.slice(0, 2))) return { title: q[1]!.trim(), stated: true };
   const n = NAMED.exec(text);
   if (n) {
-    const name = trimName(n[1]!);
+    const name = trimName(n[1]!.split(/\.\s+/)[0]!);
     if (name && !NOT_NAMES.has(name)) return { title: name, stated: true };
   }
   const m = CAPS.exec(text);
   if (m) {
-    const name = trimName(m[1]!.split(/\s+/).filter((w) => !NOT_NAMES.has(w)).join(" "));
+    const name = trimName(m[1]!.split(/\.\s+/)[0]!.split(/\s+/).filter((w) => !NOT_NAMES.has(w)).join(" "));
     if (name.includes(" ") || name.length > 3) return { title: name, stated: true };
   }
   return null;
@@ -120,7 +122,7 @@ export function manualFacts(raw: string, opts: { id: string; revision: number })
   const { text, truncated } = normalizeInput(raw);
   const tokens = words(text);
   const language = detectLanguage(text, tokens);
-  const kind = outsideKind(tokens);
+  const kind = unsupportedTask(text) ?? outsideKind(tokens) ?? (/\b(?:portfolio|blog|resume|documentation|dashboard)\b/i.test(text) && !/\brsvp\b/i.test(text) ? "app" : null);
   const scores = domainScores(tokens, text);
   const domain: Domain = kind ? "content" : scores.tournament === 0 && scores.shop === 0 ? "content" : scores.shop > scores.tournament ? "shop" : "tournament";
   const sport = SPORTS.find((s) => fuzzyHas(tokens, s)) ?? null;
@@ -159,7 +161,7 @@ export function manualFacts(raw: string, opts: { id: string; revision: number })
   if (domain === "content") {
     for (const s of sections) mustHave.push(c(`Section: ${s}`, s, "stated", "content"));
     const rv = evidenceOf(/[^,.]*\b(?:rsvp|register|sign ?up|join|attend)\b[^,.]*/i);
-    if (!kind) mustHave.push(c("Let visitors RSVP", rv || "a page needs one useful action", rv ? "stated" : "inferred", "interaction"));
+    if (!kind && rv && !/\b(?:no|avoid|without|not)\b/i.test(rv)) mustHave.push(c("Let visitors RSVP", rv || "a page needs one useful action", rv ? "stated" : "inferred", "interaction"));
   }
   const phone = evidenceOf(/[^,.]*\b(?:phone|mobile|android|iphone|smartphone)\b[^,.]*/i);
   if (phone) constraints.push(c("Easy to use on a phone", phone, "stated", "platform"));
@@ -186,7 +188,7 @@ export function manualFacts(raw: string, opts: { id: string; revision: number })
     uncertain.push("No fixture list supplied; sample fixtures are shown until you add yours.");
     uncertain.push("No date given; the date is left empty.");
   }
-  if (domain === "shop") uncertain.push("No item list supplied; sample items and prices are shown until you add yours.");
+  if (domain === "shop" && !catalogue(text).length) uncertain.push("No item list supplied; sample items and prices are shown until you add yours.");
   if (kind) assumptions.push(`A ${kind} is outside the website renderer, so this is a plan and files only.`);
 
   const acceptance: string[] = [];

@@ -242,8 +242,13 @@ var form=document.getElementById("scenario");
 function num(id){var v=document.getElementById(id).value.trim();if(v==="")return null;var n=Number(v);return Number.isFinite(n)&&n>=0?n:NaN;}
 function scen(){var w=num("sc-w"),g=num("sc-g"),wue=num("sc-wue");var out=document.getElementById("sc-out");var p=pairs[sel.value];if(!p){out.textContent="";return;}
   if(w===null){out.innerHTML="<p class='muted'>Enter an average power draw to see an illustrative estimate. Nothing is assumed by default.</p>";return;}
-  if(isNaN(w)||isNaN(g)||isNaN(wue)){out.innerHTML="<p class='fail'>Factors must be non-negative numbers.</p>";return;}
-  var rows=[["Baseline",p.baseline],["IntentOS",p.intentos]].map(function(x){var kwh=w*(x[1].wallMs/1000)/3600000;var s="<tr><td>"+x[0]+"</td><td class='num'>"+fmt(x[1].wallMs/1000,1)+"</td><td class='num'>"+kwh.toExponential(3)+"</td><td class='num'>"+(g===null?"not entered":(kwh*g).toExponential(3))+"</td><td class='num'>"+(wue===null?"not entered":(kwh*wue).toExponential(3))+"</td></tr>";return s;}).join("");
+  var highW=num("sc-max-w")??w, highG=num("sc-max-g")??g, highL=num("sc-max-l")??wue;
+  if([w,g,wue,highW,highG,highL].some(Number.isNaN)||highW<w||highG<g||highL<wue||(highG!==null&&g===null)||(highL!==null&&wue===null)){out.innerHTML="<p class='fail'>Use non-negative factors. Each optional upper bound requires a lower value no greater than it.</p>";return;}
+  function range(a,b){return a.toExponential(3)+(a===b?"":" – "+b.toExponential(3));}
+  var rows=[["Baseline",p.baseline],["IntentOS",p.intentos]].map(function(x){
+    var seconds=x[1].wallMs/1000, low=w*seconds/3600000, high=highW*seconds/3600000;
+    return "<tr><td>"+x[0]+"</td><td class='num'>"+fmt(seconds,1)+"</td><td class='num'>"+range(low,high)+"</td><td class='num'>"+(g===null?"not entered":range(low*g,high*highG))+"</td><td class='num'>"+(wue===null?"not entered":range(low*wue,high*highL))+"</td></tr>";
+  }).join("");
   out.innerHTML="<p class='small'><strong>Illustrative scenario, computed only from the factors you entered.</strong> It is not a measurement of this machine.</p><div class='tablewrap'><table><thead><tr><th>Arm</th><th class='num'>Wall s (measured)</th><th class='num'>kWh (your W × s / 3,600,000)</th><th class='num'>gCO2e (kWh × your factor)</th><th class='num'>Water L (kWh × your WUE)</th></tr></thead><tbody>"+rows+"</tbody></table></div>";}
 form.addEventListener("input",scen);sel.addEventListener("change",scen);scen();
 })();
@@ -421,6 +426,10 @@ ${ablations}
 <div><label for="sc-w">Average power draw, W (your boundary)</label><input id="sc-w" inputmode="decimal" autocomplete="off"></div>
 <div><label for="sc-g">Grid intensity, gCO2e per kWh (your source)</label><input id="sc-g" inputmode="decimal" autocomplete="off"></div>
 <div><label for="sc-wue">Facility WUE, L per kWh (data-center boundary only)</label><input id="sc-wue" inputmode="decimal" autocomplete="off"></div>
+<div><label for="sc-max-w">Optional upper power, W</label><input id="sc-max-w" inputmode="decimal"></div>
+<div><label for="sc-max-g">Optional upper grid intensity, gCO2e/kWh</label><input id="sc-max-g" inputmode="decimal"></div>
+<div><label for="sc-max-l">Optional upper facility WUE, L/kWh</label><input id="sc-max-l" inputmode="decimal"></div>
+<p>Ranges multiply lower and upper assumptions separately. They describe scenarios, not statistical confidence. Both arms use the same power range. Leave cooling blank for local laptops.</p>
 </div><div id="sc-out" class="mt"></div></div>
 
 <h2>Every run</h2>
