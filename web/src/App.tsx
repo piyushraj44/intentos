@@ -175,6 +175,20 @@ export function App() {
     }
   }
 
+  /** The brand goes home: back to the prompt view with the start frame, clearing the last result. A refine in flight is left alone. */
+  function goHome() {
+    setView("compose");
+    if (busy) return;
+    setTranscript("");
+    setAnswers([]);
+    setReport(null);
+    setTailor(null);
+    setFailed(null);
+    setError(null);
+    // Already home but panned away: the scene does not change, so glide back by hand once the start frame is mounted.
+    requestAnimationFrame(() => canvasRef.current?.frame(["welcome"]));
+  }
+
   const refining = busy === "refine";
   const retry = failed ? () => run(failed.text, [], "refine", chosenEngine) : undefined;
 
@@ -235,7 +249,7 @@ export function App() {
       <Backdrop mode="app" />
       <a className="skip" href="#main">Skip to content</a>
       <header className="topbar">
-        <button className="brand" onClick={() => setView("compose")} aria-label="Intentos, go to input">
+        <button className="brand" onClick={goHome} aria-label="Intentos, go to the home page">
           <span className="brand-mark" aria-hidden="true" /> <span className="brand-name">intentos</span>
         </button>
         <nav aria-label="Main">
