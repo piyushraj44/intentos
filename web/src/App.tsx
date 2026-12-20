@@ -3,7 +3,7 @@ import type { ClarifyAnswer, EngineId, IntentReport } from "../../shared/contrac
 import { engines as fetchEngines, refine } from "./api";
 import { Entry } from "./components/Entry";
 import { Composer } from "./components/Composer";
-import type { LocalStatus } from "./components/EngineSwitch";
+import type { EngineStatus } from "./components/EngineSwitch";
 import { Result } from "./components/Result";
 import { Leaderboard } from "./components/Leaderboard";
 
@@ -17,8 +17,11 @@ export function App() {
   const [transcript, setTranscript] = useState("");
   const [report, setReport] = useState<IntentReport | null>(null);
   const [answers, setAnswers] = useState<ClarifyAnswer[]>([]);
-  const [engine, setEngine] = useState<EngineId>(() => (localStorage.getItem(ENGINE_KEY) === "local" ? "local" : "cloud"));
-  const [localStatus, setLocalStatus] = useState<LocalStatus>("checking");
+  const [engine, setEngine] = useState<EngineId>(() => {
+    const saved = localStorage.getItem(ENGINE_KEY);
+    return saved === "local" || saved === "gemini" ? saved : "cloud";
+  });
+  const [engineStatus, setEngineStatus] = useState<EngineStatus>({ cloud: "up", local: "checking", gemini: "checking" });
   const [reportEngine, setReportEngine] = useState<EngineId>("cloud");
   const [busy, setBusy] = useState<"refine" | "answer" | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -31,12 +34,12 @@ export function App() {
 
   useEffect(() => {
     fetchEngines().then(
-      (r) => setLocalStatus(r.local.available ? "up" : "down"),
-      () => setLocalStatus("down"),
+      (r) => setEngineStatus({ cloud: "up", local: r.local.available ? "up" : "down", gemini: r.gemini?.available ? "up" : "down" }),
+      () => setEngineStatus({ cloud: "up", local: "down", gemini: "down" }),
     );
   }, []);
 
-  const chosenEngine: EngineId = engine === "local" && localStatus === "up" ? "local" : "cloud";
+  const chosenEngine: EngineId = engineStatus[engine] === "up" ? engine : "cloud";
 
   if (!name) {
     return (
@@ -104,7 +107,7 @@ export function App() {
               onChange={setTranscript}
               busy={busy === "refine"}
               engine={chosenEngine}
-              localStatus={localStatus}
+              engineStatus={engineStatus}
               onEngineChange={(e) => {
                 localStorage.setItem(ENGINE_KEY, e);
                 setEngine(e);
@@ -121,6 +124,7 @@ export function App() {
               <Result
                 ref={resultRef}
                 report={report}
+                requested={reportEngine}
                 answering={busy === "answer"}
                 onAnswer={(a) => run(report.transcript, [...answers, a], "answer", reportEngine)}
               />

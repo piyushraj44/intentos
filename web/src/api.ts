@@ -4,6 +4,8 @@ import type {
   IntentReport,
   LeaderboardRow,
   RefineRequest,
+  SignReading,
+  SignRequest,
   SpeakRequest,
   TranscribeResponse,
 } from "../../shared/contract";
@@ -43,6 +45,15 @@ export async function transcribe(audio: Blob): Promise<TranscribeResponse> {
     method: "POST",
     headers: { "content-type": audio.type || "audio/webm" },
     body: audio,
+  });
+  return res.json();
+}
+
+export async function readSign(req: SignRequest): Promise<SignReading> {
+  const res = await call("/api/sign", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(req),
   });
   return res.json();
 }

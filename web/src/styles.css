@@ -314,3 +314,23 @@ html.shake body { animation: shake 0.28s linear; }
   .mic-status { justify-content: center; }
   .actions .btn.big { flex: 1; justify-content: center; }
 }
+
+.check { display: inline-flex; align-items: center; gap: 8px; margin-top: 12px; color: var(--muted); cursor: pointer; }
+.check input { width: 20px; height: 20px; accent-color: var(--accent); }
+
+.read-aloud { margin-left: auto; }
+
+.camera { margin: 20px 0 4px; padding: 16px; background: var(--bg); border: 1px solid var(--line); border-radius: var(--radius); }
+.camera h3 { margin: 0; font-size: 1rem; }
+.camera-body { display: grid; gap: 10px; }
+.camera-view { position: relative; width: min(100%, 420px); aspect-ratio: 4 / 3; border-radius: 10px; overflow: hidden; background: #000; }
+.camera-view video { width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); }
+.camera-count { position: absolute; inset: 0; display: grid; place-items: center; font-size: 5rem; font-weight: 800; color: var(--accent); text-shadow: 0 2px 12px #000; }
+.camera-seen { position: absolute; left: 8px; right: 8px; bottom: 8px; padding: 6px 10px; border-radius: 8px; background: rgb(0 0 0 / 0.75); color: var(--text); font-size: 0.9rem; overflow: hidden; }
+.camera-hold { position: absolute; left: 0; bottom: 0; height: 4px; background: var(--accent); transition: width 0.1s linear; }
+.sign-result { padding: 12px; border: 1px solid var(--accent); border-radius: 10px; }
+.sign-result p { margin: 0 0 10px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .camera-hold { transition: none; }
+}

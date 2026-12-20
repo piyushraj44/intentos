@@ -1,6 +1,7 @@
 import type { Ref } from "react";
-import type { ClarifyAnswer, IntentReport } from "../../../shared/contract";
+import type { ClarifyAnswer, EngineId, IntentReport } from "../../../shared/contract";
 import { PromptCard } from "./PromptCard";
+import { ReadAloud } from "./ReadAloud";
 import { Question } from "./Question";
 import { ReportGroups } from "./ReportGroups";
 import { TokenMeter } from "./TokenMeter";
@@ -11,17 +12,28 @@ import { LANGUAGE_NAMES } from "./labels";
 interface Props {
   ref?: Ref<HTMLElement>;
   report: IntentReport;
+  requested: EngineId;
   answering: boolean;
   onAnswer: (a: ClarifyAnswer) => void;
 }
 
-export function Result({ ref, report, answering, onAnswer }: Props) {
+function readBack(report: IntentReport): string {
+  const parts = [report.goal ? `Goal: ${report.goal}` : "Your prompt is ready."];
+  if (report.question) parts.push(`One question first: ${report.question.text}`);
+  else parts.push("The prompt is ready. Use Copy prompt to paste it into your coding agent.");
+  return parts.join(" ");
+}
+
+const ENGINE_NAMES: Record<EngineId, string> = { cloud: "Cloud", local: "Local", gemini: "Gemini" };
+
+export function Result({ ref, report, requested, answering, onAnswer }: Props) {
   return (
     <section ref={ref} tabIndex={-1} className="result" aria-labelledby="result-h" aria-busy={answering}>
       <div className="result-head">
         <h2 id="result-h" className="section-title">Result</h2>
         <span className="badge">Input: {LANGUAGE_NAMES[report.language] ?? report.language}</span>
         <span className="badge">Prompt: English</span>
+        <ReadAloud text={readBack(report)} label="Read result aloud" />
       </div>
       {report.goal && (
         <p className="goal">
@@ -34,7 +46,7 @@ export function Result({ ref, report, answering, onAnswer }: Props) {
       )}
 
       <p className="engine-used muted small">
-        {report.engine.fellBack ? `Local was unreachable, so Cloud answered. ${report.engine.label}.` : `Answered by ${report.engine.label}.`}
+        {report.engine.fellBack ? `${ENGINE_NAMES[requested]} was unreachable, so Cloud answered. ${report.engine.label}.` : `Answered by ${report.engine.label}.`}
       </p>
 
       <PromptCard prompt={report.prompt} />
